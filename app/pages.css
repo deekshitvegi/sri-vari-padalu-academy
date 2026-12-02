@@ -1,0 +1,12 @@
+/* Inner page openings: full-height photo under the floating header, giant title at the foot.
+   With motion on wide screens the photo folds into a temple arch as the page scrolls (site-motion.tsx). */
+.page-hero { margin-top: 0; min-height: max(86svh,560px); padding-block: calc(var(--header-clearance) + 24px) clamp(48px,8vh,88px); align-items: flex-end; background: var(--night); }
+.page-hero-overlay { background: linear-gradient(0deg, rgb(18 4 10 / .92), rgb(18 4 10 / .35) 55%, rgb(18 4 10 / .55)), linear-gradient(90deg, rgb(18 4 10 / .7), rgb(18 4 10 / 0) 70%); }
+.page-hero-content h1 { max-width: 14ch; font: 300 clamp(3rem,8vw,9rem)/.92 var(--display); letter-spacing: -.045em; }
+.page-hero-content > p:last-child { max-width: 46ch; margin-top: 28px; }
+.page-hero-center .page-hero-content h1 { margin-inline: auto; }
+@media (max-width: 700px) {
+  .page-hero { min-height: max(72svh,480px); }
+  .page-hero-content h1 { font-size: clamp(2.8rem,13vw,4rem); }
+}
+@media (max-height: 560px) and (min-width: 560px) { .page-hero { min-height: 0; } .page-hero-content h1 { font-size: clamp(2.4rem,5.4vw,3.6rem); } }

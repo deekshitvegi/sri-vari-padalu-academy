@@ -130,9 +130,16 @@ function build({ gsap, ScrollTrigger, Lenis }: Engine, main: HTMLElement, landOn
       if (image) intro.fromTo(image, { scale: 1.45 }, { scale: 1.12, duration: 2.2 }, 0);
       if (words(pageHero).length) intro.from(words(one("h1", pageHero)), WORD_RISE, .2);
       intro.from(q(".page-hero-content > :not(h1)", pageHero), { y: 30, opacity: 0, duration: 1, stagger: .08 }, .5);
-      gsap.timeline({ scrollTrigger: { trigger: pageHero, start: 0, end: "bottom top", scrub: true } })
-        .to(q(".page-hero-image", pageHero), { yPercent: 6, ease: "none" }, 0)
-        .to(q(".page-hero-content", pageHero), { yPercent: -45, opacity: 0, ease: "none" }, 0);
+      // Wide screens: the page holds while the photo folds into a temple arch and the title lifts away.
+      if (wide && image) {
+        gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: pageHero, start: "top top", end: "+=60%", pin: true, scrub: .6, anticipatePin: 1 } })
+          .fromTo(image, { clipPath: "inset(0% 0% 0% 0% round 0px 0px 0px 0px)" }, { clipPath: "inset(16% 35% 0% 35% round 999px 999px 0px 0px)", ease: "power2.inOut", duration: 1 }, 0)
+          .to(q(".page-hero-overlay", pageHero), { opacity: 0, duration: .5 }, .1)
+          .to(q(".page-hero-content", pageHero), { yPercent: -30, opacity: 0, duration: .6 }, .25);
+      } else {
+        gsap.timeline({ scrollTrigger: { trigger: pageHero, start: 0, end: "bottom top", scrub: true } })
+          .to(q(".page-hero-content", pageHero), { yPercent: -45, opacity: 0, ease: "none" }, 0);
+      }
     }
 
     // The gopuram border slides sideways as the page moves past it.
