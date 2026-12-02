@@ -97,8 +97,9 @@ function build({ gsap, ScrollTrigger, Lenis }: Engine, main: HTMLElement, landOn
         const masks = q("h1 .word-mask", stage);
         masks.forEach((mask, index) => leave.to(mask, { z: 520 + (index % 3) * 160, xPercent: (index % 2 ? 1 : -1) * (30 + index * 12), yPercent: -60 - index * 18, rotateX: -35, rotateY: (index % 2 ? 1 : -1) * 18, opacity: 0, transformPerspective: 900, duration: .5 }, index * .04));
         // Containers only: the opening timeline animates the words and items inside them.
-        leave.to(q(".discipline-copy", stage), { opacity: 0, y: -90, duration: .35 }, .18)
-          .to(q(".discipline-visual", stage), { opacity: 0, duration: .2 }, 0)
+        // autoAlpha hides faded elements entirely, so they never catch clicks meant for the tabs.
+        leave.to(q(".discipline-copy", stage), { autoAlpha: 0, y: -90, duration: .35 }, .18)
+          .to(q(".discipline-visual", stage), { autoAlpha: 0, duration: .2 }, 0)
           .to({}, { duration: .4 }, .6);
       } else {
         leave.to(q(".discipline-copy", stage), wide ? { yPercent: -24, opacity: 0 } : { opacity: .35 }, 0)

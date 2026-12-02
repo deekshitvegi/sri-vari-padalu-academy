@@ -61,3 +61,5 @@
 }
 @media (prefers-reduced-motion: reduce) { .discipline-scene, .discipline-scene.is-active { transform: none; transition: none; } }
 html[data-motion="paused"] .discipline-scene { transform: none; transition: none; }
+/* The headline is never interactive; while its words fly apart they must not cover the tabs. */
+.discipline-copy h1 { pointer-events: none; }
