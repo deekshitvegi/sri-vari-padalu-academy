@@ -71,6 +71,15 @@ changes animate when motion is enabled. The footer's **Pause animations** contro
 remembers the visitor's choice, while system reduced-motion preferences take
 priority.
 
+Scrolling is animated with GSAP ScrollTrigger and Lenis smooth scrolling
+(`app/components/site-motion.tsx`, styles in `app/scroll.css`): headings flip in
+word by word, the program cards fan in from a 3D arc, the stage photo opens out
+to full screen, photos wipe open and drift, and the opening photo tilts with the
+pointer and tips back as the page scrolls. Headings use `SplitWords` so each word
+can move on its own. Avoid CSS transitions on `transform` or `opacity` for
+elements these scenes animate. With reduced motion or paused animations there
+are no scroll scenes and all content shows immediately.
+
 The homepage's program cards reveal descriptions, training highlights and class
 counts in place. Teacher rows expand their biographies. The performance photograph
 opens at full size. The timetable filters by program and day; selecting a class

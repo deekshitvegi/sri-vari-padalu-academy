@@ -46,7 +46,39 @@ decisions and outcomes without credentials or private runtime data.
 - "Most of the site still looks like AI slop." Remove it. The owner still wants
   the interactive navigation, hero switcher, enquiry drawer and motion.
 
+## Owner requests, 2026-12-02
+
+- "I still don't see crazy scroll animations in the site. Like a professional 3D
+  web designer you have to do it to make it look cool too!" The owner wants
+  bold, 3D, scroll-driven motion, not just gentle fade-ins.
+- Use the pick-model-and-effort skill so usage lasts longer: keep design and
+  code on the main model; hand test runs and page sweeps to cheaper helpers.
+
 ## Implementation checkpoint
+
+### 3D scroll scenes, 2026-12-02
+
+`app/components/site-motion.tsx` now drives GSAP ScrollTrigger scenes and Lenis
+smooth wheel scrolling (mouse and trackpad only; dialogs and the header keep
+native scrolling). Scenes: the opening photo wipes up and the headline flips in
+word by word; leaving the opening tips the photo back in 3D and fades the copy;
+the photo follows the pointer; section headings flip up word by word; the
+manifesto and About quote light up word by word while scrolling; the three
+program cards fan in from a 3D arc; the stage photo opens from a small frame to
+full screen (pinned on screens 900px and wider); teacher rows hinge down;
+photos wipe open and drift in their frames; the closing panel swings up; cards
+rise in batches; gallery tiles flip up; fast scrolling bends photo cards; the
+gopuram border slides sideways. Interior page heroes zoom out and their titles
+flip in.
+
+Rules that keep it safe: `SplitWords` (`app/components/split-words.tsx`) renders
+word spans in React, so animation code never rewrites React-owned text. Do not
+put CSS `transition` on `transform` or `opacity` for animated elements (it made
+the program cards stick); selectors such as `h1 span` must use `>` because
+headings now contain word spans. An inline guard in `app/layout.tsx` hides only
+the opening until scripts start and always clears after 2.5 seconds. Reduced
+motion and the footer's Pause animations remove every scene and show all
+content. Styles for this live in `app/scroll.css`.
 
 ### Plain copy and temple silk identity, 2026-11-21
 
@@ -338,10 +370,10 @@ identified as a floating Morphing Mega Menu and adapted independently.
   `app/components/discipline-stage.tsx` (replaces the old lineage-growth file).
   Header styles are in `app/navigation.css` and hero styles in `app/stage.css`.
   Gallery and reusable page sections have
-  their own components. `site-motion.tsx` uses native Web Animations and
-  IntersectionObserver for entrances; pointer updates run only on input.
-  GSAP/Lenis remain installed from the previous implementation but are not used
-  by the new public frame. `app/motion.ts` shares the reduced-motion gate.
+  their own components. `site-motion.tsx` builds the GSAP ScrollTrigger scroll
+  scenes and Lenis smooth scrolling (see "3D scroll scenes" above); small
+  component-level transitions still use native Web Animations. `app/motion.ts`
+  shares the reduced-motion and paused gate.
 - Existing photography and generated design experiments are already bundled.
   Keep source credits in `design-assets/SOURCE-CREDITS.md`.
 
