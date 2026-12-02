@@ -71,8 +71,8 @@ decisions and outcomes without credentials or private runtime data.
 ### Crazier pass, 2026-12-02 (fourth pass)
 
 - Opening exit: instead of the arch opening out, the photo bursts into gold
-  dust (a `THREE.Points` grid over the arch, about 30,000 grains on desktop and
-  9,000 on phones, coloured from the current photo in the vertex shader). Grains
+  dust (a `THREE.Points` grid over the arch, about 36,000 grains on desktop and
+  11,500 on phones, coloured from the current photo in the vertex shader). Grains
   leave at staggered moments, spiral out, rise and rush toward the camera; the
   plane fades as they take over. Driven by `heroScroll.exit` while pinned, or by
   the scroll-out on narrow screens. The ghungroo flies off the top.
