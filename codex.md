@@ -54,7 +54,44 @@ decisions and outcomes without credentials or private runtime data.
 - Use the pick-model-and-effort skill so usage lasts longer: keep design and
   code on the main model; hand test runs and page sweeps to cheaper helpers.
 
+- Follow-up the same day: "merge it into main" (done: fast-forward of
+  `claude/vibrant-wright-wrtnt6` to `main`, d4f101d). Then: "it looks good but
+  not cool enough". The owner wants product-site level 3D and transitions (the
+  Lando Norris site, Apple AirPods pages) and allowed Blender, Three.js or WebGL.
+
 ## Implementation checkpoint
+
+### WebGL opening and page curtain, 2026-12-02
+
+`app/components/hero-webgl.tsx` draws the opening photo with Three.js. A noise
+dissolve with a burning gold edge changes photos between disciplines; the photo
+bends and splits colour under the pointer, swings in tilted on load, and waves
+and tips back as the opening scrolls away. A procedural 3D ghungroo (gold bells
+on a maroon velvet band with red ties) drops in over the photo's top-right
+corner (bottom-right on phones), turns with the pointer, spins on each
+discipline change, and flies at the camera on scroll. The real photo stays in
+the page for screen readers, layout and as the fallback; `data-webgl` on
+`.discipline-stage` hides it only while WebGL shows it ("loading", "on"), and
+"fallback" shows it again if loading takes over 2.5 seconds. Reduced motion,
+Pause animations, missing WebGL 2 or any load error leave the plain photo. The
+component finds the stage and frame through the DOM because the parent's refs
+are not attached when its layout effect runs. `webglHeroEnabled()` in
+`app/motion.ts` tells `site-motion.tsx` to leave the photo's reveal, tilt and
+exit to WebGL. The render loop stops when the opening is off screen or the tab
+is hidden.
+
+`app/components/route-curtain.tsx` adds page transitions: a maroon curtain
+edged with temple borders rises, the next page loads underneath, and it lifts
+away while the new title flips in (`data-curtain` on `<html>` delays the
+opening). It cancels internal link clicks in the capture phase so a Link's own
+click handler (closing menus) still runs. Enquiry links (`data-enquiry`), new
+tabs, modified clicks, same-page links, editor routes and reduced motion
+navigate normally.
+
+To review WebGL headlessly, launch Chromium with `--use-angle=swiftshader
+--enable-unsafe-swiftshader`. Software rendering is slow, so judge timing with
+a slowed clock (scale `performance.now`, `requestAnimationFrame` timestamps and
+`setTimeout`), not with real-time video.
 
 ### 3D scroll scenes, 2026-12-02
 

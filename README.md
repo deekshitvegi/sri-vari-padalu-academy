@@ -80,6 +80,14 @@ can move on its own. Avoid CSS transitions on `transform` or `opacity` for
 elements these scenes animate. With reduced motion or paused animations there
 are no scroll scenes and all content shows immediately.
 
+The opening photo is drawn with Three.js (`app/components/hero-webgl.tsx`):
+disciplines change through a gold-edged dissolve, the photo reacts to the
+pointer and scroll, and a 3D ghungroo floats over its corner. The real photo
+remains in the page and is shown whenever WebGL is unavailable or motion is
+off. Moving between pages plays a curtain transition
+(`app/components/route-curtain.tsx`); enquiry links still open the enquiry
+drawer.
+
 The homepage's program cards reveal descriptions, training highlights and class
 counts in place. Teacher rows expand their biographies. The performance photograph
 opens at full size. The timetable filters by program and day; selecting a class
