@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { CURTAIN_LIFT_EVENT, prefersReducedMotion } from "../motion";
+import { startHologram, type Hologram } from "../hologram";
 
 const EASE = "cubic-bezier(.76, 0, .24, 1)";
 const EDITOR = /^\/(admin|fullyeditmode)(\/|$)/;
@@ -71,7 +72,7 @@ export function RouteCurtain({ brand }: { brand: string }) {
   }, [router]);
 
   // First visit: the curtain starts down (set before paint in layout.tsx) and counts up while the
-  // opening photo loads, then lifts. Once scripts run it waits at most about two seconds.
+  // opening photo loads; the dancer then forms as a particle hologram (hologram.ts) and the curtain lifts. Once scripts run it takes at most about four seconds.
   useEffect(() => {
     const root = document.documentElement;
     const curtain = curtainRef.current;
@@ -83,21 +84,36 @@ export function RouteCurtain({ brand }: { brand: string }) {
     delete root.dataset.loader;
     coveredAt.current = window.location.pathname;
     const count = curtain.querySelector<HTMLElement>(".route-curtain-count");
+    const portrait = document.querySelector<HTMLImageElement>("img[data-loader-portrait]");
     const started = performance.now();
     let frame = 0;
     let done = 0;
-    const ready = () => document.readyState === "complete" && (!document.querySelector(".hero-webgl") || Boolean(document.querySelector(".hero-webgl canvas")) || document.querySelector<HTMLElement>(".discipline-stage")?.dataset.webgl === undefined);
+    let hologram: Hologram | null | undefined;
+    // The particles circle the counter ring until they stream out to form the dancer.
+    const ring = () => { const box = count?.getBoundingClientRect(); return box ? { x: box.left + box.width / 2, y: box.top + box.height / 2, r: box.width / 2 } : { x: innerWidth / 2, y: innerHeight / 2, r: 52 }; };
+    const ready = () => document.readyState === "complete";
     const step = () => {
       // The short minimum counts from the start of page load, so a slow start never adds waiting.
       const sinceLoad = performance.now();
       const finished = (ready() && sinceLoad > 1100) || sinceLoad - started > 1800;
       const value = finished ? 100 : Math.min(ready() ? 99 : 90, Math.round(sinceLoad / 11));
-      if (count) count.textContent = String(value).padStart(3, "0");
-      if (finished) { done = window.setTimeout(() => liftCurtain(curtainRef.current, coveredAt), 160); return; }
+      if (count) { count.textContent = String(value).padStart(3, "0"); count.style.setProperty("--done", String(value / 100)); }
+      if (hologram === undefined && portrait?.complete && portrait.naturalWidth) {
+        try { hologram = startHologram(curtain, portrait, ring); } catch { hologram = null; }
+      }
+      if (finished) {
+        // With the hologram, wait while the particles form the dancer, then lift.
+        if (hologram) { hologram.form(); curtain.dataset.phase = "form"; }
+        done = window.setTimeout(() => liftCurtain(curtainRef.current, coveredAt), hologram ? 1900 : 160);
+        return;
+      }
       frame = requestAnimationFrame(step);
     };
     frame = requestAnimationFrame(step);
-    return () => { cancelAnimationFrame(frame); window.clearTimeout(done); };
+    // The curtain takes about a second to lift; stop drawing once it has gone.
+    const stopHologram = () => { hologram?.stop(); hologram = null; delete curtain.dataset.phase; };
+    window.addEventListener(CURTAIN_LIFT_EVENT, () => window.setTimeout(stopHologram, 1400), { once: true });
+    return () => { cancelAnimationFrame(frame); window.clearTimeout(done); stopHologram(); };
   }, []);
 
   // The new page has rendered under the curtain: lift it before the browser paints.

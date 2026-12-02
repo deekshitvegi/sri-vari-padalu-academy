@@ -65,7 +65,7 @@ function build({ gsap, ScrollTrigger, Lenis }: Engine, main: HTMLElement, landOn
     if (document.documentElement.dataset.curtain === "covered") {
       intro.pause();
       const play = () => { window.clearTimeout(fallback); gsap.delayedCall(.3, () => intro.play()); };
-      const fallback = window.setTimeout(play, 3000);
+      const fallback = window.setTimeout(play, 5000);
       window.addEventListener(CURTAIN_LIFT_EVENT, play, { once: true });
       cleanups.push(() => { window.clearTimeout(fallback); window.removeEventListener(CURTAIN_LIFT_EVENT, play); });
     } else if (document.documentElement.dataset.curtain) intro.delay(.4);
