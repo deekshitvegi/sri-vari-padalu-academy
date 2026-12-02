@@ -11,6 +11,7 @@ html.lenis { scroll-behavior: auto !important; }
 
 /* Before scripts load, the opening stays hidden so it does not flash before animating.
    The inline script in app/layout.tsx clears this after 2.5 seconds even if scripts fail. */
+html[data-intro="pending"] { scroll-behavior: auto; }
 html[data-intro="pending"] :is(.discipline-copy > *, .discipline-photo-frame, .discipline-visual figcaption, .page-hero-content > *, .page-hero-image) { opacity: 0; }
 
 @media (min-width: 900px) {

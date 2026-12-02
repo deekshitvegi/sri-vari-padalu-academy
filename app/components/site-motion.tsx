@@ -37,8 +37,9 @@ const CARDS = [
 const IMAGE_BOXES = ".schedule-visual, .program-detail-image, .faculty-profile-image, .story-chapter-image";
 
 /** Builds every scroll scene for the current page and returns a function that removes them all. */
-function build({ gsap, ScrollTrigger, Lenis }: Engine, main: HTMLElement) {
+function build({ gsap, ScrollTrigger, Lenis }: Engine, main: HTMLElement, landOnHash: boolean) {
   const mm = gsap.matchMedia();
+  let pendingHash = landOnHash;
   mm.add({ motion: "(prefers-reduced-motion: no-preference)", wide: "(min-width: 900px)", fine: "(pointer: fine)" }, (context) => {
     const { motion, wide, fine } = context.conditions as { motion: boolean; wide: boolean; fine: boolean };
     if (!motion) return;
@@ -199,6 +200,16 @@ function build({ gsap, ScrollTrigger, Lenis }: Engine, main: HTMLElement) {
 
     ScrollTrigger.sort();
     ScrollTrigger.refresh();
+    // Refreshing restores the old scroll position and pinning adds height above later sections,
+    // so a page opened from a link such as /programs#kuchipudi is moved to its target again.
+    const target = pendingHash && location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+    pendingHash = false;
+    if (target) {
+      const land = () => { target.scrollIntoView({ block: "start", behavior: "instant" }); ScrollTrigger.update(); return scrollY; };
+      let landed = land();
+      // Web fonts can change heights after landing; land again unless the visitor has scrolled since.
+      void document.fonts?.ready.then(() => { if (Math.abs(scrollY - landed) < 2) { ScrollTrigger.refresh(); landed = land(); } });
+    }
     return () => cleanups.forEach((cleanup) => cleanup());
   });
   return () => mm.revert();
@@ -215,12 +226,14 @@ export function SiteMotion() {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     let teardown: (() => void) | undefined;
     let active = true;
+    let firstBuild = true;
     const start = (loaded: Engine) => {
       if (!active) return;
       teardown?.();
       teardown = undefined;
       const main = document.getElementById("main-content");
-      if (main && !prefersReducedMotion()) teardown = build(loaded, main);
+      if (main && !prefersReducedMotion()) teardown = build(loaded, main, firstBuild);
+      firstBuild = false;
       release();
     };
     // Once loaded, scenes build before the browser paints, so new pages never flash their end state.
