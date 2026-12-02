@@ -56,3 +56,7 @@ html[data-scroll-shift] :is(main h1, main h2, .site-footer h2, .big-quote, .prog
 
 /* Gold dust shed by the pointer (cursor.tsx). */
 .cursor-dust { position: fixed; inset: 0; z-index: 399; width: 100%; height: 100%; pointer-events: none; }
+
+/* Scattered letters and flying words start outside the screen. Clip sideways overflow so phones
+   never widen or zoom out the page (clip, unlike hidden, keeps pinned scenes and sticky working). */
+main, .site-footer { overflow-x: clip; }
