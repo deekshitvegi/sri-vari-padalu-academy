@@ -1,40 +1,53 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
-import { MOTION_CHANGE_EVENT, markWebGLFailed, webglHeroEnabled } from "../motion";
+import { MOTION_CHANGE_EVENT, heroScroll, markWebGLFailed, webglHeroEnabled } from "../motion";
 
 export type HeroImage = { src: string; focusY: number };
 type Three = typeof import("three");
 type Controls = { show: (index: number) => void };
 
-/* The photo plane bends toward the pointer, and waves and tips back as the opening scrolls away. */
+/* The plane carries the arch window plus a margin for its gold outline. It bends toward the pointer
+   and waves as the opening scrolls away. vP is the position in CSS pixels from the plane's centre. */
 const VERTEX = /* glsl */ `
 uniform vec2 uMouse;
 uniform float uHover;
 uniform float uCurl;
-varying vec2 vUv;
+uniform vec2 uSize;
+uniform vec2 uFrame;
+varying vec2 vP;
 void main() {
-  vUv = uv;
   vec3 p = position;
-  float d = distance(uv, uMouse);
-  p.z += exp(-d * d * 16.0) * uHover * 28.0;
+  vP = (uv - 0.5) * uSize;
+  vec2 fuv = vP / uFrame + 0.5;
+  float d = distance(fuv, uMouse);
+  p.z += exp(-d * d * 14.0) * uHover * 24.0;
   p.z += sin(uv.y * 3.14159) * uCurl * 140.0 + sin(uv.x * 5.0 + uCurl * 5.0) * uCurl * 36.0;
   gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
 }`;
 
-/* Photos change through a noise dissolve with a burning gold edge; the pointer adds a lens pull and colour split. */
+/* The photo sits in a temple arch. It first appears as a bronze relief lit by a moving lamp and comes
+   to life from the feet up; disciplines change through a gold-edged burn; the pointer leaves ripples. */
 const FRAGMENT = /* glsl */ `
 uniform sampler2D uFrom;
 uniform sampler2D uTo;
 uniform vec4 uFromFit;
 uniform vec4 uToFit;
+uniform vec2 uTexel;
 uniform float uProgress;
-uniform float uReveal;
+uniform float uAppear;
+uniform float uLife;
 uniform float uTime;
 uniform vec2 uMouse;
 uniform float uHover;
 uniform float uShift;
-varying vec2 vUv;
+uniform float uArch;
+uniform float uDim;
+uniform float uLine;
+uniform vec2 uFrame;
+uniform vec2 uLight;
+uniform vec4 uRipples[8];
+varying vec2 vP;
 
 vec3 permute(vec3 x) { return mod(((x * 34.0) + 1.0) * x, 289.0); }
 float snoise(vec2 v) {
@@ -59,34 +72,83 @@ float snoise(vec2 v) {
   return 130.0 * dot(m, g);
 }
 
-vec3 sampleSplit(sampler2D tex, vec4 fit, vec2 uv, vec2 dir) {
-  vec2 st = (uv - 0.5) * fit.xy + 0.5 + fit.zw;
+/* Signed distance to a box whose top corners are rounded by rTop: a full semicircle makes an arch. */
+float sdArch(vec2 p, vec2 b, float rTop) {
+  float r = p.y > 0.0 ? rTop : 0.0;
+  vec2 q = abs(p) - b + r;
+  return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r;
+}
+float luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
+vec2 fitUv(vec4 fit, vec2 uv) { return (uv - 0.5) * fit.xy + 0.5 + fit.zw; }
+
+vec3 live(sampler2D tex, vec4 fit, vec2 uv, vec2 dir) {
+  vec2 st = fitUv(fit, uv);
   return vec3(texture2D(tex, st + dir).r, texture2D(tex, st).g, texture2D(tex, st - dir).b);
 }
 
+/* Bronze relief: brightness becomes height, lit by a lamp that follows the pointer. */
+vec3 bronze(sampler2D tex, vec4 fit, vec2 uv) {
+  vec2 st = fitUv(fit, uv);
+  vec2 e = uTexel * 2.5;
+  float l = luma(texture2D(tex, st).rgb);
+  float gx = luma(texture2D(tex, st + vec2(e.x, 0.0)).rgb) - luma(texture2D(tex, st - vec2(e.x, 0.0)).rgb);
+  float gy = luma(texture2D(tex, st + vec2(0.0, e.y)).rgb) - luma(texture2D(tex, st - vec2(0.0, e.y)).rgb);
+  vec3 n = normalize(vec3(-gx * 6.0, -gy * 6.0, 1.0));
+  vec3 lamp = normalize(vec3(uLight, 0.75));
+  float diffuse = max(dot(n, lamp), 0.0);
+  float shine = pow(max(dot(reflect(-lamp, n), vec3(0.0, 0.0, 1.0)), 0.0), 16.0);
+  vec3 metal = mix(vec3(0.035, 0.018, 0.01), vec3(0.5, 0.31, 0.13), smoothstep(0.03, 0.9, l));
+  return metal * (0.35 + 1.1 * diffuse) + vec3(1.0, 0.75, 0.42) * shine * 0.45;
+}
+
 void main() {
-  vec2 uv = vUv;
-  vec2 toMouse = uv - uMouse;
-  float pull = exp(-dot(toMouse, toMouse) * 12.0) * uHover;
-  uv -= toMouse * pull * 0.09;
+  vec2 halfSize = uFrame * 0.5;
+  float d = sdArch(vP, halfSize, mix(halfSize.x, 0.0, uArch));
+
+  // Ripples spread from the pointer, from clicks and from discipline changes.
+  vec2 disp = vec2(0.0);
+  for (int i = 0; i < 8; i++) {
+    vec4 r = uRipples[i];
+    float age = uTime - r.z;
+    if (r.w <= 0.0 || age < 0.0 || age > 2.6) continue;
+    vec2 to = vP - (r.xy - 0.5) * uFrame;
+    float dist = length(to);
+    float ring = exp(-pow((dist - age * 480.0) / 70.0, 2.0));
+    disp += to / (dist + 0.001) * ring * sin(dist * 0.06 - age * 12.0) * r.w * exp(-age * 1.6);
+  }
+  vec2 uv = vP / uFrame + 0.5 + disp * 10.0 / uFrame;
+
+  vec2 toMouse = (uv - uMouse) * vec2(uFrame.x / uFrame.y, 1.0);
+  float pull = exp(-dot(toMouse, toMouse) * 14.0) * uHover;
+  uv -= toMouse * pull * 0.07;
 
   float wave = sin(uProgress * 3.14159);
   vec2 warp = vec2(snoise(uv * 3.5 + 11.0), snoise(uv * 3.5 - 5.0)) * 0.05 * wave;
-  vec2 dir = normalize(toMouse + 0.0001) * (uShift + pull * 0.6) * 0.012;
+  vec2 dir = normalize(toMouse + 0.0001) * (uShift + pull * 0.6 + length(disp) * 0.08) * 0.012;
 
-  float n = snoise(uv * 2.4 + uTime * 0.05) * 0.5 + 0.5;
+  // Noise spread evenly over 0..1 so sweeps progress steadily.
+  float n = clamp((snoise(uv * 2.4 + uTime * 0.05) * 0.5 + 0.5 - 0.2) / 0.6, 0.0, 1.0);
   float edgeWidth = 0.09;
   float sweep = uProgress * (1.0 + 2.0 * edgeWidth) - edgeWidth;
   float keepFrom = smoothstep(sweep - edgeWidth, sweep + edgeWidth, n);
-  vec3 colour = mix(sampleSplit(uTo, uToFit, uv - warp, dir), sampleSplit(uFrom, uFromFit, uv + warp, dir), keepFrom);
-  float edge = pow(1.0 - abs(keepFrom * 2.0 - 1.0), 4.0) * wave;
-  colour += vec3(1.0, 0.7, 0.3) * edge * 1.6;
+  vec3 colour = mix(live(uTo, uToFit, uv - warp, dir), live(uFrom, uFromFit, uv + warp, dir), keepFrom);
+  colour += vec3(1.0, 0.7, 0.3) * pow(1.0 - abs(keepFrom * 2.0 - 1.0), 4.0) * wave * 1.6;
 
-  float revealSweep = uReveal * 1.3 - 0.15;
-  float shown = smoothstep(revealSweep + 0.12, revealSweep - 0.12, 1.0 - (n * 0.6 + (1.0 - vUv.y) * 0.4));
-  float revealEdge = pow(1.0 - abs(shown * 2.0 - 1.0), 4.0) * (1.0 - step(1.0, uReveal));
-  colour += vec3(1.0, 0.72, 0.32) * revealEdge * 1.8;
-  gl_FragColor = vec4(colour, clamp(shown + revealEdge, 0.0, 1.0));
+  if (uLife < 1.0) {
+    vec3 stone = bronze(uFrom, uFromFit, uv);
+    float height = clamp(uv.y, 0.0, 1.0) * 0.8 + n * 0.2;
+    float front = uLife * 1.3 - 0.15;
+    float alive = smoothstep(front + 0.06, front - 0.06, height);
+    colour = mix(stone, colour, alive);
+    colour += vec3(1.0, 0.72, 0.32) * pow(1.0 - abs(alive * 2.0 - 1.0), 4.0) * step(0.001, uLife) * 2.0;
+  }
+  colour *= 1.0 - uDim;
+
+  float shown = smoothstep(n * 0.7, n * 0.7 + 0.3, uAppear);
+  float inside = smoothstep(1.0, -1.0, d) * shown;
+  float line = smoothstep(1.4, 0.2, abs(d - 14.0)) * uLine;
+  vec3 gold = vec3(0.88, 0.62, 0.28);
+  gl_FragColor = vec4(d < 0.0 ? colour : gold, max(inside, line));
   #include <colorspace_fragment>
 }`;
 
@@ -100,7 +162,7 @@ function buildAnklet(THREE: Three) {
   const start = .5;
   const length = Math.PI * 2 - 1;
   const gold = new THREE.MeshStandardMaterial({ color: "#e6b65e", metalness: 1, roughness: .18 });
-  const velvet = new THREE.MeshPhysicalMaterial({ color: "#6a0d20", roughness: .82, sheen: 1, sheenColor: new THREE.Color("#ff9090"), sheenRoughness: .45, side: THREE.DoubleSide });
+  const velvet = new THREE.MeshPhysicalMaterial({ color: "#6a0d20", roughness: .82, sheen: 1, sheenColor: new THREE.Color("#d0586a"), sheenRoughness: .45, side: THREE.DoubleSide });
   const cord = new THREE.MeshStandardMaterial({ color: "#a3182c", roughness: .6 });
   const arc = (y: number, radius: number) => new THREE.CatmullRomCurve3(Array.from({ length: 65 }, (_, i) => {
     const a = start + length * i / 64;
@@ -195,20 +257,26 @@ async function createScene(THREE: Three, RoomEnvironment: typeof import("three/a
   const fov = 30;
   const camera = new THREE.PerspectiveCamera(fov, 1, 1, 20000);
 
+  const ripples = Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, -10, 0));
   const uniforms = {
     uFrom: { value: textures[0] }, uTo: { value: textures[0] },
     uFromFit: { value: new THREE.Vector4(1, 1, 0, 0) }, uToFit: { value: new THREE.Vector4(1, 1, 0, 0) },
-    uProgress: { value: 0 }, uReveal: { value: 0 }, uTime: { value: 0 }, uCurl: { value: 0 },
+    uTexel: { value: new THREE.Vector2(.001, .001) },
+    uProgress: { value: 0 }, uAppear: { value: 0 }, uLife: { value: 0 }, uTime: { value: 0 }, uCurl: { value: 0 },
     uMouse: { value: new THREE.Vector2(.5, .5) }, uHover: { value: 0 }, uShift: { value: 0 },
+    uArch: { value: 0 }, uDim: { value: 0 }, uLine: { value: 0 },
+    uSize: { value: new THREE.Vector2(1, 1) }, uFrame: { value: new THREE.Vector2(1, 1) },
+    uLight: { value: new THREE.Vector2(-1, .4) }, uRipples: { value: ripples },
   };
-  const photo = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 48, 32), new THREE.ShaderMaterial({ uniforms, vertexShader: VERTEX, fragmentShader: FRAGMENT, transparent: true }));
+  const photo = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 48, 48), new THREE.ShaderMaterial({ uniforms, vertexShader: VERTEX, fragmentShader: FRAGMENT, transparent: true }));
   const anklet = buildAnklet(THREE);
   scene.add(photo, anklet.tilt);
 
   const root = document.documentElement;
   const fine = window.matchMedia("(pointer: fine)").matches;
   const pointer = { x: 0, y: 0, u: .5, v: .5, over: 0 };
-  const eased = { x: 0, y: 0, u: .5, v: .5, over: 0, shift: 0 };
+  const eased = { x: 0, y: 0, u: .5, v: .5, over: 0, shift: 0, exit: 0 };
+  const rect = { x: 0, y: 0, w: 1, h: 1 };
   let from = activeRef.current ?? 0;
   let to = from;
   let transitionStart = -1;
@@ -217,6 +285,8 @@ async function createScene(THREE: Three, RoomEnvironment: typeof import("three/a
   let spinAngle = 0;
   let lastScroll = window.scrollY;
   let lastMove = -1;
+  let rippleIndex = 0;
+  let lastRipple = { u: -1, v: -1, t: -1 };
   let width = 0;
   let height = 0;
   let frameId = 0;
@@ -226,25 +296,39 @@ async function createScene(THREE: Three, RoomEnvironment: typeof import("three/a
   // All timing uses the render loop's clock (frame timestamps), never a second clock.
   let clock = 0;
 
+  const ripple = (u: number, v: number, strength: number) => {
+    ripples[rippleIndex].set(u, v, clock, strength);
+    rippleIndex = (rippleIndex + 1) % ripples.length;
+    lastRipple = { u, v, t: clock };
+  };
+
   const show = (index: number) => {
     if (index === to || !textures[index]) return;
     from = transitionStart >= 0 && uniforms.uProgress.value < .5 ? from : to;
     to = index;
     transitionStart = clock;
     spinSpeed += 9;
+    ripple(.5, .12, 2.4);
   };
 
-  const move = (event: PointerEvent) => {
+  const locate = (event: PointerEvent) => {
     const s = stage.getBoundingClientRect();
-    const f = frame.getBoundingClientRect();
     pointer.x = (event.clientX - s.left) / s.width * 2 - 1;
     pointer.y = (event.clientY - s.top) / s.height * 2 - 1;
-    pointer.u = (event.clientX - f.left) / f.width;
-    pointer.v = 1 - (event.clientY - f.top) / f.height;
-    pointer.over = pointer.u > -.1 && pointer.u < 1.1 && pointer.v > -.1 && pointer.v < 1.1 ? 1 : 0;
-    lastMove = clock;
+    // Pointer position inside the drawn photo window, which grows on scroll.
+    pointer.u = (event.clientX - s.left - width / 2 - rect.x) / rect.w + .5;
+    pointer.v = (-(event.clientY - s.top - height / 2) - rect.y) / rect.h + .5;
+    pointer.over = pointer.u > -.05 && pointer.u < 1.05 && pointer.v > -.05 && pointer.v < 1.05 ? 1 : 0;
   };
+  const move = (event: PointerEvent) => {
+    locate(event);
+    lastMove = clock;
+    const far = Math.hypot(pointer.u - lastRipple.u, (pointer.v - lastRipple.v) * rect.h / rect.w) > .14;
+    if (pointer.over && far && clock - lastRipple.t > .09) ripple(pointer.u, pointer.v, .55);
+  };
+  const press = (event: PointerEvent) => { locate(event); if (pointer.over) ripple(pointer.u, pointer.v, 1.8); };
   const leave = () => { pointer.x = 0; pointer.y = 0; pointer.over = 0; };
+  stage.addEventListener("pointerdown", press);
   if (fine) { stage.addEventListener("pointermove", move); stage.addEventListener("pointerleave", leave); }
 
   const render = (now: number) => {
@@ -264,9 +348,10 @@ async function createScene(THREE: Three, RoomEnvironment: typeof import("three/a
       camera.updateProjectionMatrix();
     }
     if (introStart === -1 && root.dataset.intro === undefined && root.dataset.curtain !== "covered") introStart = t;
-    const reveal = introStart < 0 ? 0 : easeInOut(clamp((t - introStart) / 1.7));
-    const drop = introStart < 0 ? 0 : clamp((t - introStart - .25) / 1.5);
-    const leaving = clamp(-s.top / Math.max(1, s.height * .85));
+    const since = introStart < 0 ? 0 : t - introStart;
+    const appear = introStart < 0 ? 0 : easeInOut(clamp(since / 1));
+    const life = introStart < 0 ? 0 : easeInOut(clamp((since - .9) / 1.7));
+    const drop = introStart < 0 ? 0 : clamp((since - 1.6) / 1.5);
     const scrollSpeed = (window.scrollY - lastScroll) / Math.max(dt, .001);
     lastScroll = window.scrollY;
 
@@ -277,40 +362,63 @@ async function createScene(THREE: Three, RoomEnvironment: typeof import("three/a
     eased.v += (pointer.v - eased.v) * follow;
     eased.over += (pointer.over - eased.over) * (1 - Math.exp(-dt * 4));
     eased.shift += (clamp(Math.abs(scrollSpeed) / 2600) + (t - lastMove < .12 ? .25 : 0) - eased.shift) * (1 - Math.exp(-dt * 5));
+    eased.exit += (heroScroll.exit - eased.exit) * (1 - Math.exp(-dt * 9));
 
-    // Photo plane: matches the hidden photo frame, then tilts with the pointer and tips back on scroll.
-    photo.position.set(f.left + f.width / 2 - (s.left + width / 2), -(f.top + f.height / 2 - (s.top + height / 2)), 0);
-    photo.scale.set(f.width, f.height, 1);
-    photo.rotation.set(-leaving * .8 + (1 - reveal) * .45 - eased.y * .07, eased.x * .1, 0);
+    // Pinned on wide screens: the arch opens out to fill the screen. Elsewhere it scrolls away and curls.
+    const pinned = heroScroll.pinned;
+    const grow = pinned ? easeInOut(clamp(eased.exit / .8)) : 0;
+    const leaving = pinned ? 0 : clamp(-s.top / Math.max(1, s.height * .85));
+    const fx = f.left + f.width / 2 - (s.left + width / 2);
+    const fy = -(f.top + f.height / 2 - (s.top + height / 2));
+    rect.x = fx * (1 - grow);
+    rect.y = fy * (1 - grow);
+    rect.w = f.width + (width - f.width) * grow;
+    rect.h = f.height + (height - f.height) * grow;
+    const pad = 28 * (1 - grow);
+
+    photo.position.set(rect.x, rect.y, 0);
+    photo.scale.set(rect.w + pad * 2, rect.h + pad * 2, 1);
+    photo.rotation.set(-leaving * .8 + (1 - appear) * .35 - eased.y * .06 * (1 - grow), eased.x * .08 * (1 - grow), 0);
     let progress = 1;
     if (transitionStart >= 0) {
       progress = clamp((t - transitionStart) / 1.2);
       if (progress >= 1) { from = to; transitionStart = -1; }
     }
+    const aspect = rect.w / Math.max(1, rect.h);
+    const fromImage = textures[from].image as HTMLImageElement;
     uniforms.uFrom.value = textures[from];
     uniforms.uTo.value = textures[to];
-    coverFit(textures[from].image as HTMLImageElement, f.width / Math.max(1, f.height), images[from].focusY, uniforms.uFromFit.value);
-    coverFit(textures[to].image as HTMLImageElement, f.width / Math.max(1, f.height), images[to].focusY, uniforms.uToFit.value);
+    coverFit(fromImage, aspect, images[from].focusY, uniforms.uFromFit.value);
+    coverFit(textures[to].image as HTMLImageElement, aspect, images[to].focusY, uniforms.uToFit.value);
+    uniforms.uTexel.value.set(1 / Math.max(1, fromImage.width), 1 / Math.max(1, fromImage.height));
     uniforms.uProgress.value = transitionStart >= 0 ? easeInOut(progress) : 0;
-    uniforms.uReveal.value = reveal;
+    uniforms.uAppear.value = appear;
+    uniforms.uLife.value = life;
+    uniforms.uLight.value.set(-1.3 + clamp(since / 2.4) * 1.9 + eased.x * .4, .5 - eased.y * .4);
     uniforms.uTime.value = t;
     uniforms.uCurl.value = leaving;
+    uniforms.uArch.value = grow;
+    uniforms.uDim.value = pinned ? clamp((eased.exit - .55) / .45) * .45 : leaving * .4;
+    uniforms.uLine.value = appear * (1 - grow);
+    uniforms.uSize.value.set(rect.w + pad * 2, rect.h + pad * 2);
+    uniforms.uFrame.value.set(rect.w, rect.h);
     uniforms.uMouse.value.set(eased.u, eased.v);
     uniforms.uHover.value = eased.over;
     uniforms.uShift.value = eased.shift;
 
-    // Anklet: drops in, hangs off the photo's corner, follows the pointer and flies at the camera on scroll.
+    // Anklet: drops in at the foot of the arch, follows the pointer and flies at the camera on exit.
     const narrow = width < 700;
-    const radius = narrow ? clamp(f.width * .13, 38, 64) : clamp(f.width * .17, 60, 104);
-    const cornerX = photo.position.x + f.width / 2 - radius * 1.25;
-    const cornerY = photo.position.y + (narrow ? -f.height / 2 + radius * .15 : f.height / 2 + radius * .1);
+    const radius = narrow ? clamp(f.width * .12, 36, 60) : clamp(f.width * .16, 60, 100);
+    const footX = rect.x + (narrow ? 1 : -1) * (rect.w / 2 - radius * .75);
+    const footY = rect.y - rect.h / 2 + radius * .5;
+    const away = Math.max(leaving, grow);
     spinSpeed += (.45 - spinSpeed) * (1 - Math.exp(-dt * 1.6)) + Math.abs(scrollSpeed) * .0004;
     spinAngle += spinSpeed * dt;
     anklet.spin.rotation.y = spinAngle;
     const fall = 1 - easeOutBack(drop);
-    anklet.tilt.position.set(cornerX - leaving * width * .18, cornerY + fall * 520 + leaving * height * .55, radius * 1.5 + fall * 260 + leaving * 650);
-    anklet.tilt.rotation.set(.3 + eased.y * .35 + leaving * 1.2, 0, -.22 + eased.x * .3 - leaving * .8);
-    anklet.tilt.scale.setScalar(radius * (introStart === -1 ? .001 : 1));
+    anklet.tilt.position.set(footX - away * width * .1, footY + fall * 520 + away * height * .5, radius * 1.5 + fall * 260 + away * 700);
+    anklet.tilt.rotation.set(.3 + eased.y * .35 + away * 1.2, 0, (narrow ? -.22 : .22) + eased.x * .3 - away * .8);
+    anklet.tilt.scale.setScalar(radius * (drop <= 0 ? .001 : 1));
     anklet.ring(t, clamp((spinSpeed - .45) / 6 + eased.shift * .6 + (1 - drop) * .8));
 
     renderer.render(scene, camera);
@@ -327,6 +435,7 @@ async function createScene(THREE: Three, RoomEnvironment: typeof import("three/a
     cancelAnimationFrame(frameId);
     observer.disconnect();
     document.removeEventListener("visibilitychange", wake);
+    stage.removeEventListener("pointerdown", press);
     stage.removeEventListener("pointermove", move);
     stage.removeEventListener("pointerleave", leave);
     scene.traverse((object) => {
@@ -346,8 +455,8 @@ async function createScene(THREE: Three, RoomEnvironment: typeof import("three/a
 }
 
 /**
- * The opening photo drawn with WebGL, plus a 3D ghungroo. The real photo stays in the page for
- * screen readers, layout and as the fallback; it is only hidden while the WebGL version is shown.
+ * The opening photo drawn with WebGL in a temple arch, plus a 3D ghungroo. The real photo stays in
+ * the page for screen readers, layout and as the fallback; it is only hidden while WebGL shows it.
  */
 export function HeroWebGL({ images, active }: { images: HeroImage[]; active: number }) {
   const holderRef = useRef<HTMLDivElement>(null);

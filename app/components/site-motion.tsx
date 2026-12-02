@@ -2,7 +2,8 @@
 
 import { useLayoutEffect } from "react";
 import { usePathname } from "next/navigation";
-import { MOTION_CHANGE_EVENT, prefersReducedMotion, webglHeroEnabled } from "../motion";
+import { titleWindow } from "../title-window";
+import { MOTION_CHANGE_EVENT, PROGRAM_PICK_EVENT, PROGRAM_SCROLL_EVENT, heroScroll, prefersReducedMotion, webglHeroEnabled } from "../motion";
 
 type Engine = {
   gsap: typeof import("gsap").gsap;
@@ -40,8 +41,8 @@ const IMAGE_BOXES = ".schedule-visual, .program-detail-image, .faculty-profile-i
 function build({ gsap, ScrollTrigger, Lenis }: Engine, main: HTMLElement, landOnHash: boolean) {
   const mm = gsap.matchMedia();
   let pendingHash = landOnHash;
-  mm.add({ motion: "(prefers-reduced-motion: no-preference)", wide: "(min-width: 900px)", fine: "(pointer: fine)" }, (context) => {
-    const { motion, wide, fine } = context.conditions as { motion: boolean; wide: boolean; fine: boolean };
+  mm.add({ motion: "(prefers-reduced-motion: no-preference)", wide: "(min-width: 900px)", tall: "(min-height: 700px)", fine: "(pointer: fine)" }, (context) => {
+    const { motion, wide, tall, fine } = context.conditions as { motion: boolean; wide: boolean; tall: boolean; fine: boolean };
     if (!motion) return;
     const cleanups: (() => void)[] = [];
     const q = (selector: string, scope: Element | Document = main) => Array.from(scope.querySelectorAll<HTMLElement>(selector));
@@ -50,8 +51,10 @@ function build({ gsap, ScrollTrigger, Lenis }: Engine, main: HTMLElement, landOn
     const footer = one(".site-footer", document);
 
     // Smooth wheel scrolling on mouse and trackpad. Dialogs and the menu keep native scrolling.
+    let smooth: InstanceType<Engine["Lenis"]> | undefined;
     if (fine) {
       const lenis = new Lenis({ lerp: .09, prevent: (node) => document.body.style.overflow === "hidden" || Boolean(node.closest("dialog, .site-header, [data-lenis-prevent]")) });
+      smooth = lenis;
       const tick = (time: number) => lenis.raf(time * 1000);
       lenis.on("scroll", ScrollTrigger.update);
       gsap.ticker.add(tick);
@@ -72,10 +75,27 @@ function build({ gsap, ScrollTrigger, Lenis }: Engine, main: HTMLElement, landOn
       if (words(stage).length) intro.from(words(one("h1", stage)), WORD_RISE, .3);
       intro.from(q(".discipline-copy > :not(h1), .discipline-visual figcaption", stage), { y: 36, opacity: 0, duration: 1.1, stagger: .08 }, .6);
 
-      // Leaving the opening: the copy drifts up and the photo tips back into the page.
-      gsap.timeline({ scrollTrigger: { trigger: stage, start: "top top", end: "bottom top", scrub: true } })
-        .to(q(".discipline-copy", stage), wide ? { yPercent: -24, opacity: 0, ease: "none" } : { opacity: .35, ease: "none" }, 0)
-        .to(q(webgl ? ".discipline-visual figcaption" : ".discipline-visual", stage), { rotateX: 30, scale: .78, yPercent: 16, opacity: .25, transformPerspective: 1200, transformOrigin: "50% 0%", ease: "none" }, 0);
+      // Leaving the opening. With WebGL on wide screens the stage holds still while the arch opens out
+      // to fill the screen and the headline words fly past the camera; otherwise the copy drifts up.
+      const pinHero = Boolean(webgl && wide);
+      heroScroll.pinned = pinHero;
+      heroScroll.exit = 0;
+      const leave = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: {
+        trigger: stage, start: "top top", end: pinHero ? "+=110%" : "bottom top", pin: pinHero, scrub: pinHero ? .6 : true, anticipatePin: 1,
+        onUpdate: (self) => { heroScroll.exit = self.progress; },
+      } });
+      cleanups.push(() => { heroScroll.pinned = false; heroScroll.exit = 0; });
+      if (pinHero) {
+        const masks = q("h1 .word-mask", stage);
+        masks.forEach((mask, index) => leave.to(mask, { z: 520 + (index % 3) * 160, xPercent: (index % 2 ? 1 : -1) * (30 + index * 12), yPercent: -60 - index * 18, rotateX: -35, rotateY: (index % 2 ? 1 : -1) * 18, opacity: 0, transformPerspective: 900, duration: .5 }, index * .04));
+        // Containers only: the opening timeline animates the words and items inside them.
+        leave.to(q(".discipline-copy", stage), { opacity: 0, y: -90, duration: .35 }, .18)
+          .to(q(".discipline-visual", stage), { opacity: 0, duration: .2 }, 0)
+          .to({}, { duration: .4 }, .6);
+      } else {
+        leave.to(q(".discipline-copy", stage), wide ? { yPercent: -24, opacity: 0 } : { opacity: .35 }, 0)
+          .to(q(webgl ? ".discipline-visual figcaption" : ".discipline-visual", stage), { rotateX: 30, scale: .78, yPercent: 16, opacity: .25, transformPerspective: 1200, transformOrigin: "50% 0%" }, 0);
+      }
 
       // The photo follows the pointer in 3D.
       if (fine && frame && !webgl) {
@@ -118,26 +138,59 @@ function build({ gsap, ScrollTrigger, Lenis }: Engine, main: HTMLElement, landOn
     // Long statements light up one word at a time while scrolling through them.
     q("[data-highlight]").forEach((text) => gsap.fromTo(q(".word", text), { opacity: .14 }, { opacity: 1, ease: "none", stagger: .12, scrollTrigger: { trigger: text, start: "top 85%", end: "bottom 50%", scrub: .6 } }));
 
-    // Program cards fan in from a tilted 3D arc and settle flat.
-    const bandRow = one(".program-bands");
-    if (bandRow) {
-      const bands = q(".program-band", bandRow);
-      if (wide) gsap.from(bands, { rotateY: (index: number) => (index - (bands.length - 1) / 2) * -32, rotateX: 22, z: -320, yPercent: 28, opacity: 0, transformOrigin: "50% 100%", ease: "power2.out", stagger: .1, scrollTrigger: { trigger: bandRow, start: "top 95%", end: "top 35%", scrub: 1 } });
-      else bands.forEach((band) => gsap.from(band, { rotateX: 32, yPercent: 16, scale: .88, opacity: 0, transformOrigin: "50% 100%", ease: "power2.out", scrollTrigger: { trigger: band, start: "top 100%", end: "top 55%", scrub: 1 } }));
+    // Programs: the panels rise in 3D. On wide, tall screens the section is pinned and scrolling opens
+    // each program in turn; choosing a panel scrolls to its place so scroll and selection agree.
+    const programStage = one(".program-stage");
+    const explorer = programStage && one(".program-explorer", programStage);
+    if (programStage && explorer) {
+      const bands = q(".program-band", explorer);
+      gsap.from(bands, { yPercent: 40, rotateX: -30, z: -200, opacity: 0, transformPerspective: 1400, transformOrigin: "50% 100%", ease: "power3.out", stagger: .08, scrollTrigger: { trigger: programStage, start: "top 85%", end: "top 20%", scrub: 1 } });
+      if (wide && tall && bands.length > 1) {
+        let reached = -1;
+        const scene = ScrollTrigger.create({
+          trigger: programStage, start: "top top", end: () => "+=" + Math.round(window.innerHeight * .7 * bands.length), pin: true, anticipatePin: 1,
+          onUpdate: (self) => {
+            const index = Math.min(bands.length - 1, Math.floor(self.progress * bands.length));
+            if (index !== reached) { reached = index; explorer.dispatchEvent(new CustomEvent(PROGRAM_SCROLL_EVENT, { detail: index })); }
+          },
+        });
+        const pick = (event: Event) => {
+          if (!scene.isActive) return;
+          const top = scene.start + (scene.end - scene.start) * ((event as CustomEvent<number>).detail + .5) / bands.length;
+          if (smooth) smooth.scrollTo(top, { duration: 1.1 }); else window.scrollTo({ top, behavior: "smooth" });
+        };
+        explorer.addEventListener(PROGRAM_PICK_EVENT, pick);
+        cleanups.push(() => explorer.removeEventListener(PROGRAM_PICK_EVENT, pick));
+      }
     }
 
-    // Stage photo: a small framed picture opens out to the full screen. Pinned on wide screens.
+    // Stage photo: the title is cut out of a dark panel and the view zooms through one of its letters
+    // until the whole photo fills the screen; then the real heading and links arrive. Pinned on wide screens.
     const archive = one(".archive-feature");
     const archiveFrame = archive && one(".archive-sticky", archive);
     if (archive && archiveFrame) {
+      const canvas = one(".title-window", archive) as HTMLCanvasElement | null;
+      const title = canvas?.dataset.title ?? "";
       const scene = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: wide
-        ? { trigger: archive, start: "top top", end: "+=120%", pin: true, scrub: 1, anticipatePin: 1 }
-        : { trigger: archive, start: "top 90%", end: "center 45%", scrub: 1 } });
-      scene.fromTo(archiveFrame, { clipPath: wide ? "inset(18% 24% 18% 24%)" : "inset(10% 8% 10% 8%)" }, { clipPath: "inset(0% 0% 0% 0%)", ease: "power2.inOut", duration: 1 }, 0)
-        .fromTo(q(".archive-sticky > img", archive), { scale: 1.5 }, { scale: 1, ease: "power2.inOut", duration: 1 }, 0)
-        .from(q(".archive-shade", archive), { opacity: 0, duration: .5 }, .45)
-        .from(words(one("h2", archive)), { yPercent: 118, rotateX: -80, opacity: 0, transformPerspective: 800, transformOrigin: "50% 100%", stagger: .04, duration: .4 }, .6)
-        .from(q(".archive-copy > :not(h2)", archive), { y: 40, opacity: 0, stagger: .08, duration: .3 }, .8);
+        ? { trigger: archive, start: "top top", end: "+=160%", pin: true, scrub: .8, anticipatePin: 1 }
+        : { trigger: archive, start: "top 85%", end: "bottom 60%", scrub: .8 } });
+      if (canvas && title) {
+        canvas.hidden = false;
+        const cutout = titleWindow(canvas, title);
+        const zoom = { value: 0 };
+        scene.to(zoom, { value: 1, duration: .6, ease: "power1.in", onUpdate: () => cutout.draw(zoom.value) }, 0)
+          .to(canvas, { opacity: 0, duration: .08 }, .55);
+        const resize = () => cutout.resize();
+        window.addEventListener("resize", resize);
+        cleanups.push(() => { window.removeEventListener("resize", resize); canvas.hidden = true; gsap.set(canvas, { clearProps: "opacity" }); });
+      } else {
+        scene.fromTo(archiveFrame, { clipPath: wide ? "inset(18% 24% 18% 24%)" : "inset(10% 8% 10% 8%)" }, { clipPath: "inset(0% 0% 0% 0%)", ease: "power2.inOut", duration: .6 }, 0);
+      }
+      scene.fromTo(q(".archive-sticky > img", archive), { scale: 1.35 }, { scale: 1, ease: "power2.out", duration: .7 }, 0)
+        .from(q(".archive-shade", archive), { opacity: 0, duration: .2 }, .55)
+        .from(words(one("h2", archive)), { yPercent: 118, rotateX: -80, opacity: 0, transformPerspective: 800, transformOrigin: "50% 100%", stagger: .03, duration: .2 }, .66)
+        .from(q(".archive-copy > :not(h2)", archive), { y: 40, opacity: 0, stagger: .05, duration: .15 }, .78)
+        .to({}, { duration: .1 }, .9);
     }
 
     // Teacher rows hinge down like cards; their portraits pop in.

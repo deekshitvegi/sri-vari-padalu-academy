@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ArrowUpRight, Check, Clock3, Plus, X, ZoomIn } from "lucide-react";
 import type { ClassTiming, FacultyMember, Program } from "../data";
 import { classLabel, classOptions, dayList } from "../class-options";
-import { prefersReducedMotion } from "../motion";
+import { PROGRAM_PICK_EVENT, PROGRAM_SCROLL_EVENT, prefersReducedMotion } from "../motion";
 import { EnquiryLink } from "./enquiry-panel";
 
 function useContentEntrance(value: string) {
@@ -24,15 +24,30 @@ export function ProgramExplorer({ programs, schedules }: { programs: Program[]; 
   const active = programs.find((program) => program.id === activeId) ?? programs[0];
   const contentRef = useContentEntrance(active?.id ?? "");
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  // On wide screens the section is pinned and scrolling moves through the programs (site-motion.tsx).
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const reached = (event: Event) => { const program = programs[(event as CustomEvent<number>).detail]; if (program) setActiveId(program.id); };
+    root.addEventListener(PROGRAM_SCROLL_EVENT, reached);
+    return () => root.removeEventListener(PROGRAM_SCROLL_EVENT, reached);
+  }, [programs]);
+  const pick = (index: number) => {
+    setActiveId(programs[index].id);
+    rootRef.current?.dispatchEvent(new CustomEvent(PROGRAM_PICK_EVENT, { detail: index }));
+  };
+
   if (!active) return <p>Contact the academy for current programs.</p>;
   const count = classOptions(active, schedules).length;
-  return <div className="program-explorer">
-    <div className="program-bands" role="tablist" aria-label="Programs">{programs.map((program, index) => <button className="program-band" role="tab" key={program.id} aria-selected={active.id === program.id} aria-controls="home-program-detail" id={`home-program-${program.id}`} tabIndex={active.id === program.id ? 0 : -1} ref={(node) => { buttons.current[index] = node; }} onClick={() => setActiveId(program.id)} onKeyDown={(event) => {
+  return <div className="program-explorer" ref={rootRef}>
+    <div className="program-bands" role="tablist" aria-label="Programs">{programs.map((program, index) => <button className="program-band" role="tab" key={program.id} aria-selected={active.id === program.id} aria-controls="home-program-detail" id={`home-program-${program.id}`} tabIndex={active.id === program.id ? 0 : -1} ref={(node) => { buttons.current[index] = node; }} onClick={() => pick(index)} onKeyDown={(event) => {
       if (event.ctrlKey || event.metaKey || event.altKey) return;
       const next = event.key === "ArrowRight" ? (index + 1) % programs.length : event.key === "ArrowLeft" ? (index - 1 + programs.length) % programs.length : event.key === "Home" ? 0 : event.key === "End" ? programs.length - 1 : null;
       if (next === null) return;
-      event.preventDefault(); setActiveId(programs[next].id); buttons.current[next]?.focus();
-    }}><Image src={program.image} alt="" fill sizes="(max-width: 620px) 100vw, 33vw" unoptimized /><div className="program-band-shade" /><span className="program-band-label"><small>{program.eyebrow}</small><strong>{program.name}</strong></span><span className="program-arrow" aria-hidden="true">{active.id === program.id ? <Check /> : <Plus />}</span></button>)}</div>
+      event.preventDefault(); pick(next); buttons.current[next]?.focus();
+    }}><Image src={program.image} alt="" fill sizes="(max-width: 620px) 100vw, 50vw" unoptimized /><div className="program-band-shade" /><span className="program-band-side" aria-hidden="true">{program.name}</span><span className="program-band-label"><small>{program.eyebrow}</small><strong>{program.name}</strong></span><span className="program-arrow" aria-hidden="true">{active.id === program.id ? <Check /> : <Plus />}</span></button>)}</div>
     <div className="program-explorer-detail" ref={contentRef} id="home-program-detail" role="tabpanel" tabIndex={0} aria-labelledby={`home-program-${active.id}`}><div><h3>{active.name}</h3><p>{active.description}</p><Link className="text-link" href={`/programs#${active.slug}`}>{active.name} program details<ArrowUpRight aria-hidden="true" /></Link></div><div><p className="detail-label">Students learn</p><ul>{active.highlights.map((item) => <li key={item}><Check aria-hidden="true" />{item}</li>)}</ul><EnquiryLink className="button-link" programSlug={active.slug}>{count ? `See ${count} class ${count === 1 ? "time" : "times"}` : "Ask about class times"}<ArrowRight aria-hidden="true" /></EnquiryLink></div></div>
   </div>;
 }

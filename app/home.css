@@ -1,0 +1,88 @@
+/* Homepage scenes: dark, full-screen chapters with giant type. Content and order are unchanged. */
+
+/* Programs: an accordion of photo panels beside the heading and details. On wide screens with motion
+   the section is pinned and scrolling opens each program in turn (site-motion.tsx). */
+.program-stage { color: var(--on-dark); background: var(--night); }
+.program-stage .section-heading .kicker { color: var(--gold); }
+.program-stage .section-heading h2 { font: 300 clamp(2.4rem,4.6vw,4.6rem)/1 var(--display); letter-spacing: -.03em; }
+.program-stage .section-copy { color: var(--on-dark-muted); }
+.program-stage .program-explorer .program-band[aria-selected="true"] { outline: 0; }
+.program-stage .program-explorer .program-band:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+.program-band-side { display: none; }
+.program-stage .program-explorer-detail { color: var(--on-dark); background: transparent; border-top: 1px solid var(--dark-line); }
+.program-stage .program-explorer-detail h3 { font: 300 clamp(2rem,3vw,3rem)/1.05 var(--display); letter-spacing: -.02em; color: var(--gold-soft); }
+.program-stage .program-explorer-detail p:not(.kicker) { color: var(--on-dark-muted); }
+.program-stage .program-explorer-detail .detail-label { color: var(--on-dark); }
+.program-stage .program-explorer-detail li svg { color: var(--gold); }
+.program-stage .program-explorer-detail .button-link { color: var(--maroon-deep); background: var(--gold); border-color: var(--gold); border-radius: 999px; }
+.program-stage .program-explorer-detail .button-link:hover { background: var(--gold-soft); border-color: var(--gold-soft); }
+.program-stage .program-arrow { border-color: rgb(246 235 227 / .45); }
+.program-stage .program-explorer .program-band[aria-selected="true"] .program-arrow { color: var(--maroon-deep); background: var(--gold); border-color: var(--gold); }
+
+@media (min-width: 900px) {
+  .program-stage { min-height: max(100svh,640px); display: flex; align-items: center; padding-block: 112px 48px; }
+  .program-stage > .section-shell { display: grid; grid-template-columns: minmax(0,.8fr) minmax(0,1.3fr); grid-template-rows: auto 1fr; column-gap: clamp(40px,5vw,88px); align-items: start; }
+  .program-stage .section-heading { grid-column: 1; grid-row: 1; }
+  .program-stage .program-explorer { display: contents; }
+  .program-stage .program-bands { grid-column: 2; grid-row: 1 / span 2; display: flex; gap: 12px; height: clamp(420px,74svh,700px); margin: 0; }
+  .program-stage .program-band { flex: 1 1 0; min-width: 0; min-height: 0; padding: 28px; border-radius: 4px; transition: flex-grow 900ms var(--ease); }
+  .program-stage .program-band[aria-selected="true"] { flex-grow: 4.4; }
+  .program-stage .program-band > img { transition: transform 900ms var(--ease), filter 900ms var(--ease); }
+  .program-stage .program-band[aria-selected="false"] > img { filter: saturate(.35) brightness(.7); }
+  .program-stage .program-band-side { position: absolute; z-index: 1; top: 28px; left: 50%; display: block; writing-mode: vertical-rl; transform: translateX(-50%) rotate(180deg); white-space: nowrap; font: 300 clamp(1.4rem,1.9vw,2rem)/1 var(--display); color: var(--on-dark); transition: opacity 400ms var(--ease); }
+  .program-stage .program-band-label { transition: opacity 500ms var(--ease) 250ms, transform 700ms var(--ease) 250ms; }
+  .program-stage .program-band-label strong { font: 300 clamp(2.4rem,3.6vw,3.8rem)/1 var(--display); letter-spacing: -.025em; white-space: nowrap; }
+  .program-stage .program-band[aria-selected="true"] .program-band-side { opacity: 0; }
+  .program-stage .program-band[aria-selected="false"] .program-band-label { opacity: 0; transform: translateY(24px); transition-delay: 0s; }
+  .program-stage .program-band[aria-selected="false"] .program-arrow { margin-inline: auto; }
+  .program-stage .program-band[aria-selected="false"] { align-items: center; }
+  .program-stage .program-explorer-detail { grid-column: 1; grid-row: 2; display: grid; grid-template-columns: minmax(0,1fr); gap: 24px; padding: 32px 0 0; margin-top: 36px; }
+  .program-stage .program-explorer-detail ul { gap: 10px; margin-bottom: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .program-stage .program-band, .program-stage .program-band > img, .program-stage .program-band-side, .program-stage .program-band-label { transition: none; }
+}
+html[data-motion="paused"] :is(.program-stage .program-band, .program-stage .program-band > img, .program-stage .program-band-side, .program-stage .program-band-label) { transition: none; }
+
+/* Stage photo: a canvas cuts the title out of a dark panel over the photo (site-motion.tsx). */
+.title-window { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none; }
+.title-window[hidden] { display: none; }
+.archive-feature { background: var(--night); }
+@media (min-width: 900px) {
+  .archive-copy h2 { font: 300 clamp(2.6rem,5vw,5.2rem)/1 var(--display); letter-spacing: -.03em; }
+}
+
+/* Dark chapters around the statement and the closing invitation; a light card for teachers and class times. */
+.home-night { color: var(--on-dark); background: var(--night); }
+.home-night .manifesto { grid-template-columns: minmax(0,1fr); gap: 56px; padding-block: clamp(96px,16vh,180px); }
+.home-night .manifesto .kicker { color: var(--gold); }
+.home-night .manifesto h2 { font: 300 clamp(2.8rem,7vw,8rem)/.95 var(--display); letter-spacing: -.04em; }
+.home-night .manifesto h2 > span:not(.word-mask) { color: var(--gold); font-style: italic; }
+.home-night .manifesto-copy { display: grid; grid-template-columns: minmax(0,1.6fr) minmax(0,1fr); gap: 32px clamp(40px,7vw,120px); align-items: end; }
+.home-night .manifesto-copy p:first-child { grid-row: span 2; margin: 0; color: var(--on-dark); font: 300 clamp(1.6rem,2.8vw,2.8rem)/1.2 var(--display); letter-spacing: -.015em; }
+.home-night .manifesto-copy p { margin: 0; color: var(--on-dark-muted); }
+.home-night .manifesto-copy .text-link { color: var(--gold-soft); }
+@media (max-width: 760px) { .home-night .manifesto-copy { grid-template-columns: minmax(0,1fr); } .home-night .manifesto-copy p:first-child { grid-row: auto; } }
+
+.home-light { position: relative; z-index: 2; margin-top: -32px; color: var(--ink); background: var(--paper); border-radius: 32px 32px 0 0; }
+.home-light .faculty-editorial { padding-top: clamp(96px,14vh,160px); }
+.home-light .faculty-title h2, .home-light .schedule-preview .section-heading h2 { font: 300 clamp(2.6rem,5vw,5.2rem)/1 var(--display); letter-spacing: -.035em; }
+.home-light .faculty-row { min-height: 132px; }
+.home-light .faculty-row strong { font: 300 clamp(1.7rem,3vw,3rem)/1.05 var(--display); letter-spacing: -.02em; transition: color 300ms var(--ease), transform 500ms var(--ease); }
+.home-light .faculty-row small { display: block; margin-top: 8px; color: var(--muted); font-size: .82rem; }
+.home-light .faculty-row:hover strong { color: var(--accent); transform: translateX(10px); }
+.home-light .schedule-visual { border-radius: 50% 50% 0 0 / 30% 30% 0 0; }
+
+.home-closing .cta-section { padding-block: clamp(96px,16vh,180px); }
+.home-closing .cta-glow { padding: 0; flex-direction: column; align-items: center; text-align: center; color: var(--on-dark); background: transparent; }
+.home-closing .cta-glow > div { max-width: 1100px; }
+.home-closing .cta-glow .kicker { color: var(--gold); }
+.home-closing .cta-glow h2 { font: 300 clamp(3rem,8vw,9rem)/.92 var(--display); letter-spacing: -.045em; }
+.home-closing .cta-glow p:not(.kicker) { max-width: 52ch; margin-inline: auto; color: var(--on-dark-muted); }
+.home-closing .button-link { min-height: 64px; padding-inline: 36px; color: var(--maroon-deep); background: var(--gold); border-color: var(--gold); border-radius: 999px; font-size: .95rem; font-weight: 600; }
+.home-closing .button-link:hover { background: var(--gold-soft); border-color: var(--gold-soft); }
+
+/* On wide screens with a fine pointer, a teacher's portrait follows the pointer over their row. */
+.faculty-float { position: fixed; top: 0; left: 0; z-index: 40; width: 240px; aspect-ratio: 4 / 5; overflow: hidden; pointer-events: none; border-radius: 120px 120px 6px 6px; box-shadow: 0 30px 60px rgb(20 4 10 / .35); opacity: 0; }
+.faculty-float img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.home-night .manifesto h2 > .word-mask { color: inherit; }

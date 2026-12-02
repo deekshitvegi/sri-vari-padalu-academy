@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { SiteFrame } from "./components/site-frame";
 import { getPublicSiteContent } from "./content-store";
+import "@fontsource/spectral/300.css";
+import "@fontsource/spectral/300-italic.css";
 import "@fontsource/spectral/400.css";
 import "@fontsource/spectral/500.css";
 import "@fontsource/hind/400.css";

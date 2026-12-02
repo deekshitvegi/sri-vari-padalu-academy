@@ -18,3 +18,11 @@ export function markWebGLFailed() {
 export function webglHeroEnabled() {
   return typeof window !== "undefined" && !webglFailed && !prefersReducedMotion() && typeof WebGL2RenderingContext !== "undefined";
 }
+
+/** Scroll state of the opening, written by the scroll scenes and read by the WebGL opening. */
+export const heroScroll = { exit: 0, pinned: false };
+
+/** The pinned programs scene tells the explorer which program the scroll has reached. */
+export const PROGRAM_SCROLL_EVENT = "academy-program-scroll";
+/** The explorer asks the pinned programs scene to scroll to a chosen program. */
+export const PROGRAM_PICK_EVENT = "academy-program-pick";
