@@ -112,6 +112,18 @@ decisions and outcomes without credentials or private runtime data.
   1 to 3 cost 6 credits; the ghungroo cut-out 2. Total Higgsfield spend so far
   about 16 credits. Wait for the owner's pick.
 
+- The owner liked a sheet of eight motionsites references and picked all eight:
+  Mons (cut-out dancer in front of a giant word), Noa (portrait made of dots
+  with a count to 100), Orvel (liquid melt into a 3D product), Photo Globe,
+  Runway Walk, Sanctum Gate, Solvane macro and Sphere Gallery. A combined,
+  scrollable homepage preview (`preview-mix.html` in the options artifact) uses
+  real content throughout: Higgsfield background removal cut out the kneeling
+  portrait and six single-dancer gallery photos (14, 17, 18, 20, 21, 24); a
+  textured 3D ghungroo came from Meshy v7 image-to-3D (38 credits, about 42,000
+  triangles; textures re-encoded to 1024px JPEG, served as embedded glTF JSON
+  because artifacts do not serve .glb). The model's back was invented from one
+  photo, so it sways around its front. Higgsfield spend so far about 54 credits.
+
 ## Implementation checkpoint
 
 ### Crazier pass, 2026-12-02 (fourth pass)
