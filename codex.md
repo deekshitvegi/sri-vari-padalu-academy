@@ -66,6 +66,18 @@ decisions and outcomes without credentials or private runtime data.
 
 - Follow-up: "make it more crazier". Pushed motion further, content unchanged.
 
+- Later request (same day), with the kneeling portrait attached: "keep this
+  image". The owner allows new site colours, other photos from the academy's
+  Google Maps listing, and Higgsfield, Blender or Three.js for 3D. The site must
+  be mobile-first and work well on every device, with award-site scroll motion.
+  The owner asked for options with examples before a completely different
+  direction, wants finished work pushed to `main`, and wants many commits (keep
+  them real and focused per `AGENTS.md`; never pad). `main` was fast-forwarded to
+  the branch after all checks passed. Four directions were published as live
+  demos for the owner to choose from: the current temple night build, a 3D
+  temple corridor walk, a bright festival poster with kinetic type, and flowing
+  WebGL silk. Wait for the owner's choice before rebuilding in one of them.
+
 ## Implementation checkpoint
 
 ### Crazier pass, 2026-12-02 (fourth pass)
