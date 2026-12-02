@@ -170,7 +170,7 @@ function coverFit(image: { width: number; height: number }, planeAspect: number,
   out.set(sx, sy, 0, (1 - sy) * ((1 - focusY) - .5));
 }
 
-async function createScene(THREE: Three, RoomEnvironment: typeof import("three/addons/environments/RoomEnvironment.js").RoomEnvironment, stage: HTMLElement, frame: HTMLElement, holderEl: HTMLElement, images: HeroImage[], activeRef: RefObject<number>, controls: RefObject<Controls | null>) {
+async function createScene(THREE: Three, RoomEnvironment: typeof import("three/addons/environments/RoomEnvironment.js").RoomEnvironment, stage: HTMLElement, frame: HTMLElement, holderEl: HTMLElement, images: HeroImage[], activeRef: RefObject<number>): Promise<Controls & { cleanup: () => void }> {
   const textures = await Promise.all(images.map((image) => new THREE.TextureLoader().loadAsync(image.src).then((texture) => {
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.anisotropy = 4;
@@ -216,22 +216,22 @@ async function createScene(THREE: Three, RoomEnvironment: typeof import("three/a
   let spinSpeed = 0;
   let spinAngle = 0;
   let lastScroll = window.scrollY;
-  let lastMove = 0;
+  let lastMove = -1;
   let width = 0;
   let height = 0;
   let frameId = 0;
   let visible = true;
-  let last = performance.now();
+  let last = -1;
   let shown = false;
+  // All timing uses the render loop's clock (frame timestamps), never a second clock.
+  let clock = 0;
 
-  controls.current = {
-    show(index) {
-      if (index === to || !textures[index]) return;
-      from = transitionStart >= 0 && uniforms.uProgress.value < .5 ? from : to;
-      to = index;
-      transitionStart = performance.now() / 1000;
-      spinSpeed += 9;
-    },
+  const show = (index: number) => {
+    if (index === to || !textures[index]) return;
+    from = transitionStart >= 0 && uniforms.uProgress.value < .5 ? from : to;
+    to = index;
+    transitionStart = clock;
+    spinSpeed += 9;
   };
 
   const move = (event: PointerEvent) => {
@@ -242,16 +242,17 @@ async function createScene(THREE: Three, RoomEnvironment: typeof import("three/a
     pointer.u = (event.clientX - f.left) / f.width;
     pointer.v = 1 - (event.clientY - f.top) / f.height;
     pointer.over = pointer.u > -.1 && pointer.u < 1.1 && pointer.v > -.1 && pointer.v < 1.1 ? 1 : 0;
-    lastMove = performance.now();
+    lastMove = clock;
   };
   const leave = () => { pointer.x = 0; pointer.y = 0; pointer.over = 0; };
   if (fine) { stage.addEventListener("pointermove", move); stage.addEventListener("pointerleave", leave); }
 
   const render = (now: number) => {
     frameId = 0;
-    const dt = Math.min(.05, (now - last) / 1000);
+    const dt = last < 0 ? 0 : clamp((now - last) / 1000, 0, .05);
     last = now;
     const t = now / 1000;
+    clock = t;
     const s = stage.getBoundingClientRect();
     const f = frame.getBoundingClientRect();
     if (s.width !== width || s.height !== height) {
@@ -275,7 +276,7 @@ async function createScene(THREE: Three, RoomEnvironment: typeof import("three/a
     eased.u += (pointer.u - eased.u) * follow;
     eased.v += (pointer.v - eased.v) * follow;
     eased.over += (pointer.over - eased.over) * (1 - Math.exp(-dt * 4));
-    eased.shift += (clamp(Math.abs(scrollSpeed) / 2600) + (now - lastMove < 120 ? .25 : 0) - eased.shift) * (1 - Math.exp(-dt * 5));
+    eased.shift += (clamp(Math.abs(scrollSpeed) / 2600) + (t - lastMove < .12 ? .25 : 0) - eased.shift) * (1 - Math.exp(-dt * 5));
 
     // Photo plane: matches the hidden photo frame, then tilts with the pointer and tips back on scroll.
     photo.position.set(f.left + f.width / 2 - (s.left + width / 2), -(f.top + f.height / 2 - (s.top + height / 2)), 0);
@@ -316,19 +317,18 @@ async function createScene(THREE: Three, RoomEnvironment: typeof import("three/a
     if (!shown && introStart !== -1) { shown = true; stage.dataset.webgl = "on"; }
     if (visible && !document.hidden) frameId = requestAnimationFrame(render);
   };
-  const wake = () => { if (!frameId && visible && !document.hidden) { last = performance.now(); frameId = requestAnimationFrame(render); } };
+  const wake = () => { if (!frameId && visible && !document.hidden) { last = -1; frameId = requestAnimationFrame(render); } };
   const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; wake(); });
   observer.observe(stage);
   document.addEventListener("visibilitychange", wake);
   wake();
 
-  return () => {
+  const cleanup = () => {
     cancelAnimationFrame(frameId);
     observer.disconnect();
     document.removeEventListener("visibilitychange", wake);
     stage.removeEventListener("pointermove", move);
     stage.removeEventListener("pointerleave", leave);
-    controls.current = null;
     scene.traverse((object) => {
       const mesh = object as InstanceType<Three["Mesh"]>;
       mesh.geometry?.dispose();
@@ -342,6 +342,7 @@ async function createScene(THREE: Three, RoomEnvironment: typeof import("three/a
     renderer.forceContextLoss();
     canvas.remove();
   };
+  return { show, cleanup };
 }
 
 /**
@@ -377,10 +378,16 @@ export function HeroWebGL({ images, active }: { images: HeroImage[]; active: num
       let dispose: (() => void) | undefined;
       // If loading is slow, show the plain photo; WebGL takes over without replaying the opening.
       const slow = window.setTimeout(() => { if (stage.dataset.webgl === "loading") stage.dataset.webgl = "fallback"; }, 2500);
-      stop = () => { cancelled = true; window.clearTimeout(slow); dispose?.(); };
+      stop = () => { cancelled = true; window.clearTimeout(slow); if (dispose) { controls.current = null; dispose(); } };
       Promise.all([import("three"), import("three/addons/environments/RoomEnvironment.js")])
-        .then(([THREE, environments]) => createScene(THREE, environments.RoomEnvironment, stage, frame, holder, list, activeRef, controls))
-        .then((cleanup) => { if (cancelled) cleanup(); else dispose = cleanup; })
+        .then(([THREE, environments]) => createScene(THREE, environments.RoomEnvironment, stage, frame, holder, list, activeRef))
+        .then((scene) => {
+          // Only the latest start gets the controls; a start cancelled while loading is discarded.
+          if (cancelled) { scene.cleanup(); return; }
+          dispose = scene.cleanup;
+          controls.current = scene;
+          scene.show(activeRef.current);
+        })
         .catch((error: unknown) => { console.warn("The 3D opening could not start, so the plain photo is shown.", error); markWebGLFailed(); if (!cancelled) delete stage.dataset.webgl; });
     };
     begin();
