@@ -101,6 +101,17 @@ decisions and outcomes without credentials or private runtime data.
 - The option demos now scroll inside their own full-screen panel; before, they
   could stay stuck on the first frame in the preview.
 
+- "Try some other approach, look into more motionsites.ai and give me more
+  ideas." Seven further directions were published on an ideas page in the
+  options artifact, each tied to a motionsites reference: 1 lighting the lamp
+  (Lumen & Wick), 2 a bronze dancer turning (Crimson Rite), 3 a ghungroo macro
+  film (Solvane), 4 a globe of the 25 real gallery photos (Photo Globe, Card
+  Story; live demo), 5 the portrait drawn in kolam dots (Noa, Kai Linh; live
+  demo), 6 an endless zoom ending on the real portrait (Infinity Zoom), 7 an
+  ensemble procession cut from real photos (Runway Walk). Concept stills for
+  1 to 3 cost 6 credits; the ghungroo cut-out 2. Total Higgsfield spend so far
+  about 16 credits. Wait for the owner's pick.
+
 ## Implementation checkpoint
 
 ### Crazier pass, 2026-12-02 (fourth pass)
