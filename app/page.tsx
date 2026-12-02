@@ -20,7 +20,7 @@ export default async function Home() {
     <DisciplineStage programs={programs} eyebrow={home.heroEyebrow} title={home.heroTitle} accent={home.heroAccent} copy={home.heroCopy} fallbackImage={home.archiveImage} openingImage={home.realDancerImage} />
 
     <div className="home-night"><section id="introduction" className="manifesto section-shell">
-      <div>{home.manifestoEyebrow && <p className="kicker">{home.manifestoEyebrow}</p>}<h2><SplitWords text={home.manifestoTitle} />{home.manifestoAccent && <><br /><span><SplitWords text={home.manifestoAccent} /></span></>}</h2></div>
+      <div>{home.manifestoEyebrow && <p className="kicker">{home.manifestoEyebrow}</p>}<h2><SplitWords text={home.manifestoTitle} chars />{home.manifestoAccent && <><br /><span className="accent"><SplitWords text={home.manifestoAccent} chars /></span></>}</h2></div>
       <div className="manifesto-copy"><p data-highlight><SplitWords text={academy.description} mask={false} /></p><p>{home.manifestoCopy}</p><Link href="/about" className="text-link">More about the academy<ArrowRight aria-hidden="true" /></Link></div>
     </section></div>
 
@@ -38,7 +38,7 @@ export default async function Home() {
 
     <div className="home-light">
     <section className="faculty-editorial section-shell">
-      <div className="faculty-title"><h2><SplitWords text="Our teachers" /></h2><Link className="text-link" href="/faculty">About our teachers<ArrowRight aria-hidden="true" /></Link></div>
+      <div className="faculty-title"><h2><SplitWords text="Our teachers" chars /></h2><Link className="text-link" href="/faculty">About our teachers<ArrowRight aria-hidden="true" /></Link></div>
       <FacultyExplorer faculty={faculty} />
     </section>
 

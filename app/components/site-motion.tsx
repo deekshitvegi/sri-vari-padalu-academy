@@ -150,6 +150,30 @@ function build({ gsap, ScrollTrigger, Lenis }: Engine, main: HTMLElement, landOn
       .filter((heading) => heading.querySelector(".word-mask") && !heading.closest(".archive-feature, dialog"))
       .forEach((heading) => gsap.from(words(heading), { ...WORD_RISE, scrollTrigger: { trigger: heading, start: "top 90%", once: true } }));
 
+    // Display headings assemble letter by letter out of a 3D scatter, and scatter again scrolling back.
+    [...q("h2"), ...(footer ? q("h2", footer) : [])].filter((heading) => heading.querySelector(".char")).forEach((heading) => {
+      gsap.fromTo(q(".char", heading), {
+        x: "random(-280, 280)", y: "random(-200, 200)", z: "random(-900, 450)",
+        rotateX: "random(-200, 200)", rotateY: "random(-200, 200)", rotateZ: "random(-90, 90)", opacity: 0, transformPerspective: 900,
+      }, {
+        x: 0, y: 0, z: 0, rotateX: 0, rotateY: 0, rotateZ: 0, opacity: 1, ease: "power3.out", stagger: { each: .012, from: "random" },
+        scrollTrigger: { trigger: heading, start: "top 98%", end: "clamp(top 50%)", scrub: .8 },
+      });
+    });
+
+    // Fast scrolling splits display type into colour fringes that settle when scrolling stops.
+    const root = document.documentElement;
+    const fringe = { value: 0 };
+    const setFringe = gsap.quickTo(fringe, "value", { duration: .35, ease: "power3", onUpdate: () => root.style.setProperty("--scroll-shift", fringe.value.toFixed(3)) });
+    let settle = 0;
+    root.dataset.scrollShift = "";
+    ScrollTrigger.create({ onUpdate: (self) => {
+      setFringe(gsap.utils.clamp(-1, 1, self.getVelocity() / -2600));
+      window.clearTimeout(settle);
+      settle = window.setTimeout(() => setFringe(0), 90);
+    } });
+    cleanups.push(() => { window.clearTimeout(settle); delete root.dataset.scrollShift; root.style.removeProperty("--scroll-shift"); });
+
     // Long statements light up one word at a time while scrolling through them.
     q("[data-highlight]").forEach((text) => gsap.fromTo(q(".word", text), { opacity: .14 }, { opacity: 1, ease: "none", stagger: .12, scrollTrigger: { trigger: text, start: "top 85%", end: "bottom 50%", scrub: .6 } }));
 

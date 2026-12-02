@@ -17,7 +17,7 @@ export default async function AboutPage() {
     <PageHero {...pageHeroes.about} />
     <section id="page-content" className="about-statement section-shell">
       <p className="big-quote" data-highlight><SplitWords text={about.statement} mask={false} />{about.statementAccent && <> <span><SplitWords text={about.statementAccent} mask={false} /></span></>}</p>
-      <div className="about-note"><h2><SplitWords text="How classes run" /></h2><p>{about.purpose}</p></div>
+      <div className="about-note"><h2><SplitWords text="How classes run" chars /></h2><p>{about.purpose}</p></div>
     </section>
     <section className="about-image-break"><Image src={about.image} alt="Academy dancers performing together" fill sizes="100vw" data-parallax unoptimized />{about.imageLabel && <div className="image-break-label">{about.imageLabel}</div>}</section>
     <section className="forms-ledger section-shell">

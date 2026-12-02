@@ -84,6 +84,7 @@ export function titleWindow(canvas: HTMLCanvasElement, text: string) {
     context.globalCompositeOperation = "destination-out";
     const zoom = 1 + Math.pow(progress, 2.6) * 90;
     context.translate(origin.x, origin.y);
+    context.rotate(Math.pow(progress, 2) * .45);
     context.scale(zoom, zoom);
     context.translate(-origin.x, -origin.y);
     paintText(context);

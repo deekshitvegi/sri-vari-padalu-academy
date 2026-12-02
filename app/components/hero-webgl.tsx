@@ -44,6 +44,7 @@ uniform float uShift;
 uniform float uArch;
 uniform float uDim;
 uniform float uLine;
+uniform float uFade;
 uniform vec2 uFrame;
 uniform vec2 uLight;
 uniform vec4 uRipples[8];
@@ -148,7 +149,62 @@ void main() {
   float inside = smoothstep(1.0, -1.0, d) * shown;
   float line = smoothstep(1.4, 0.2, abs(d - 14.0)) * uLine;
   vec3 gold = vec3(0.88, 0.62, 0.28);
-  gl_FragColor = vec4(d < 0.0 ? colour : gold, max(inside, line));
+  gl_FragColor = vec4(d < 0.0 ? colour : gold, max(inside, line) * uFade);
+  #include <colorspace_fragment>
+}`;
+
+/* Gold dust: one grain per pixel cell of the arch, coloured from the photo. As the opening scrolls
+   away the grains leave at staggered moments, spiral outward, rise and rush toward the camera. */
+const DUST_VERTEX = /* glsl */ `
+attribute vec2 aUv;
+attribute vec4 aSeed;
+uniform sampler2D uTex;
+uniform vec4 uFit;
+uniform vec2 uFrame;
+uniform float uBurst;
+uniform float uTime;
+uniform float uSize;
+uniform float uRatio;
+uniform float uCamZ;
+varying vec3 vColor;
+varying float vAlpha;
+varying float vGlow;
+
+float sdArch(vec2 p, vec2 b, float rTop) {
+  float r = p.y > 0.0 ? rTop : 0.0;
+  vec2 q = abs(p) - b + r;
+  return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r;
+}
+
+void main() {
+  vec2 p = (aUv - 0.5) * uFrame;
+  float inside = step(sdArch(p, uFrame * 0.5, uFrame.x * 0.5), 0.0);
+  vColor = texture2D(uTex, (aUv - 0.5) * uFit.xy + 0.5 + uFit.zw).rgb;
+  float t = clamp((uBurst - (aSeed.x * 0.25 + (1.0 - aUv.y) * 0.2)) / 0.55, 0.0, 1.0);
+  float e = t * t * (3.0 - 2.0 * t);
+  float turn = e * (1.5 + aSeed.y * 4.5) * (aSeed.z > 0.5 ? 1.0 : -1.0);
+  float angle = atan(p.y, p.x) + turn;
+  float radius = length(p) + e * (120.0 + aSeed.w * 1100.0);
+  vec3 pos = vec3(cos(angle) * radius, sin(angle) * radius, 0.0);
+  pos.y += e * (aSeed.z - 0.25) * 700.0;
+  pos.xy += vec2(sin(uTime * 1.3 + aSeed.y * 40.0), cos(uTime * 1.1 + aSeed.x * 40.0)) * 40.0 * e;
+  pos.z += e * aSeed.w * uCamZ * 0.72;
+  vec4 view = modelViewMatrix * vec4(pos, 1.0);
+  gl_Position = projectionMatrix * view;
+  gl_PointSize = uSize * uRatio * (uCamZ / max(1.0, -view.z)) * (1.0 + e * aSeed.w * 2.0) * inside;
+  vAlpha = inside * smoothstep(0.0, 0.03, uBurst) * (1.0 - smoothstep(0.7, 1.0, t));
+  vGlow = e;
+}`;
+
+const DUST_FRAGMENT = /* glsl */ `
+varying vec3 vColor;
+varying float vAlpha;
+varying float vGlow;
+void main() {
+  float d = length(gl_PointCoord - 0.5);
+  if (d > 0.5) discard;
+  vec3 colour = mix(vColor, vec3(1.0, 0.74, 0.36) * 1.5, vGlow * 0.6);
+  gl_FragColor = vec4(colour, smoothstep(0.5, 0.2, d) * vAlpha);
   #include <colorspace_fragment>
 }`;
 
@@ -264,13 +320,38 @@ async function createScene(THREE: Three, RoomEnvironment: typeof import("three/a
     uTexel: { value: new THREE.Vector2(.001, .001) },
     uProgress: { value: 0 }, uAppear: { value: 0 }, uLife: { value: 0 }, uTime: { value: 0 }, uCurl: { value: 0 },
     uMouse: { value: new THREE.Vector2(.5, .5) }, uHover: { value: 0 }, uShift: { value: 0 },
-    uArch: { value: 0 }, uDim: { value: 0 }, uLine: { value: 0 },
+    uArch: { value: 0 }, uDim: { value: 0 }, uLine: { value: 0 }, uFade: { value: 1 },
     uSize: { value: new THREE.Vector2(1, 1) }, uFrame: { value: new THREE.Vector2(1, 1) },
     uLight: { value: new THREE.Vector2(-1, .4) }, uRipples: { value: ripples },
   };
   const photo = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 48, 48), new THREE.ShaderMaterial({ uniforms, vertexShader: VERTEX, fragmentShader: FRAGMENT, transparent: true }));
   const anklet = buildAnklet(THREE);
-  scene.add(photo, anklet.tilt);
+
+  // One dust grain per cell of a grid over the arch (fewer on small screens).
+  const columns = window.innerWidth < 700 ? 96 : 170;
+  const rows = Math.round(columns / .74);
+  const grains = columns * rows;
+  const grainUv = new Float32Array(grains * 2);
+  const grainSeed = new Float32Array(grains * 4);
+  for (let row = 0; row < rows; row++) {
+    for (let column = 0; column < columns; column++) {
+      const index = row * columns + column;
+      grainUv.set([(column + .5) / columns, (row + .5) / rows], index * 2);
+      grainSeed.set([Math.random(), Math.random(), Math.random(), Math.random()], index * 4);
+    }
+  }
+  const dustGeometry = new THREE.BufferGeometry();
+  dustGeometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(grains * 3), 3));
+  dustGeometry.setAttribute("aUv", new THREE.BufferAttribute(grainUv, 2));
+  dustGeometry.setAttribute("aSeed", new THREE.BufferAttribute(grainSeed, 4));
+  const dustUniforms = {
+    uTex: uniforms.uTo, uFit: uniforms.uToFit, uFrame: uniforms.uFrame, uTime: uniforms.uTime,
+    uBurst: { value: 0 }, uSize: { value: 3 }, uRatio: { value: renderer.getPixelRatio() }, uCamZ: { value: 1000 },
+  };
+  const dust = new THREE.Points(dustGeometry, new THREE.ShaderMaterial({ uniforms: dustUniforms, vertexShader: DUST_VERTEX, fragmentShader: DUST_FRAGMENT, transparent: true, depthWrite: false }));
+  dust.frustumCulled = false;
+  dust.visible = false;
+  scene.add(photo, dust, anklet.tilt);
 
   const root = document.documentElement;
   const fine = window.matchMedia("(pointer: fine)").matches;
@@ -315,7 +396,7 @@ async function createScene(THREE: Three, RoomEnvironment: typeof import("three/a
     const s = stage.getBoundingClientRect();
     pointer.x = (event.clientX - s.left) / s.width * 2 - 1;
     pointer.y = (event.clientY - s.top) / s.height * 2 - 1;
-    // Pointer position inside the drawn photo window, which grows on scroll.
+    // Pointer position inside the drawn photo window.
     pointer.u = (event.clientX - s.left - width / 2 - rect.x) / rect.w + .5;
     pointer.v = (-(event.clientY - s.top - height / 2) - rect.y) / rect.h + .5;
     pointer.over = pointer.u > -.05 && pointer.u < 1.05 && pointer.v > -.05 && pointer.v < 1.05 ? 1 : 0;
@@ -364,21 +445,18 @@ async function createScene(THREE: Three, RoomEnvironment: typeof import("three/a
     eased.shift += (clamp(Math.abs(scrollSpeed) / 2600) + (t - lastMove < .12 ? .25 : 0) - eased.shift) * (1 - Math.exp(-dt * 5));
     eased.exit += (heroScroll.exit - eased.exit) * (1 - Math.exp(-dt * 9));
 
-    // Pinned on wide screens: the arch opens out to fill the screen. Elsewhere it scrolls away and curls.
-    const pinned = heroScroll.pinned;
-    const grow = pinned ? easeInOut(clamp(eased.exit / .8)) : 0;
-    const leaving = pinned ? 0 : clamp(-s.top / Math.max(1, s.height * .85));
-    const fx = f.left + f.width / 2 - (s.left + width / 2);
-    const fy = -(f.top + f.height / 2 - (s.top + height / 2));
-    rect.x = fx * (1 - grow);
-    rect.y = fy * (1 - grow);
-    rect.w = f.width + (width - f.width) * grow;
-    rect.h = f.height + (height - f.height) * grow;
-    const pad = 28 * (1 - grow);
+    // Leaving the opening, the photo bursts into gold dust: while pinned on wide screens, or as it
+    // scrolls away elsewhere.
+    const burst = heroScroll.pinned ? clamp(eased.exit / .9) : clamp(-s.top / Math.max(1, s.height * .7));
+    rect.x = f.left + f.width / 2 - (s.left + width / 2);
+    rect.y = -(f.top + f.height / 2 - (s.top + height / 2));
+    rect.w = f.width;
+    rect.h = f.height;
+    const pad = 28;
 
     photo.position.set(rect.x, rect.y, 0);
     photo.scale.set(rect.w + pad * 2, rect.h + pad * 2, 1);
-    photo.rotation.set(-leaving * .8 + (1 - appear) * .35 - eased.y * .06 * (1 - grow), eased.x * .08 * (1 - grow), 0);
+    photo.rotation.set((1 - appear) * .35 - eased.y * .06, eased.x * .08, 0);
     let progress = 1;
     if (transitionStart >= 0) {
       progress = clamp((t - transitionStart) / 1.2);
@@ -396,10 +474,13 @@ async function createScene(THREE: Three, RoomEnvironment: typeof import("three/a
     uniforms.uLife.value = life;
     uniforms.uLight.value.set(-1.3 + clamp(since / 2.4) * 1.9 + eased.x * .4, .5 - eased.y * .4);
     uniforms.uTime.value = t;
-    uniforms.uCurl.value = leaving;
-    uniforms.uArch.value = grow;
-    uniforms.uDim.value = pinned ? clamp((eased.exit - .55) / .45) * .45 : leaving * .4;
-    uniforms.uLine.value = appear * (1 - grow);
+    uniforms.uLine.value = appear * (1 - clamp(burst / .2));
+    uniforms.uFade.value = 1 - clamp(burst / .05);
+    dust.visible = burst > .001;
+    dust.position.set(rect.x, rect.y, 0);
+    dustUniforms.uBurst.value = burst;
+    dustUniforms.uSize.value = rect.w / columns * 1.35;
+    dustUniforms.uCamZ.value = camera.position.z;
     uniforms.uSize.value.set(rect.w + pad * 2, rect.h + pad * 2);
     uniforms.uFrame.value.set(rect.w, rect.h);
     uniforms.uMouse.value.set(eased.u, eased.v);
@@ -411,12 +492,12 @@ async function createScene(THREE: Three, RoomEnvironment: typeof import("three/a
     const radius = narrow ? clamp(f.width * .12, 36, 60) : clamp(f.width * .16, 60, 100);
     const footX = rect.x + (narrow ? 1 : -1) * (rect.w / 2 - radius * .75);
     const footY = rect.y - rect.h / 2 + radius * .5;
-    const away = Math.max(leaving, grow);
+    const away = clamp(burst * 1.4);
     spinSpeed += (.45 - spinSpeed) * (1 - Math.exp(-dt * 1.6)) + Math.abs(scrollSpeed) * .0004;
     spinAngle += spinSpeed * dt;
     anklet.spin.rotation.y = spinAngle;
     const fall = 1 - easeOutBack(drop);
-    anklet.tilt.position.set(footX - away * width * .1, footY + fall * 520 + away * height * .5, radius * 1.5 + fall * 260 + away * 700);
+    anklet.tilt.position.set(footX - away * width * .25, footY + fall * 520 + away * height * 1.4, radius * 1.5 + fall * 260 + away * 500);
     anklet.tilt.rotation.set(.3 + eased.y * .35 + away * 1.2, 0, (narrow ? -.22 : .22) + eased.x * .3 - away * .8);
     anklet.tilt.scale.setScalar(radius * (drop <= 0 ? .001 : 1));
     anklet.ring(t, clamp((spinSpeed - .45) / 6 + eased.shift * .6 + (1 - drop) * .8));

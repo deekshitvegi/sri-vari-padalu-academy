@@ -39,7 +39,7 @@ export function SectionHeading({
   return (
     <div className={`section-heading ${align}`} data-reveal>
       {eyebrow && <p className="kicker">{eyebrow}</p>}
-      <h2><SplitWords text={title} /></h2>
+      <h2><SplitWords text={title} chars /></h2>
       {copy && <p className="section-copy">{copy}</p>}
     </div>
   );
@@ -80,7 +80,7 @@ export function CTA({ content }: { content: SiteContent["cta"] }) {
       <div className="cta-glow" data-reveal>
         <div>
           {content.eyebrow && <p className="kicker">{content.eyebrow}</p>}
-          <h2><SplitWords text={content.title} /></h2>
+          <h2><SplitWords text={content.title} chars /></h2>
           {content.copy && <p>{content.copy}</p>}
         </div>
         <ButtonLink href={content.href}>{content.label}</ButtonLink>
