@@ -1,0 +1,73 @@
+"use client";
+
+import { useEffect, useLayoutEffect, useRef } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { prefersReducedMotion } from "../motion";
+
+const EASE = "cubic-bezier(.76, 0, .24, 1)";
+const EDITOR = /^\/(admin|fullyeditmode)(\/|$)/;
+
+/** Carries the curtain on upward to reveal the new page, then hides it. */
+function liftCurtain(curtain: HTMLDivElement | null, coveredAt: { current: string | null }) {
+  const root = document.documentElement;
+  coveredAt.current = null;
+  if (!curtain || curtain.hidden) { delete root.dataset.curtain; return; }
+  root.dataset.curtain = "lifting";
+  const up = curtain.animate([{ transform: "translateY(0)" }, { transform: "translateY(calc(-100% - 24px))" }], { duration: 780, delay: 90, easing: EASE, fill: "forwards" });
+  void up.finished.then(() => {
+    curtain.hidden = true;
+    curtain.getAnimations().forEach((animation) => animation.cancel());
+    curtain.querySelector(".route-curtain-mark")?.getAnimations().forEach((animation) => animation.cancel());
+    delete root.dataset.curtain;
+  }, () => undefined);
+}
+
+/**
+ * Page transitions: a maroon curtain edged with the temple border rises to cover the page,
+ * the next page loads underneath, and the curtain carries on upward to reveal it.
+ * Enquiry links, new tabs, modified clicks, same-page links and editor routes navigate normally.
+ */
+export function RouteCurtain({ brand }: { brand: string }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const curtainRef = useRef<HTMLDivElement>(null);
+  const coveredAt = useRef<string | null>(null);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    let fallback = 0;
+    const onClick = (event: MouseEvent) => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || prefersReducedMotion()) return;
+      const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a[href]") : null;
+      const curtain = curtainRef.current;
+      if (!link || !curtain || coveredAt.current || link.hasAttribute("data-enquiry") || link.hasAttribute("download") || (link.target && link.target !== "_self")) return;
+      const url = new URL(link.href, window.location.href);
+      if (url.origin !== window.location.origin || url.pathname === window.location.pathname || EDITOR.test(url.pathname)) return;
+      // Cancelling here stops the Link navigating; its own click handler (closing menus) still runs.
+      event.preventDefault();
+      coveredAt.current = window.location.pathname;
+      curtain.hidden = false;
+      const cover = curtain.animate([{ transform: "translateY(calc(100% + 24px))" }, { transform: "translateY(0)" }], { duration: 620, easing: EASE, fill: "forwards" });
+      curtain.querySelector(".route-curtain-mark")?.animate([{ opacity: 0, transform: "translateY(24px)" }, { opacity: 1, transform: "none" }], { duration: 500, delay: 260, easing: "ease-out", fill: "both" });
+      void cover.finished.then(() => {
+        root.dataset.curtain = "covered";
+        router.push(url.pathname + url.search + url.hash);
+        // If the next page never arrives, lift the curtain anyway.
+        fallback = window.setTimeout(() => { if (coveredAt.current) liftCurtain(curtainRef.current, coveredAt); }, 6000);
+      }, () => undefined);
+    };
+    document.addEventListener("click", onClick, true);
+    return () => { document.removeEventListener("click", onClick, true); window.clearTimeout(fallback); };
+  }, [router]);
+
+  // The new page has rendered under the curtain: lift it before the browser paints.
+  useLayoutEffect(() => {
+    if (coveredAt.current && coveredAt.current !== pathname) liftCurtain(curtainRef.current, coveredAt);
+  }, [pathname]);
+
+  return <div ref={curtainRef} className="route-curtain" hidden aria-hidden="true">
+    <div className="temple-border route-curtain-edge" />
+    <span className="route-curtain-mark">{brand}</span>
+    <div className="temple-border route-curtain-edge is-bottom" />
+  </div>;
+}

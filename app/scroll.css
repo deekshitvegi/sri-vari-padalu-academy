@@ -26,3 +26,9 @@ html[data-intro="pending"] :is(.discipline-copy > *, .discipline-photo-frame, .d
 .discipline-stage[data-webgl] .discipline-photo-frame { transition: opacity .45s var(--ease); }
 .discipline-stage:is([data-webgl="loading"], [data-webgl="on"]) .discipline-photo-frame { opacity: 0; }
 
+/* Page transition curtain (route-curtain.tsx). Temple borders edge its top and bottom. */
+.route-curtain { position: fixed; inset: 0; z-index: 300; display: grid; place-items: center; background: var(--maroon-deep); transform: translateY(calc(100% + 24px)); pointer-events: none; }
+.route-curtain[hidden] { display: none; }
+.route-curtain-edge { position: absolute; left: 0; right: 0; top: 0; transform: translateY(-100%); }
+.route-curtain-edge.is-bottom { top: auto; bottom: 0; transform: translateY(100%) scaleY(-1); }
+.route-curtain-mark { color: var(--gold); font: 500 clamp(1.8rem, 4vw, 3.2rem)/1.1 var(--display); letter-spacing: -.01em; opacity: 0; }

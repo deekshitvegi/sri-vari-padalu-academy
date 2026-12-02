@@ -12,7 +12,7 @@ const EnquiryContext = createContext<((request?: EnquiryRequest) => void) | null
 
 export function EnquiryLink({ children, className, programSlug, slot }: EnquiryRequest & { children: ReactNode; className?: string }) {
   const open = useContext(EnquiryContext);
-  return <Link className={className} href={programSlug ? `/contact?program=${encodeURIComponent(programSlug)}` : "/contact"} onClick={(event) => {
+  return <Link className={className} data-enquiry="" href={programSlug ? `/contact?program=${encodeURIComponent(programSlug)}` : "/contact"} onClick={(event) => {
     if (!open || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault(); open({ programSlug, slot });
   }}>{children}</Link>;

@@ -9,6 +9,7 @@ import { MotionToggle } from "./motion-toggle";
 import { MorphingNavigation } from "./morphing-navigation";
 import { EnquiryLink, EnquiryProvider } from "./enquiry-panel";
 import { SplitWords } from "./split-words";
+import { RouteCurtain } from "./route-curtain";
 
 function Brand({ header }: { header: SiteContent["header"] }) {
   return <Link className="brand" href="/" aria-label="Sri Vari Padalu Academy home">
@@ -50,6 +51,7 @@ export function SiteFrame({ children, content }: { children: React.ReactNode; co
     <main id="main-content" tabIndex={-1} key={pathname}>{children}</main>
     <SiteMotion />
     {!adminRoute && <Footer content={content} />}
+    {!adminRoute && <RouteCurtain brand={content.header.brandTitle} />}
   </>;
   return adminRoute ? page : <EnquiryProvider academy={content.academy} programs={content.programs} schedules={content.classTimings}>{page}</EnquiryProvider>;
 }
