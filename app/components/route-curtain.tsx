@@ -15,14 +15,21 @@ function liftCurtain(curtain: HTMLDivElement | null, coveredAt: { current: strin
   root.dataset.curtain = "lifting";
   window.dispatchEvent(new Event(CURTAIN_LIFT_EVENT));
   const up = curtain.animate([{ transform: "translateY(0)" }, { transform: "translateY(calc(-100% - 24px))" }], { duration: 780, delay: 90, easing: EASE, fill: "forwards" });
-  void up.finished.then(() => {
+  let finished = false;
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    window.clearTimeout(timer);
     curtain.hidden = true;
     delete curtain.dataset.mode;
     curtain.style.transform = "";
     curtain.getAnimations().forEach((animation) => animation.cancel());
     curtain.querySelector(".route-curtain-mark")?.getAnimations().forEach((animation) => animation.cancel());
     delete root.dataset.curtain;
-  }, () => undefined);
+  };
+  // Also finish on a timer, in case the animation is cancelled or its end is never reported.
+  const timer = window.setTimeout(finish, 1400);
+  void up.finished.then(finish, finish);
 }
 
 /**
