@@ -133,6 +133,18 @@ landscape. All eight interior public routes were also checked at 320, 621, 768,
 navigation, enquiry scrolling and keyboard focus as well as page overflow.
 These are browser viewport checks, not certification on every physical device.
 
+### Cinematic homepage (third pass)
+
+The homepage opening draws its photo in a temple arch with WebGL: it appears as
+a bronze relief, comes to life from the feet up, ripples under the pointer, and
+on wide screens opens out to fill the screen while the headline flies past.
+Programs are a pinned accordion that scroll opens one by one; the stage photo is
+revealed by zooming through its cut-out title (`app/title-window.ts`). Inner
+page photos fold into an arch on scroll. A first-visit loader, a pointer ring
+with magnetic buttons (`app/components/cursor.tsx`) and teacher portraits that
+follow the pointer complete it. Text and photos come from the same content
+fields as before; reduced motion and Pause animations show static layouts.
+
 ## YouTube performances and livestreams
 
 In `/admin`, choose **Media → YouTube videos**, then **Add YouTube video**.

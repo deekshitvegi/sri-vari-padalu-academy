@@ -59,7 +59,44 @@ decisions and outcomes without credentials or private runtime data.
   not cool enough". The owner wants product-site level 3D and transitions (the
   Lando Norris site, Apple AirPods pages) and allowed Blender, Three.js or WebGL.
 
+- Follow-up the same day: "No this doesn't look cool enough", "I don't mind you
+  rebuilding the site completely if you can do it in a cool way", and "don't
+  change the content while you're at it". Rebuild presentation and motion only:
+  keep every word, photo, field and section order as they are.
+
 ## Implementation checkpoint
+
+### Cinematic rebuild, 2026-12-02 (third pass)
+
+Content, photos and section order are unchanged; wrappers and styles changed.
+
+- Opening (`hero-webgl.tsx`, `stage.css`): giant light-weight Spectral title
+  beside a temple-arch window (`.discipline-photo-frame` is the arch shape and
+  the fallback). WebGL draws the arch with a gold outline; the photo first
+  appears as a bronze relief (brightness used as height, lit by a moving lamp),
+  then comes to life from the feet up behind a gold edge. The pointer leaves
+  water ripples; clicks and discipline changes send bigger ones. On wide screens
+  with WebGL the stage is pinned for 110% of the viewport: the headline words
+  fly past the camera and the arch opens to fill the screen. `heroScroll` in
+  `app/motion.ts` passes that scroll progress to WebGL. The ghungroo sits at the
+  arch's foot.
+- Programs (`home-experiences.tsx`, `home.css`): photo panels form an accordion
+  beside the heading and details. On wide, tall screens (900px+, 700px+ high)
+  the section is pinned and scroll opens each program; choosing a panel scrolls
+  to its place (`PROGRAM_SCROLL_EVENT`, `PROGRAM_PICK_EVENT`).
+- Stage photo (`app/title-window.ts`): a canvas cuts the archive title out of a
+  dark panel and zooms through the thickest stroke near the middle until the
+  photo fills the screen; then the real heading and links arrive.
+- Chapters: `.home-night` (statement, closing invitation) and `.home-light`
+  (teachers and class times, a rounded card over the stage photo). Over a
+  teacher row, that teacher's portrait follows the pointer (`.faculty-float`).
+- Inner pages (`pages.css`): full-height openings with giant titles; on wide
+  screens the photo folds into a temple arch while pinned for 60%.
+- Global: first-visit loader (the temple-border curtain counts up while the
+  opening loads, `data-loader` set before paint in `layout.tsx`, once per
+  session); `CURTAIN_LIFT_EVENT` starts the opening; a pointer ring with
+  magnetic buttons (`cursor.tsx`, mouse only). Everything is off for reduced
+  motion and Pause animations.
 
 ### WebGL opening and page curtain, 2026-12-02
 
