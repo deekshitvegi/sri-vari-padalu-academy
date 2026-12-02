@@ -78,6 +78,17 @@ decisions and outcomes without credentials or private runtime data.
   temple corridor walk, a bright festival poster with kinetic type, and flowing
   WebGL silk. Wait for the owner's choice before rebuilding in one of them.
 
+- Feedback on the temple option: "I want it to look fully realistic". Shapes
+  built in Three.js cannot look real. Four photographic stills (corridor in
+  16:9 and 9:16, carved dancer pillar, sanctum with an empty arch niche) were
+  made with Higgsfield (`gpt_image_2_6`, high, 2k; 8 credits). Option A in the
+  options artifact is now a photographic walk built from them, with the real
+  kneeling portrait placed in the sanctum niche. The full build would scrub a
+  rendered walk-through video with scroll (about 130 to 160 credits per
+  10-second 1080p clip; one laptop and one phone version). The temple is an
+  atmospheric setting, not the academy's building; student and teacher photos
+  stay real.
+
 ## Implementation checkpoint
 
 ### Crazier pass, 2026-12-02 (fourth pass)
