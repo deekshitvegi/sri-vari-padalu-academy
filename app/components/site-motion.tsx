@@ -56,7 +56,8 @@ function build({ gsap, ScrollTrigger, Lenis }: Engine, main: HTMLElement, landOn
       lenis.on("scroll", ScrollTrigger.update);
       gsap.ticker.add(tick);
       gsap.ticker.lagSmoothing(0);
-      cleanups.push(() => { gsap.ticker.remove(tick); gsap.ticker.lagSmoothing(500, 33); lenis.destroy(); });
+      // A late Lenis timer would re-add its class after destroy; stopping first resets that state.
+      cleanups.push(() => { gsap.ticker.remove(tick); gsap.ticker.lagSmoothing(500, 33); lenis.stop(); lenis.destroy(); });
     }
 
     // Opening: the photo wipes up, the headline flips in word by word, then the rest follows.
