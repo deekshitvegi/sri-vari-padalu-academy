@@ -124,7 +124,67 @@ decisions and outcomes without credentials or private runtime data.
   because artifacts do not serve .glb). The model's back was invented from one
   photo, so it sways around its front. Higgsfield spend so far about 54 credits.
 
+- "Build it into the real site and push to main." The eight references are now
+  the real homepage (see the eight-scene checkpoint below).
+
+- "The hologram thing doesn't look like the one from motionsites.ai, and the
+  globe images thing too." The loader's flat dot grid became a dense particle
+  hologram that streams out of a counting ring (as in Noa), and the gallery's
+  flat CSS cards became a solid WebGL sphere of curved photo tiles (as in
+  Photo Globe). Both rebuilt before the first push.
+
 ## Implementation checkpoint
+
+### Eight-scene homepage, 2026-12-02 (fifth pass)
+
+Supersedes the opening, programs, stage-photo and loader notes in the third and
+fourth passes below. Content fields are unchanged; `hero-webgl.tsx` and
+`title-window.ts` were removed.
+
+- Order: opening (Mons), ghungroo (Orvel), about over bells (Solvane), temple
+  chapters (Sanctum Gate), procession (Runway Walk), gallery globe (Photo Globe
+  and Sphere Gallery), then teachers, class times and the red closing. The
+  first-visit loader is the Noa reference.
+- Opening (`discipline-stage.tsx`, `stage.css`): `home.sculptureImage` (falls
+  back to the real portrait) is the cut-out, `object-fit: contain` passed as a
+  style prop because `<Image fill>` sets cover inline. Pointer parallax writes
+  `--px`/`--py`; it is applied with the CSS `translate` property on elements GSAP
+  never animates (`.stage-word-drift`, the dancer `img`, stripe `::before`),
+  because GSAP sets inline `translate: none` on what it animates. Centre with
+  margins for the same reason.
+- Pinned scenes: `site-motion.tsx` sets `data-live` on a section when it pins
+  it, and CSS switches from the stacked static layout to the pinned one. WebGL
+  components read progress from `scenes` in `app/motion.ts` and set
+  `data-gl="on"` on their first frame; CSS then hides the DOM fallback.
+- Ghungroo (`ghungroo-stage.tsx`): portrait melt shader, then the Meshy GLB.
+  Labels spread on wide screens with three or fewer programs, otherwise they
+  stack and take turns. Fallback: `public/academy/3d/ghungroo.webp`.
+- Temple: chapters crossfade (pin length 90% per chapter). Corridor has a
+  separate 9:16 still for phones (`.is-phone`/`.is-wide`). The real kneeling
+  portrait sits in the sanctum niche on the last chapter. Phones under 760px
+  tall hide the chapter photo card. `--header-clear` (96px, 132px at 620px and
+  below) keeps headings clear of the fixed header.
+- Procession: six cut-outs (`public/academy/procession/*.webp`) placed by
+  scroll progress (x, y, scale, z-index).
+- Gallery globe (`globe-stage.tsx`): one BufferGeometry of 4x4-patch tiles in
+  nine latitude bands to +-76 degrees, all photos in one 256px-cell atlas. The
+  vertex shader blends scatter -> sphere (spin with scroll and pointer) -> 5-
+  column wall; repeat tiles collapse as the wall forms. Back faces drawn at 35%.
+  The `<Image>` cards stay for alt text and are the fallback.
+- Loader (`app/hologram.ts`, `route-curtain.tsx`): raw WebGL, additive points.
+  Points are sampled from the portrait by brightness and edges (about 20,000 on
+  phones, 46,000 wide), orbit the count ring while it fills, then fly into the
+  portrait over 1.25 s before the curtain lifts. The hologram owns its canvas
+  so React StrictMode's double effect cannot lose a context React still holds.
+  The motion fallback in `site-motion.tsx` waits 5 s for it.
+- Workers types override `Element.prepend`; use `insertBefore`.
+
+Verification: lint, TypeScript and 14 tests pass. Browser checks (headless
+Chromium with SwiftShader WebGL): 30 interaction checks at 1440x900 and
+390x844; the scroll-scene checks (loader once per session, ghungroo labels,
+chapters one at a time, procession walking, globe drawn in WebGL from globe to
+wall, all four scenes pinned on phones without sideways scroll); no overflow or
+clipped headings/buttons in 45 route and size checks.
 
 ### Crazier pass, 2026-12-02 (fourth pass)
 

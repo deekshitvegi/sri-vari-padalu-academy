@@ -59,40 +59,44 @@ navigation. Those controls remain visible on phones; there is no separate logo
 card or hamburger-only version. It responds to hover, click, tap, Arrow Down and Escape.
 Navigation labels, destinations and class thumbnails come from saved content.
 
-The homepage opens with the owner's selected Maps portrait. A text selector
-changes discipline, and **Find a class** is the single main action. Every slide
-fills the same 16:9 photo frame, so changing discipline preserves the layout
-without letterboxing. The opening portrait uses a crop focused on the dancer's
-face and hands. Phones stack the image and introduction; tablets
-and larger screens place them alongside each other. There is no automatic
-carousel or preview toolbar. Click/tap, swiping the photograph, and keyboard
-arrows, Home and End change the picture, caption and enquiry selection. These
-changes animate when motion is enabled. The footer's **Pause animations** control
-remembers the visitor's choice, while system reduced-motion preferences take
-priority.
+The homepage is a sequence of scroll scenes built from saved content and real
+academy photographs:
 
-Scrolling is animated with GSAP ScrollTrigger and Lenis smooth scrolling
-(`app/components/site-motion.tsx`, styles in `app/scroll.css`): headings flip in
-word by word, the program cards fan in from a 3D arc, the stage photo opens out
-to full screen, photos wipe open and drift, and the opening photo tilts with the
-pointer and tips back as the page scrolls. Headings use `SplitWords` so each word
-can move on its own. Avoid CSS transitions on `transform` or `opacity` for
-elements these scenes animate. With reduced motion or paused animations there
-are no scroll scenes and all content shows immediately.
+1. **Opening.** The kneeling dancer, cut out of the owner's selected Maps
+   portrait, stands in front of the academy's name in giant letters, revealed
+   by sliding bars. Discipline tabs (click/tap, arrow keys, Home and End) choose
+   which program **Find a class**, the single main action, opens.
+2. **Ghungroo.** The portrait melts away into a textured 3D ghungroo while the
+   disciplines arrive as labelled specs around it
+   (`app/components/ghungroo-stage.tsx`).
+3. **About.** The academy introduction over a macro shot of the bells.
+4. **Temple chapters.** Each program is a chapter in a temple setting with a
+   giant word, its photograph, highlights, class-time link and numbered steps.
+5. **Procession.** Academy dancers cut out of their stage photographs walk
+   across as the page scrolls.
+6. **Gallery globe.** The gallery photographs gather into a WebGL globe of
+   curved tiles and unroll into a wall (`app/components/globe-stage.tsx`).
+7. **Teachers, class times and the closing invitation.**
 
-The opening photo is drawn with Three.js (`app/components/hero-webgl.tsx`):
-disciplines change through a gold-edged dissolve, the photo reacts to the
-pointer and scroll, and a 3D ghungroo floats over its corner. The real photo
-remains in the page and is shown whenever WebGL is unavailable or motion is
-off. Moving between pages plays a curtain transition
+On a first visit, a loader counts to 100 in a ring and the dancer forms out of
+tens of thousands of light particles (`app/hologram.ts`) before the curtain
+lifts. Moving between pages plays a curtain transition
 (`app/components/route-curtain.tsx`); enquiry links still open the enquiry
 drawer.
 
-The homepage's program cards reveal descriptions, training highlights and class
-counts in place. Teacher rows expand their biographies. The performance photograph
-opens at full size. The timetable filters by program and day; selecting a class
-passes that exact batch into the enquiry drawer. Existing supporting photographs
-are preserved.
+Scrolling is animated with GSAP ScrollTrigger and Lenis smooth scrolling
+(`app/components/site-motion.tsx`, styles in `app/home.css`, `app/stage.css`
+and `app/scroll.css`). It pins each scene and shares its progress with the
+WebGL scenes through `scenes` in `app/motion.ts`. Headings use `SplitWords` so
+each word or letter can move on its own. Avoid CSS transitions on `transform`
+or `opacity` for elements these scenes animate. Every WebGL scene keeps a
+photograph or flat layout in the page as its fallback. With reduced motion, the
+footer's **Pause animations** control (remembered per visitor) or no WebGL,
+there are no pinned scenes and all content shows immediately; the system
+reduced-motion preference takes priority.
+
+Teacher rows expand their biographies, the timetable filters by program and
+day, and selecting a class passes that exact batch into the enquiry drawer.
 
 **Enquire** in the header, the homepage **Find a class** button and the footer's enquiry
 link open a native dialog with discipline, class-time and visitor-detail steps, followed by a review.
@@ -116,7 +120,7 @@ wording when content is read (`app/legacy-copy.ts`); text written in the editor
 and all image choices are kept. When default wording changes again, add the old
 value to that list.
 
-Spectral (headings) and Hind (text) are self-hosted through `@fontsource`
+Anton (giant display words), Spectral (headings) and Hind (text) are self-hosted through `@fontsource`
 packages imported in `app/layout.tsx`. Colours are tokens at the top of
 `app/public.css`.
 
@@ -132,26 +136,6 @@ landscape. All eight interior public routes were also checked at 320, 621, 768,
 960, 1024 and 844 pixels wide. Check text clipping, photo-frame stability, open
 navigation, enquiry scrolling and keyboard focus as well as page overflow.
 These are browser viewport checks, not certification on every physical device.
-
-### Crazier motion (fourth pass)
-
-Leaving the opening, the photo bursts into gold dust that spirals past the
-camera. Section headings assemble letter by letter out of a 3D scatter; fast
-scrolling splits display type into colour fringes; the pointer sheds gold dust;
-program panels punch in as they open. Off for reduced motion and Pause
-animations.
-
-### Cinematic homepage (third pass)
-
-The homepage opening draws its photo in a temple arch with WebGL: it appears as
-a bronze relief, comes to life from the feet up, ripples under the pointer, and
-on wide screens opens out to fill the screen while the headline flies past.
-Programs are a pinned accordion that scroll opens one by one; the stage photo is
-revealed by zooming through its cut-out title (`app/title-window.ts`). Inner
-page photos fold into an arch on scroll. A first-visit loader, a pointer ring
-with magnetic buttons (`app/components/cursor.tsx`) and teacher portraits that
-follow the pointer complete it. Text and photos come from the same content
-fields as before; reduced motion and Pause animations show static layouts.
 
 ## YouTube performances and livestreams
 
