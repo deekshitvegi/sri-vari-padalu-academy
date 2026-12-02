@@ -15,7 +15,7 @@ import "./globals.css";
  * Hides the opening until the scroll scenes are ready, so it animates in instead of flashing.
  * Skipped for editors, reduced motion and paused animations; always cleared after 2.5 seconds.
  */
-const INTRO_GUARD = `(function(){try{var d=document.documentElement,p=location.pathname;if(p.indexOf("/admin")===0||p.indexOf("/fullyeditmode")===0)return;if(matchMedia("(prefers-reduced-motion: reduce)").matches||localStorage.getItem("academy-motion")==="paused")return;d.dataset.intro="pending";setTimeout(function(){delete d.dataset.intro},2500)}catch(e){}})()`;
+const INTRO_GUARD = `(function(){try{var d=document.documentElement,p=location.pathname;if(p.indexOf("/admin")===0||p.indexOf("/fullyeditmode")===0)return;if(matchMedia("(prefers-reduced-motion: reduce)").matches||localStorage.getItem("academy-motion")==="paused")return;d.dataset.intro="pending";setTimeout(function(){delete d.dataset.intro},2500);if(!sessionStorage.getItem("academy-seen")){sessionStorage.setItem("academy-seen","1");d.dataset.loader="on";d.dataset.curtain="covered";setTimeout(function(){if(d.dataset.loader){delete d.dataset.loader;delete d.dataset.curtain}},4000)}}catch(e){}})()`;
 
 export async function generateMetadata(): Promise<Metadata> {
   const requestHeaders = await headers();

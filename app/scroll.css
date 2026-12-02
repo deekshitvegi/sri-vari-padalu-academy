@@ -29,6 +29,16 @@ html[data-intro="pending"] :is(.discipline-copy > *, .discipline-photo-frame, .d
 /* Page transition curtain (route-curtain.tsx). Temple borders edge its top and bottom. */
 .route-curtain { position: fixed; inset: 0; z-index: 300; display: grid; place-items: center; background: var(--maroon-deep); transform: translateY(calc(100% + 24px)); pointer-events: none; }
 .route-curtain[hidden] { display: none; }
+/* First visit: shown before scripts run, then counts up while the opening loads. */
+html[data-loader="on"] .route-curtain { display: grid; transform: none; }
+html[data-loader="on"] .route-curtain-mark, .route-curtain[data-mode="loader"] .route-curtain-mark { opacity: 1; }
+.route-curtain-count { position: absolute; right: clamp(20px,4vw,56px); bottom: clamp(32px,6vh,64px); display: none; color: var(--gold); font: 300 clamp(3rem,9vw,8rem)/1 var(--display); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+html[data-loader="on"] .route-curtain-count, .route-curtain[data-mode="loader"] .route-curtain-count { display: block; }
 .route-curtain-edge { position: absolute; left: 0; right: 0; top: 0; transform: translateY(-100%); }
 .route-curtain-edge.is-bottom { top: auto; bottom: 0; transform: translateY(100%) scaleY(-1); }
 .route-curtain-mark { color: var(--gold); font: 500 clamp(1.8rem, 4vw, 3.2rem)/1.1 var(--display); letter-spacing: -.01em; opacity: 0; }
+
+/* Pointer ring (cursor.tsx). It inverts what is under it and fills gold over links and buttons. */
+.cursor-ring { position: fixed; top: 0; left: 0; z-index: 400; width: 34px; height: 34px; border: 1px solid #fff; border-radius: 50%; pointer-events: none; mix-blend-mode: difference; opacity: 0; transition: opacity 200ms, background-color 250ms, border-color 250ms; will-change: transform; }
+.cursor-ring.is-hot { border-color: transparent; background: rgb(255 255 255 / .9); }
+html[data-cursor="on"] .button-link { transition: background-color 180ms var(--ease), transform 180ms var(--ease), translate 450ms var(--ease); }

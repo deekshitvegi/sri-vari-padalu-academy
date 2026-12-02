@@ -3,7 +3,7 @@
 import { useLayoutEffect } from "react";
 import { usePathname } from "next/navigation";
 import { titleWindow } from "../title-window";
-import { MOTION_CHANGE_EVENT, PROGRAM_PICK_EVENT, PROGRAM_SCROLL_EVENT, heroScroll, prefersReducedMotion, webglHeroEnabled } from "../motion";
+import { CURTAIN_LIFT_EVENT, MOTION_CHANGE_EVENT, PROGRAM_PICK_EVENT, PROGRAM_SCROLL_EVENT, heroScroll, prefersReducedMotion, webglHeroEnabled } from "../motion";
 
 type Engine = {
   gsap: typeof import("gsap").gsap;
@@ -65,7 +65,15 @@ function build({ gsap, ScrollTrigger, Lenis }: Engine, main: HTMLElement, landOn
 
     // Opening: the photo wipes up, the headline flips in word by word, then the rest follows.
     // After a page transition the opening waits for the curtain to start lifting.
-    const intro = gsap.timeline({ defaults: { ease: EASE }, delay: document.documentElement.dataset.curtain ? .45 : .05 });
+    const intro = gsap.timeline({ defaults: { ease: EASE }, delay: .05 });
+    // Under the page curtain (first-visit loader or a page change) the opening waits for the lift.
+    if (document.documentElement.dataset.curtain === "covered") {
+      intro.pause();
+      const play = () => { window.clearTimeout(fallback); gsap.delayedCall(.3, () => intro.play()); };
+      const fallback = window.setTimeout(play, 3000);
+      window.addEventListener(CURTAIN_LIFT_EVENT, play, { once: true });
+      cleanups.push(() => { window.clearTimeout(fallback); window.removeEventListener(CURTAIN_LIFT_EVENT, play); });
+    } else if (document.documentElement.dataset.curtain) intro.delay(.4);
     // When WebGL draws the opening photo (hero-webgl.tsx), it owns the photo's reveal, tilt and exit.
     const webgl = webglHeroEnabled();
     const stage = one(".discipline-stage");
@@ -199,6 +207,39 @@ function build({ gsap, ScrollTrigger, Lenis }: Engine, main: HTMLElement, landOn
       gsap.from(q(".faculty-disclosure", stack), { y: 70, rotateX: -55, opacity: 0, transformOrigin: "50% 0%", transformPerspective: 900, duration: 1.1, ease: EASE, stagger: .1, clearProps: "transform,opacity", scrollTrigger: trigger });
       gsap.from(q(".faculty-thumb", stack), { scale: .2, rotate: -14, opacity: 0, duration: 1.1, ease: "back.out(1.6)", stagger: .1, delay: .15, clearProps: "transform,opacity", scrollTrigger: { ...trigger } });
     });
+
+    // Homepage teachers: over a row, that teacher's portrait follows the pointer and leans with its speed.
+    const teacherRows = wide && fine ? q(".home-light .faculty-row") : [];
+    if (teacherRows.length) {
+      const float = document.createElement("div");
+      float.className = "faculty-float";
+      float.setAttribute("aria-hidden", "true");
+      const portrait = document.createElement("img");
+      portrait.alt = "";
+      float.appendChild(portrait);
+      document.body.appendChild(float);
+      gsap.set(float, { xPercent: -50, yPercent: -50, scale: .6 });
+      const toX = gsap.quickTo(float, "x", { duration: .7, ease: "power3" });
+      const toY = gsap.quickTo(float, "y", { duration: .7, ease: "power3" });
+      const lean = gsap.quickTo(float, "rotation", { duration: .9, ease: "power3" });
+      let lastX = 0;
+      const follow = (event: PointerEvent) => {
+        toX(event.clientX - 220);
+        toY(event.clientY);
+        lean(gsap.utils.clamp(-14, 14, (event.clientX - lastX) * .8));
+        lastX = event.clientX;
+      };
+      const enter = (event: PointerEvent) => {
+        const source = (event.currentTarget as HTMLElement).querySelector("img");
+        if (!source) return;
+        portrait.src = source.currentSrc || source.src;
+        if (!Number(gsap.getProperty(float, "opacity"))) { gsap.set(float, { x: event.clientX - 220, y: event.clientY }); lastX = event.clientX; }
+        gsap.to(float, { opacity: 1, scale: 1, duration: .45, ease: "power3.out", overwrite: "auto" });
+      };
+      const leave = () => gsap.to(float, { opacity: 0, scale: .6, duration: .35, ease: "power2.in", overwrite: "auto" });
+      teacherRows.forEach((row) => { row.addEventListener("pointerenter", enter); row.addEventListener("pointermove", follow); row.addEventListener("pointerleave", leave); });
+      cleanups.push(() => { teacherRows.forEach((row) => { row.removeEventListener("pointerenter", enter); row.removeEventListener("pointermove", follow); row.removeEventListener("pointerleave", leave); }); float.remove(); });
+    }
 
     // Photos wipe open sideways, then drift inside their frames while scrolling.
     q(IMAGE_BOXES).forEach((box, index) => {

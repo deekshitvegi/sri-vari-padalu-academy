@@ -26,3 +26,6 @@ export const heroScroll = { exit: 0, pinned: false };
 export const PROGRAM_SCROLL_EVENT = "academy-program-scroll";
 /** The explorer asks the pinned programs scene to scroll to a chosen program. */
 export const PROGRAM_PICK_EVENT = "academy-program-pick";
+
+/** Sent when the page curtain starts lifting, so the opening animation can begin underneath it. */
+export const CURTAIN_LIFT_EVENT = "academy-curtain-lift";

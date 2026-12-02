@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { prefersReducedMotion } from "../motion";
+import { CURTAIN_LIFT_EVENT, prefersReducedMotion } from "../motion";
 
 const EASE = "cubic-bezier(.76, 0, .24, 1)";
 const EDITOR = /^\/(admin|fullyeditmode)(\/|$)/;
@@ -13,9 +13,12 @@ function liftCurtain(curtain: HTMLDivElement | null, coveredAt: { current: strin
   coveredAt.current = null;
   if (!curtain || curtain.hidden) { delete root.dataset.curtain; return; }
   root.dataset.curtain = "lifting";
+  window.dispatchEvent(new Event(CURTAIN_LIFT_EVENT));
   const up = curtain.animate([{ transform: "translateY(0)" }, { transform: "translateY(calc(-100% - 24px))" }], { duration: 780, delay: 90, easing: EASE, fill: "forwards" });
   void up.finished.then(() => {
     curtain.hidden = true;
+    delete curtain.dataset.mode;
+    curtain.style.transform = "";
     curtain.getAnimations().forEach((animation) => animation.cancel());
     curtain.querySelector(".route-curtain-mark")?.getAnimations().forEach((animation) => animation.cancel());
     delete root.dataset.curtain;
@@ -60,6 +63,34 @@ export function RouteCurtain({ brand }: { brand: string }) {
     return () => { document.removeEventListener("click", onClick, true); window.clearTimeout(fallback); };
   }, [router]);
 
+  // First visit: the curtain starts down (set before paint in layout.tsx) and counts up while the
+  // opening photo loads, then lifts. It waits at most a little over two seconds.
+  useEffect(() => {
+    const root = document.documentElement;
+    const curtain = curtainRef.current;
+    if (root.dataset.loader !== "on" || !curtain) return;
+    curtain.style.transform = "none";
+    curtain.hidden = false;
+    curtain.dataset.mode = "loader";
+    delete root.dataset.loader;
+    coveredAt.current = window.location.pathname;
+    const count = curtain.querySelector<HTMLElement>(".route-curtain-count");
+    const started = performance.now();
+    let frame = 0;
+    let done = 0;
+    const ready = () => document.readyState === "complete" && (!document.querySelector(".hero-webgl") || Boolean(document.querySelector(".hero-webgl canvas")) || document.querySelector<HTMLElement>(".discipline-stage")?.dataset.webgl === undefined);
+    const step = () => {
+      const elapsed = performance.now() - started;
+      const finished = (ready() && elapsed > 900) || elapsed > 2200;
+      const value = finished ? 100 : Math.min(ready() ? 99 : 90, Math.round(elapsed / 9));
+      if (count) count.textContent = String(value).padStart(3, "0");
+      if (finished) { done = window.setTimeout(() => liftCurtain(curtainRef.current, coveredAt), 160); return; }
+      frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => { cancelAnimationFrame(frame); window.clearTimeout(done); };
+  }, []);
+
   // The new page has rendered under the curtain: lift it before the browser paints.
   useLayoutEffect(() => {
     if (coveredAt.current && coveredAt.current !== pathname) liftCurtain(curtainRef.current, coveredAt);
@@ -68,6 +99,7 @@ export function RouteCurtain({ brand }: { brand: string }) {
   return <div ref={curtainRef} className="route-curtain" hidden aria-hidden="true">
     <div className="temple-border route-curtain-edge" />
     <span className="route-curtain-mark">{brand}</span>
+    <span className="route-curtain-count">000</span>
     <div className="temple-border route-curtain-edge is-bottom" />
   </div>;
 }
