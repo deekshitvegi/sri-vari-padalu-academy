@@ -32,7 +32,8 @@
   .discipline-tabs { gap: 4px 18px; }
   .discipline-tabs button { font-size: .85rem; }
 }
-@media (max-width: 700px) {
+/* Phones and portrait tablets: the arch sits above the copy. */
+@media (max-width: 899px) {
   .discipline-stage { min-height: 0; }
   .discipline-inner { padding-block: 116px 48px; }
   .discipline-main { grid-template-columns: minmax(0,1fr); gap: 24px; }

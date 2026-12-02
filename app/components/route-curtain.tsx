@@ -64,11 +64,12 @@ export function RouteCurtain({ brand }: { brand: string }) {
   }, [router]);
 
   // First visit: the curtain starts down (set before paint in layout.tsx) and counts up while the
-  // opening photo loads, then lifts. It waits at most a little over two seconds.
+  // opening photo loads, then lifts. Once scripts run it waits at most about two seconds.
   useEffect(() => {
     const root = document.documentElement;
     const curtain = curtainRef.current;
-    if (root.dataset.loader !== "on" || !curtain) return;
+    // The curtain's mode survives an effect that runs twice (React development mode).
+    if (!curtain || (root.dataset.loader !== "on" && curtain.dataset.mode !== "loader")) return;
     curtain.style.transform = "none";
     curtain.hidden = false;
     curtain.dataset.mode = "loader";
@@ -80,9 +81,10 @@ export function RouteCurtain({ brand }: { brand: string }) {
     let done = 0;
     const ready = () => document.readyState === "complete" && (!document.querySelector(".hero-webgl") || Boolean(document.querySelector(".hero-webgl canvas")) || document.querySelector<HTMLElement>(".discipline-stage")?.dataset.webgl === undefined);
     const step = () => {
-      const elapsed = performance.now() - started;
-      const finished = (ready() && elapsed > 900) || elapsed > 2200;
-      const value = finished ? 100 : Math.min(ready() ? 99 : 90, Math.round(elapsed / 9));
+      // The short minimum counts from the start of page load, so a slow start never adds waiting.
+      const sinceLoad = performance.now();
+      const finished = (ready() && sinceLoad > 1100) || sinceLoad - started > 1800;
+      const value = finished ? 100 : Math.min(ready() ? 99 : 90, Math.round(sinceLoad / 11));
       if (count) count.textContent = String(value).padStart(3, "0");
       if (finished) { done = window.setTimeout(() => liftCurtain(curtainRef.current, coveredAt), 160); return; }
       frame = requestAnimationFrame(step);
