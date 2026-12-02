@@ -17,22 +17,17 @@ main [id] { scroll-margin-top: var(--header-clearance); }
 .morph-panel-heading { gap: 12px; }
 .morph-row > span:nth-child(2) { overflow-wrap: anywhere; }
 .morph-row-arrow { flex-shrink: 0; }
-.section-shell > *, .manifesto > *, .faculty-editorial > *, .schedule-preview > *, .contact-layout > *, .program-detail > *, .faculty-profile > *, .footer-grid > *, .faq-section > *, .story-chapters > * { min-width: 0; }
+.section-shell > *, .faculty-editorial > *, .schedule-preview > *, .contact-layout > *, .program-detail > *, .faculty-profile > *, .footer-grid > *, .faq-section > *, .story-chapters > * { min-width: 0; }
 .button-link { max-width: 100%; padding-block: 14px; line-height: 1.5; white-space: normal; }
 .button-link > span { min-width: 0; }
 .text-link { max-width: 100%; }
-.section-heading h2, .manifesto h2, .faculty-title h2, .archive-copy h2, .big-quote, .cta-glow h2, .footer-hero h2, .program-detail-copy h2, .faculty-profile h2 { overflow-wrap: break-word; }
-.manifesto, .faculty-editorial, .forms-ledger, .program-detail-list, .gallery-page-section, .event-archive, .story-journey, .contact-section, .admission-steps { padding-block: var(--section-space); }
-.program-stage { padding-block: var(--section-space); }
+.section-heading h2, .faculty-title h2, .big-quote, .cta-glow h2, .footer-hero h2, .program-detail-copy h2, .faculty-profile h2 { overflow-wrap: break-word; }
+.faculty-editorial, .forms-ledger, .program-detail-list, .gallery-page-section, .event-archive, .story-journey, .contact-section, .admission-steps { padding-block: var(--section-space); }
 .schedule-preview, .faculty-profiles, .admission-options, .video-section, .cta-section { padding-bottom: var(--section-space); }
 .program-detail, .faculty-profile { margin-bottom: var(--section-space); }
 .program-detail:last-child, .faculty-profile:last-child { margin-bottom: 0; }
 .page-hero { margin-top: var(--header-clearance); min-height: clamp(340px,55svh,560px); padding-block: clamp(48px,7vw,80px); }
 .page-hero-content h1 { font-size: clamp(2.4rem,4.6vw,4rem); overflow-wrap: break-word; }
-.program-band-label { min-width: 0; max-width: 100%; }
-.program-band-label strong { font-size: clamp(1.25rem,2.7vw,2.5rem); overflow-wrap: break-word; }
-.program-explorer-detail { gap: clamp(24px,5vw,64px); padding: clamp(24px,4vw,40px); }
-.program-explorer-detail > div { min-width: 0; }
 .faculty-row { grid-template-columns: 72px minmax(0,1fr) 20px; }
 .faculty-row strong, .faculty-row small { overflow-wrap: anywhere; }
 .faculty-answer > div { padding-left: 96px; }
@@ -71,13 +66,6 @@ main [id] { scroll-margin-top: var(--header-clearance); }
   .story-chapter-copy > svg { top: 0; }
 }
 @media (max-width: 760px) {
-  .program-explorer .program-bands { grid-template-columns: minmax(0,1fr); gap: 16px; }
-  .program-explorer .program-band { min-height: 180px; padding: 24px; }
-  .program-explorer .program-band-label { max-width: calc(100% - 48px); }
-  .program-band-label strong { font-size: clamp(1.4rem,4.4vw,1.8rem); }
-  .program-band-label small { display: none; }
-  .program-explorer .program-arrow { position: absolute; bottom: 20px; right: 20px; margin: 0; }
-  .program-explorer-detail { grid-template-columns: minmax(0,1fr); }
   .faq-section { grid-template-columns: minmax(0,1fr); gap: 32px; }
   .footer-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .footer-grid > div:first-child { grid-column: 1/-1; }
@@ -86,9 +74,8 @@ main [id] { scroll-margin-top: var(--header-clearance); }
 @media (max-width: 620px) {
   :root { --header-clearance: 140px; --header-top: 10px; }
   .morph-bar > .morph-brand { font-size: clamp(18px,5vw,21px); }
-  .section-heading h2, .manifesto h2, .faculty-title h2, .archive-copy h2, .cta-glow h2 { font-size: clamp(1.75rem,7vw,2.4rem); }
+  .section-heading h2, .faculty-title h2, .cta-glow h2 { font-size: clamp(1.75rem,7vw,2.4rem); }
   .page-hero-content h1 { font-size: clamp(2.1rem,9vw,2.8rem); }
-  .program-explorer .program-band { padding: 20px; }
   .faculty-row { grid-template-columns: 56px minmax(0,1fr) 18px; }
   .faculty-answer > div { padding-left: 0; }
   .contact-cards, .field-grid, .story-chapter, .video-grid { grid-template-columns: minmax(0,1fr); }

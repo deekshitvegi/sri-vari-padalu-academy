@@ -1,19 +1,3 @@
-.program-explorer .program-bands { margin-top: 40px; }
-.program-explorer .program-band { border: 0; text-align: left; }
-.program-explorer .program-band[aria-selected="true"] { outline: 3px solid var(--cyan); outline-offset: 5px; }
-.program-band-label { position: relative; display: block; }
-.program-band-label small { display: block; margin-bottom: 8px; font-size: .85rem; color: var(--on-dark-muted); }
-.program-band-label strong { font: 500 clamp(1.8rem,2.5vw,2.6rem)/1.1 var(--display); letter-spacing: -.01em; }
-.program-explorer .program-band[aria-selected="true"] .program-arrow { color: var(--ink); background: var(--paper); }
-.program-explorer .program-band:hover .program-arrow { transform: none; }
-.program-explorer-detail { display: grid; grid-template-columns: 1.1fr 1fr; gap: 10%; padding: 40px; margin-top: 32px; background: var(--paper); }
-.program-explorer-detail h3 { font: 500 clamp(1.7rem,2.6vw,2.2rem)/1.15 var(--display); margin: 0 0 16px; }
-.program-explorer-detail p:not(.kicker) { color: var(--muted); font-size: .9rem; }
-.program-explorer-detail .detail-label { margin: 0 0 16px; color: var(--ink); font-size: .85rem; font-weight: 600; }
-.program-explorer-detail ul { list-style: none; padding: 0; display: grid; gap: 16px; margin: 0 0 28px; }
-.program-explorer-detail li { display: flex; align-items: start; gap: 12px; font-size: .9rem; }
-.program-explorer-detail li svg { width: 18px; color: var(--cyan); }
-.program-explorer-detail .button-link { gap: 20px; }
 .faculty-disclosure { border-bottom: 1px solid var(--line); }
 .faculty-disclosure h3 { margin: 0; }
 .faculty-disclosure .faculty-row { width: 100%; border: 0; background: transparent; padding-inline: 0; text-align: left; }
@@ -48,16 +32,7 @@
 .schedule-session-choices small { margin-top: 4px; color: var(--muted); font-size: .75rem; }
 .schedule-session-choices svg { width: 18px; color: var(--cyan); }
 .schedule-availability { color: var(--muted); font-size: .72rem; }
-@media (max-width: 760px) {
-  .program-explorer-detail { grid-template-columns: 1fr; gap: 32px; padding: 28px; }
-}
 @media (max-width: 620px) {
-  .program-explorer .program-bands { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
-  .program-explorer .program-band { min-height: 220px; padding: 12px 8px; }
-  .program-band-label strong { font-size: .88rem; overflow-wrap: anywhere; }
-  .program-band-label small { display: none; }
-  .program-explorer .program-arrow { width: 32px; height: 32px; margin-top: 16px; }
-  .program-explorer-detail { padding: 24px; }
   .faculty-answer > div { padding-left: 0; }
   .faculty-row strong { font-size: .9rem; }
 }
