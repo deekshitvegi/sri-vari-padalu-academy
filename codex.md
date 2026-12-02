@@ -64,7 +64,28 @@ decisions and outcomes without credentials or private runtime data.
   change the content while you're at it". Rebuild presentation and motion only:
   keep every word, photo, field and section order as they are.
 
+- Follow-up: "make it more crazier". Pushed motion further, content unchanged.
+
 ## Implementation checkpoint
+
+### Crazier pass, 2026-12-02 (fourth pass)
+
+- Opening exit: instead of the arch opening out, the photo bursts into gold
+  dust (a `THREE.Points` grid over the arch, about 30,000 grains on desktop and
+  9,000 on phones, coloured from the current photo in the vertex shader). Grains
+  leave at staggered moments, spiral out, rise and rush toward the camera; the
+  plane fades as they take over. Driven by `heroScroll.exit` while pinned, or by
+  the scroll-out on narrow screens. The ghungroo flies off the top.
+- `SplitWords` has a `chars` mode (letters in `aria-hidden` spans plus one
+  `.sr-only` copy of the text). Section headings, the statement, teachers,
+  closing and footer headings use it; `site-motion.tsx` assembles the letters
+  out of a random 3D scatter, scrubbed from "top 98%" to "clamp(top 50%)".
+- `--scroll-shift` on `<html>` (set from scroll velocity, settles to 0) splits
+  display type into red and cyan text-shadow fringes.
+- `cursor.tsx` also draws falling gold dust from pointer movement on a fixed
+  canvas (`.cursor-dust`), mouse only.
+- Program panels play a short `band-punch` keyframe when they open; the
+  stage-photo cut-out rotates slightly as it zooms.
 
 ### Cinematic rebuild, 2026-12-02 (third pass)
 

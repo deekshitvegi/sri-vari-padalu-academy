@@ -133,6 +133,14 @@ landscape. All eight interior public routes were also checked at 320, 621, 768,
 navigation, enquiry scrolling and keyboard focus as well as page overflow.
 These are browser viewport checks, not certification on every physical device.
 
+### Crazier motion (fourth pass)
+
+Leaving the opening, the photo bursts into gold dust that spirals past the
+camera. Section headings assemble letter by letter out of a 3D scatter; fast
+scrolling splits display type into colour fringes; the pointer sheds gold dust;
+program panels punch in as they open. Off for reduced motion and Pause
+animations.
+
 ### Cinematic homepage (third pass)
 
 The homepage opening draws its photo in a temple arch with WebGL: it appears as
