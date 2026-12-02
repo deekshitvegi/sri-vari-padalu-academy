@@ -2,7 +2,7 @@
 
 import { useLayoutEffect } from "react";
 import { usePathname } from "next/navigation";
-import { MOTION_CHANGE_EVENT, prefersReducedMotion } from "../motion";
+import { MOTION_CHANGE_EVENT, prefersReducedMotion, webglHeroEnabled } from "../motion";
 
 type Engine = {
   gsap: typeof import("gsap").gsap;
@@ -60,21 +60,24 @@ function build({ gsap, ScrollTrigger, Lenis }: Engine, main: HTMLElement, landOn
     }
 
     // Opening: the photo wipes up, the headline flips in word by word, then the rest follows.
-    const intro = gsap.timeline({ defaults: { ease: EASE }, delay: .05 });
+    // After a page transition the opening waits for the curtain to start lifting.
+    const intro = gsap.timeline({ defaults: { ease: EASE }, delay: document.documentElement.dataset.curtain ? .45 : .05 });
+    // When WebGL draws the opening photo (hero-webgl.tsx), it owns the photo's reveal, tilt and exit.
+    const webgl = webglHeroEnabled();
     const stage = one(".discipline-stage");
     if (stage) {
       const frame = one(".discipline-photo-frame", stage);
-      if (frame) intro.from(frame, { clipPath: "inset(100% 0% 0% 0%)", duration: 1.5, ease: "expo.inOut" }, 0).from(q(".discipline-scene img", stage), { scale: 1.45, duration: 2.2 }, 0);
+      if (frame && !webgl) intro.from(frame, { clipPath: "inset(100% 0% 0% 0%)", duration: 1.5, ease: "expo.inOut" }, 0).from(q(".discipline-scene img", stage), { scale: 1.45, duration: 2.2 }, 0);
       if (words(stage).length) intro.from(words(one("h1", stage)), WORD_RISE, .3);
       intro.from(q(".discipline-copy > :not(h1), .discipline-visual figcaption", stage), { y: 36, opacity: 0, duration: 1.1, stagger: .08 }, .6);
 
       // Leaving the opening: the copy drifts up and the photo tips back into the page.
       gsap.timeline({ scrollTrigger: { trigger: stage, start: "top top", end: "bottom top", scrub: true } })
         .to(q(".discipline-copy", stage), wide ? { yPercent: -24, opacity: 0, ease: "none" } : { opacity: .35, ease: "none" }, 0)
-        .to(q(".discipline-visual", stage), { rotateX: 30, scale: .78, yPercent: 16, opacity: .25, transformPerspective: 1200, transformOrigin: "50% 0%", ease: "none" }, 0);
+        .to(q(webgl ? ".discipline-visual figcaption" : ".discipline-visual", stage), { rotateX: 30, scale: .78, yPercent: 16, opacity: .25, transformPerspective: 1200, transformOrigin: "50% 0%", ease: "none" }, 0);
 
       // The photo follows the pointer in 3D.
-      if (fine && frame) {
+      if (fine && frame && !webgl) {
         gsap.set(frame, { transformPerspective: 1000 });
         const tilt = { x: 0, y: 0 };
         const apply = () => gsap.set(frame, { rotateX: tilt.x, rotateY: tilt.y });

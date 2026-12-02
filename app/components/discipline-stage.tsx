@@ -7,6 +7,7 @@ import type { Program } from "../data";
 import { prefersReducedMotion } from "../motion";
 import { EnquiryLink } from "./enquiry-panel";
 import { SplitWords } from "./split-words";
+import { HeroWebGL } from "./hero-webgl";
 
 export function DisciplineStage({ programs, eyebrow, title, accent, copy, fallbackImage, openingImage }: {
   programs: Program[]; eyebrow: string; title: string; accent: string; copy: string; fallbackImage: string; openingImage: string;
@@ -38,7 +39,10 @@ export function DisciplineStage({ programs, eyebrow, title, accent, copy, fallba
     if (Math.abs(x) > 50 && Math.abs(x) > Math.abs(y) * 1.4) choose(activeIndex + (x < 0 ? 1 : -1));
   }
 
+  const heroImages = programs.map((program, index) => index === 0 && openingImage ? { src: openingImage, focusY: .3 } : { src: program.image, focusY: .5 });
+
   return <section className="discipline-stage" aria-labelledby="academy-heading">
+    {heroImages.length > 0 && <HeroWebGL images={heroImages} active={activeIndex} />}
     <div className="discipline-inner section-shell">
       <div className="discipline-main">
         <div className="discipline-copy">

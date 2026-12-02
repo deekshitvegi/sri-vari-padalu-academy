@@ -6,3 +6,15 @@ export function prefersReducedMotion() {
     document.documentElement.dataset.motion === "paused"
   );
 }
+
+let webglFailed = false;
+
+/** Called when the WebGL hero cannot start, so the plain photo and its CSS motion are used instead. */
+export function markWebGLFailed() {
+  webglFailed = true;
+}
+
+/** The WebGL hero runs when motion is on and the browser supports WebGL 2. */
+export function webglHeroEnabled() {
+  return typeof window !== "undefined" && !webglFailed && !prefersReducedMotion() && typeof WebGL2RenderingContext !== "undefined";
+}

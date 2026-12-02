@@ -17,3 +17,12 @@ html[data-intro="pending"] :is(.discipline-copy > *, .discipline-photo-frame, .d
 @media (min-width: 900px) {
   .archive-feature, .archive-sticky { min-height: max(660px, 100svh); }
 }
+
+/* WebGL opening (hero-webgl.tsx): the canvas sits behind the copy; the real photo hides while WebGL shows it. */
+.discipline-stage { position: relative; }
+.discipline-inner { position: relative; z-index: 1; }
+.hero-webgl { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.hero-webgl canvas { display: block; width: 100%; height: 100%; }
+.discipline-stage[data-webgl] .discipline-photo-frame { transition: opacity .45s var(--ease); }
+.discipline-stage:is([data-webgl="loading"], [data-webgl="on"]) .discipline-photo-frame { opacity: 0; }
+
