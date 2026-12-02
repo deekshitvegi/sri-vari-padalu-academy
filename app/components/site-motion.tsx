@@ -2,8 +2,7 @@
 
 import { useLayoutEffect } from "react";
 import { usePathname } from "next/navigation";
-import { titleWindow } from "../title-window";
-import { CURTAIN_LIFT_EVENT, MOTION_CHANGE_EVENT, PROGRAM_PICK_EVENT, PROGRAM_SCROLL_EVENT, heroScroll, prefersReducedMotion, webglHeroEnabled } from "../motion";
+import { CURTAIN_LIFT_EVENT, MOTION_CHANGE_EVENT, prefersReducedMotion, scenes } from "../motion";
 
 type Engine = {
   gsap: typeof import("gsap").gsap;
@@ -30,7 +29,7 @@ const EASE = "expo.out";
 /** Words rise out of their masks and flip up from below the line. */
 const WORD_RISE: Vars = { yPercent: 118, rotateX: -80, opacity: 0, transformPerspective: 800, transformOrigin: "50% 100%", duration: 1.2, ease: EASE, stagger: .045 };
 const CARDS = [
-  ".section-copy", ".manifesto-copy > :not([data-highlight])", ".faculty-title > a", ".program-explorer-detail", ".home-class-schedule",
+  ".section-copy", ".home-about-copy > :not(h2, [data-highlight])", ".faculty-title > a", ".home-class-schedule",
   ".program-detail-copy", ".faculty-profile > div:last-child", ".story-chapter-copy", ".steps-list > li", ".steps-action",
   ".option-grid article", ".faq-list > *", ".event-card", ".forms-list article", ".about-note > p", ".contact-card", ".social-card",
   ".video-card", ".builder-block", ".gallery-filters", ".gallery-status",
@@ -41,8 +40,8 @@ const IMAGE_BOXES = ".schedule-visual, .program-detail-image, .faculty-profile-i
 function build({ gsap, ScrollTrigger, Lenis }: Engine, main: HTMLElement, landOnHash: boolean) {
   const mm = gsap.matchMedia();
   let pendingHash = landOnHash;
-  mm.add({ motion: "(prefers-reduced-motion: no-preference)", wide: "(min-width: 900px)", tall: "(min-height: 700px)", fine: "(pointer: fine)" }, (context) => {
-    const { motion, wide, tall, fine } = context.conditions as { motion: boolean; wide: boolean; tall: boolean; fine: boolean };
+  mm.add({ motion: "(prefers-reduced-motion: no-preference)", wide: "(min-width: 900px)", fine: "(pointer: fine)" }, (context) => {
+    const { motion, wide, fine } = context.conditions as { motion: boolean; wide: boolean; fine: boolean };
     if (!motion) return;
     const cleanups: (() => void)[] = [];
     const q = (selector: string, scope: Element | Document = main) => Array.from(scope.querySelectorAll<HTMLElement>(selector));
@@ -51,10 +50,8 @@ function build({ gsap, ScrollTrigger, Lenis }: Engine, main: HTMLElement, landOn
     const footer = one(".site-footer", document);
 
     // Smooth wheel scrolling on mouse and trackpad. Dialogs and the menu keep native scrolling.
-    let smooth: InstanceType<Engine["Lenis"]> | undefined;
     if (fine) {
       const lenis = new Lenis({ lerp: .09, prevent: (node) => document.body.style.overflow === "hidden" || Boolean(node.closest("dialog, .site-header, [data-lenis-prevent]")) });
-      smooth = lenis;
       const tick = (time: number) => lenis.raf(time * 1000);
       lenis.on("scroll", ScrollTrigger.update);
       gsap.ticker.add(tick);
@@ -63,8 +60,6 @@ function build({ gsap, ScrollTrigger, Lenis }: Engine, main: HTMLElement, landOn
       cleanups.push(() => { gsap.ticker.remove(tick); gsap.ticker.lagSmoothing(500, 33); lenis.stop(); lenis.destroy(); });
     }
 
-    // Opening: the photo wipes up, the headline flips in word by word, then the rest follows.
-    // After a page transition the opening waits for the curtain to start lifting.
     const intro = gsap.timeline({ defaults: { ease: EASE }, delay: .05 });
     // Under the page curtain (first-visit loader or a page change) the opening waits for the lift.
     if (document.documentElement.dataset.curtain === "covered") {
@@ -74,54 +69,34 @@ function build({ gsap, ScrollTrigger, Lenis }: Engine, main: HTMLElement, landOn
       window.addEventListener(CURTAIN_LIFT_EVENT, play, { once: true });
       cleanups.push(() => { window.clearTimeout(fallback); window.removeEventListener(CURTAIN_LIFT_EVENT, play); });
     } else if (document.documentElement.dataset.curtain) intro.delay(.4);
-    // When WebGL draws the opening photo (hero-webgl.tsx), it owns the photo's reveal, tilt and exit.
-    const webgl = webglHeroEnabled();
+    // Opening: black bars sweep off sideways, the name rises, the dancer steps up, then the copy.
     const stage = one(".discipline-stage");
     if (stage) {
-      const frame = one(".discipline-photo-frame", stage);
-      if (frame && !webgl) intro.from(frame, { clipPath: "inset(100% 0% 0% 0%)", duration: 1.5, ease: "expo.inOut" }, 0).from(q(".discipline-scene img", stage), { scale: 1.45, duration: 2.2 }, 0);
-      if (words(stage).length) intro.from(words(one("h1", stage)), WORD_RISE, .3);
-      intro.from(q(".discipline-copy > :not(h1), .discipline-visual figcaption", stage), { y: 36, opacity: 0, duration: 1.1, stagger: .08 }, .6);
+      const bars = q(".stage-bars i", stage);
+      gsap.set(bars, { xPercent: 0 });
+      intro.to(bars, { xPercent: (index: number) => (index % 2 ? 101 : -101), duration: 1.1, ease: "expo.inOut", stagger: { each: .04, from: "random" } }, 0)
+        .from(q(".stage-word-line", stage), { yPercent: 110, opacity: 0, duration: 1.2, stagger: .1 }, .35)
+        .from(q(".stage-stripe", stage), { scaleX: 0, transformOrigin: "0% 50%", duration: 1, stagger: .1 }, .4)
+        .from(q(".stage-dancer", stage), { yPercent: 16, opacity: 0, scale: .92, duration: 1.4 }, .5);
+      if (words(stage).length) intro.from(words(one("h1", stage)), WORD_RISE, .7);
+      intro.from(q(".discipline-copy > :not(h1), .discipline-tabs button, .discipline-visual figcaption", stage), { y: 24, opacity: 0, duration: .9, stagger: .05 }, .9);
 
-      // Leaving the opening. With WebGL on wide screens the stage holds still while the arch opens out
-      // to fill the screen and the headline words fly past the camera; otherwise the copy drifts up.
-      const pinHero = Boolean(webgl && wide);
-      heroScroll.pinned = pinHero;
-      heroScroll.exit = 0;
-      const leave = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: {
-        trigger: stage, start: "top top", end: pinHero ? "+=110%" : "bottom top", pin: pinHero, scrub: pinHero ? .6 : true, anticipatePin: 1,
-        onUpdate: (self) => { heroScroll.exit = self.progress; },
-      } });
-      cleanups.push(() => { heroScroll.pinned = false; heroScroll.exit = 0; });
-      if (pinHero) {
-        const masks = q("h1 .word-mask", stage);
-        masks.forEach((mask, index) => leave.to(mask, { z: 520 + (index % 3) * 160, xPercent: (index % 2 ? 1 : -1) * (30 + index * 12), yPercent: -60 - index * 18, rotateX: -35, rotateY: (index % 2 ? 1 : -1) * 18, opacity: 0, transformPerspective: 900, duration: .5 }, index * .04));
-        // Containers only: the opening timeline animates the words and items inside them.
-        // autoAlpha hides faded elements entirely, so they never catch clicks meant for the tabs.
-        leave.to(q(".discipline-copy", stage), { autoAlpha: 0, y: -90, duration: .35 }, .18)
-          .to(q(".discipline-visual", stage), { autoAlpha: 0, duration: .2 }, 0)
-          .to({}, { duration: .4 }, .6);
-      } else {
-        leave.to(q(".discipline-copy", stage), wide ? { yPercent: -24, opacity: 0 } : { opacity: .35 }, 0)
-          .to(q(webgl ? ".discipline-visual figcaption" : ".discipline-visual", stage), { rotateX: 30, scale: .78, yPercent: 16, opacity: .25, transformPerspective: 1200, transformOrigin: "50% 0%" }, 0);
-      }
+      // Scrolling away, the name spreads and fades, the dancer steps closer and the stripes slide out.
+      gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: stage, start: "top top", end: "bottom top", scrub: true } })
+        .to(q(".stage-word", stage), { scale: 1.2, yPercent: -25, letterSpacing: ".05em", opacity: .25 }, 0)
+        .to(q(".discipline-visual", stage), { yPercent: 8, scale: 1.06 }, 0)
+        .to(q(".stage-stripe", stage), { xPercent: (index: number) => (index ? -60 : 60) }, 0)
+        .to(q(".discipline-copy, .discipline-tabs", stage), { autoAlpha: 0, y: -40 }, .3);
 
-      // The photo follows the pointer in 3D.
-      if (fine && frame && !webgl) {
-        gsap.set(frame, { transformPerspective: 1000 });
-        const tilt = { x: 0, y: 0 };
-        const apply = () => gsap.set(frame, { rotateX: tilt.x, rotateY: tilt.y });
-        const turnX = gsap.quickTo(tilt, "x", { duration: .9, ease: "power3", onUpdate: apply });
-        const turnY = gsap.quickTo(tilt, "y", { duration: .9, ease: "power3", onUpdate: apply });
-        const move = (event: PointerEvent) => {
-          const box = stage.getBoundingClientRect();
-          turnY(((event.clientX - box.left) / box.width - .5) * 16);
-          turnX(((event.clientY - box.top) / box.height - .5) * -12);
-        };
-        const rest = () => { turnX(0); turnY(0); };
-        stage.addEventListener("pointermove", move);
-        stage.addEventListener("pointerleave", rest);
-        cleanups.push(() => { stage.removeEventListener("pointermove", move); stage.removeEventListener("pointerleave", rest); });
+      // Letters, dancer and stripes drift apart with the pointer (CSS reads --px and --py).
+      if (fine) {
+        const drift = { x: 0, y: 0 };
+        const apply = () => { stage.style.setProperty("--px", drift.x.toFixed(3)); stage.style.setProperty("--py", drift.y.toFixed(3)); };
+        const toX = gsap.quickTo(drift, "x", { duration: .8, ease: "power3", onUpdate: apply });
+        const toY = gsap.quickTo(drift, "y", { duration: .8, ease: "power3", onUpdate: apply });
+        const move = (event: PointerEvent) => { toX(event.clientX / window.innerWidth - .5); toY(event.clientY / window.innerHeight - .5); };
+        window.addEventListener("pointermove", move);
+        cleanups.push(() => { window.removeEventListener("pointermove", move); stage.style.removeProperty("--px"); stage.style.removeProperty("--py"); });
       }
     }
 
@@ -148,7 +123,7 @@ function build({ gsap, ScrollTrigger, Lenis }: Engine, main: HTMLElement, landOn
 
     // Section headings flip up word by word as they arrive.
     [...q("h2"), ...(footer ? q("h2", footer) : [])]
-      .filter((heading) => heading.querySelector(".word-mask") && !heading.closest(".archive-feature, dialog"))
+      .filter((heading) => heading.querySelector(".word-mask") && !heading.closest("dialog"))
       .forEach((heading) => gsap.from(words(heading), { ...WORD_RISE, scrollTrigger: { trigger: heading, start: "top 90%", once: true } }));
 
     // Display headings assemble letter by letter out of a 3D scatter, and scatter again scrolling back.
@@ -178,59 +153,106 @@ function build({ gsap, ScrollTrigger, Lenis }: Engine, main: HTMLElement, landOn
     // Long statements light up one word at a time while scrolling through them.
     q("[data-highlight]").forEach((text) => gsap.fromTo(q(".word", text), { opacity: .14 }, { opacity: 1, ease: "none", stagger: .12, scrollTrigger: { trigger: text, start: "top 85%", end: "bottom 50%", scrub: .6 } }));
 
-    // Programs: the panels rise in 3D. On wide, tall screens the section is pinned and scrolling opens
-    // each program in turn; choosing a panel scrolls to its place so scroll and selection agree.
-    const programStage = one(".program-stage");
-    const explorer = programStage && one(".program-explorer", programStage);
-    if (programStage && explorer) {
-      const bands = q(".program-band", explorer);
-      gsap.from(bands, { yPercent: 40, rotateX: -30, z: -200, opacity: 0, transformPerspective: 1400, transformOrigin: "50% 100%", ease: "power3.out", stagger: .08, scrollTrigger: { trigger: programStage, start: "top 85%", end: "top 20%", scrub: 1 } });
-      if (wide && tall && bands.length > 1) {
-        let reached = -1;
-        const scene = ScrollTrigger.create({
-          trigger: programStage, start: "top top", end: () => "+=" + Math.round(window.innerHeight * .7 * bands.length), pin: true, anticipatePin: 1,
-          onUpdate: (self) => {
-            const index = Math.min(bands.length - 1, Math.floor(self.progress * bands.length));
-            if (index !== reached) { reached = index; explorer.dispatchEvent(new CustomEvent(PROGRAM_SCROLL_EVENT, { detail: index })); }
-          },
-        });
-        const pick = (event: Event) => {
-          if (!scene.isActive) return;
-          const top = scene.start + (scene.end - scene.start) * ((event as CustomEvent<number>).detail + .5) / bands.length;
-          if (smooth) smooth.scrollTo(top, { duration: 1.1 }); else window.scrollTo({ top, behavior: "smooth" });
-        };
-        explorer.addEventListener(PROGRAM_PICK_EVENT, pick);
-        cleanups.push(() => explorer.removeEventListener(PROGRAM_PICK_EVENT, pick));
-      }
+    // The ghungroo: pinned while the portrait melts away and the 3D ghungroo (ghungroo-stage.tsx)
+    // sways, with each discipline's label arriving in turn.
+    const ghungroo = one(".ghungroo-stage");
+    if (ghungroo) {
+      const labels = q(".ghungroo-specs li", ghungroo);
+      const step = .6 / Math.max(1, labels.length);
+      // Wide screens place up to three labels around the ghungroo; otherwise they take turns below it.
+      const spread = wide && labels.length <= 3;
+      ghungroo.dataset.live = spread ? "spread" : "stack";
+      const scene = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: ghungroo, start: "top top", end: "+=" + (150 + labels.length * 50) + "%", pin: true, scrub: .6, anticipatePin: 1, onUpdate: (self) => { scenes.ghungroo = self.progress; } } });
+      scene.to(q(".ghungroo-melt", ghungroo), { opacity: 0, scale: 1.15, duration: .22 }, 0)
+        .fromTo(q(".ghungroo-still", ghungroo), { opacity: 0, scale: .5, rotate: -18 }, { opacity: 1, scale: 1, rotate: 6, duration: .2 }, .14)
+        .to(q(".ghungroo-still", ghungroo), { rotate: -6, duration: .6 }, .34);
+      labels.forEach((label, index) => {
+        const at = .3 + index * step;
+        scene.fromTo(label, { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: step * .3 }, at);
+        if (!spread && index < labels.length - 1) scene.to(label, { autoAlpha: 0, y: -30, duration: step * .25 }, at + step * .75);
+      });
+      scene.to({}, { duration: .1 }, .9);
+      cleanups.push(() => { delete ghungroo.dataset.live; scenes.ghungroo = 0; });
     }
 
-    // Stage photo: the title is cut out of a dark panel and the view zooms through one of its letters
-    // until the whole photo fills the screen; then the real heading and links arrive. Pinned on wide screens.
-    const archive = one(".archive-feature");
-    const archiveFrame = archive && one(".archive-sticky", archive);
-    if (archive && archiveFrame) {
-      const canvas = one(".title-window", archive) as HTMLCanvasElement | null;
-      const title = canvas?.dataset.title ?? "";
-      const scene = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: wide
-        ? { trigger: archive, start: "top top", end: "+=160%", pin: true, scrub: .8, anticipatePin: 1 }
-        : { trigger: archive, start: "top 85%", end: "bottom 60%", scrub: .8 } });
-      if (canvas && title) {
-        canvas.hidden = false;
-        const cutout = titleWindow(canvas, title);
-        const zoom = { value: 0 };
-        scene.to(zoom, { value: 1, duration: .6, ease: "power1.in", onUpdate: () => cutout.draw(zoom.value) }, 0)
-          .to(canvas, { opacity: 0, duration: .08 }, .55);
-        const resize = () => cutout.resize();
-        window.addEventListener("resize", resize);
-        cleanups.push(() => { window.removeEventListener("resize", resize); canvas.hidden = true; gsap.set(canvas, { clearProps: "opacity" }); });
-      } else {
-        scene.fromTo(archiveFrame, { clipPath: wide ? "inset(18% 24% 18% 24%)" : "inset(10% 8% 10% 8%)" }, { clipPath: "inset(0% 0% 0% 0%)", ease: "power2.inOut", duration: .6 }, 0);
-      }
-      scene.fromTo(q(".archive-sticky > img", archive), { scale: 1.35 }, { scale: 1, ease: "power2.out", duration: .7 }, 0)
-        .from(q(".archive-shade", archive), { opacity: 0, duration: .2 }, .55)
-        .from(words(one("h2", archive)), { yPercent: 118, rotateX: -80, opacity: 0, transformPerspective: 800, transformOrigin: "50% 100%", stagger: .03, duration: .2 }, .66)
-        .from(q(".archive-copy > :not(h2)", archive), { y: 40, opacity: 0, stagger: .05, duration: .15 }, .78)
-        .to({}, { duration: .1 }, .9);
+    // About: the bell close-up drifts slowly behind the statement.
+    const about = one(".home-about");
+    if (about) gsap.fromTo(q(".home-about-bg", about), { scale: 1.25, yPercent: -6 }, { scale: 1.05, yPercent: 6, ease: "none", scrollTrigger: { trigger: about, start: "top bottom", end: "bottom top", scrub: true } });
+
+    // Program chapters: pinned in the temple; each program's scene, giant name, photo and details take
+    // over in turn while the numbered steps fill.
+    const temple = one(".temple");
+    const chapters = temple ? q(".temple-chapter", temple) : [];
+    if (temple && chapters.length) {
+      const steps = q(".temple-steps i", temple);
+      temple.dataset.live = "";
+      gsap.set(chapters, { autoAlpha: 0 });
+      gsap.set(chapters[0], { autoAlpha: 1 });
+      const scene = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: temple, start: "top top", end: "+=" + chapters.length * 90 + "%", pin: true, scrub: .6, anticipatePin: 1 } });
+      chapters.forEach((chapter, index) => {
+        if (index) scene.to(chapters[index - 1], { autoAlpha: 0, duration: .12 }, index - .06).to(chapter, { autoAlpha: 1, duration: .12 }, index - .06);
+        scene.fromTo(q(".temple-scene", chapter), { scale: 1.04 }, { scale: 1.22, duration: 1 }, index)
+          .fromTo(q(".temple-word", chapter), { yPercent: 40, opacity: 0 }, { yPercent: 0, opacity: 1, duration: .25 }, index + .04)
+          .fromTo(q(".temple-card", chapter), { opacity: 0, rotateY: -30, y: 40, transformPerspective: 900 }, { opacity: 1, rotateY: 0, y: 0, duration: .25 }, index + .1)
+          .fromTo(q(".temple-detail", chapter), { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .25 }, index + .14);
+        const niche = q(".temple-niche", chapter);
+        if (niche.length) scene.fromTo(niche, { opacity: 0 }, { opacity: 1, duration: .3 }, index + .2);
+        if (steps[index]) scene.fromTo(steps[index], { width: "0%" }, { width: "100%", duration: 1 }, index);
+      });
+      cleanups.push(() => { delete temple.dataset.live; });
+    }
+
+    // Procession: the academy's dancers stand in a line that walks toward the viewer while pinned.
+    const procession = one(".procession");
+    const walkers = procession ? q(".walker", procession) : [];
+    if (procession && walkers.length) {
+      procession.dataset.live = "";
+      const place = (progress: number) => {
+        const W = window.innerWidth, H = window.innerHeight, narrow = W < 900;
+        walkers.forEach((walker, index) => {
+          const depth = index * 1.05 - progress * (walkers.length + 1.2);
+          const shown = depth > -1.2 && depth < 6;
+          const scale = 1 / (1 + Math.max(-.6, depth) * .42);
+          const x = W * (narrow ? .56 : .64) + depth * W * (narrow ? .05 : .07) + Math.min(0, depth) * W * .35;
+          gsap.set(walker, { x, y: -depth * H * .03, xPercent: -50, scale, zIndex: 100 - Math.round(depth * 10), autoAlpha: shown ? Math.min(1, 1.4 - depth * .2) * Math.min(1, (depth + 1.2) * 2) : 0 });
+        });
+      };
+      place(0);
+      ScrollTrigger.create({ trigger: procession, start: "top top", end: "+=" + (walkers.length * 40) + "%", pin: true, anticipatePin: 1, onUpdate: (self) => place(self.progress) });
+      cleanups.push(() => { delete procession.dataset.live; });
+    }
+
+    // Gallery globe: scattered photographs gather into a turning globe, then lay flat as a wall.
+    const globe = one(".globe");
+    const globeTiles = globe ? q(".globe-tile", globe) : [];
+    if (globe && globeTiles.length) {
+      globe.dataset.live = "";
+      const seeds = globeTiles.map((tile, index) => {
+        const y = 1 - (index + .5) / globeTiles.length * 2, r = Math.sqrt(1 - y * y), phi = index * Math.PI * (3 - Math.sqrt(5));
+        return { tile, lon: Math.atan2(Math.cos(phi) * r, Math.sin(phi) * r), lat: Math.asin(y), sx: gsap.utils.random(-.7, .7), sy: gsap.utils.random(-.45, .45), sz: gsap.utils.random(-1.8, -.4), rot: gsap.utils.random(-40, 40) };
+      });
+      const ease = (value: number) => value * value * (3 - 2 * value);
+      const ramp = (value: number, a: number, b: number) => gsap.utils.clamp(0, 1, (value - a) / (b - a));
+      const place = (progress: number) => {
+        const W = window.innerWidth, H = window.innerHeight, gather = ease(ramp(progress, 0, .35)), flat = ease(ramp(progress, .62, .92));
+        const R = Math.min(W, H) * (W < 900 ? .36 : .3), spin = progress * 4, size = R * .42;
+        const columns = W < 600 ? 4 : 5, cell = Math.min(W * (W < 600 ? .2 : .15), H * .1, 130);
+        const rows = Math.ceil(seeds.length / columns);
+        seeds.forEach(({ tile, lon: base, lat, sx, sy, sz, rot }, index) => {
+          const lon = base + spin;
+          const cx = Math.cos(lat) * Math.sin(lon) * R, cy = -Math.sin(lat) * R, cz = Math.cos(lat) * Math.cos(lon) * R;
+          const gx = ((index % columns) - (columns - 1) / 2) * cell * 1.08, gy = (Math.floor(index / columns) - (rows - 1) / 2) * cell * 1.08;
+          let x = sx * W + (cx - sx * W) * gather, y = sy * H + (cy - sy * H) * gather, z = sz * R + (cz - sz * R) * gather;
+          x += (gx - x) * flat; y += (gy - y) * flat; z -= z * flat;
+          const side = size + (cell - size) * flat;
+          tile.style.width = tile.style.height = side + "px";
+          tile.style.transform = `translate3d(${(x - side / 2).toFixed(1)}px, ${(y - side / 2).toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${(lon * 180 / Math.PI * gather * (1 - flat)).toFixed(1)}deg) rotateX(${(-lat * 180 / Math.PI * gather * (1 - flat)).toFixed(1)}deg) rotateZ(${(rot * (1 - gather)).toFixed(1)}deg)`;
+          tile.style.opacity = (.35 + gather * .65).toFixed(2);
+        });
+      };
+      place(0);
+      ScrollTrigger.create({ trigger: globe, start: "top top", end: "+=200%", pin: true, anticipatePin: 1, onUpdate: (self) => place(self.progress) });
+      cleanups.push(() => { delete globe.dataset.live; globeTiles.forEach((tile) => { tile.style.removeProperty("transform"); tile.style.removeProperty("width"); tile.style.removeProperty("height"); tile.style.removeProperty("opacity"); }); });
     }
 
     // Teacher rows hinge down like cards; their portraits pop in.
@@ -241,7 +263,7 @@ function build({ gsap, ScrollTrigger, Lenis }: Engine, main: HTMLElement, landOn
     });
 
     // Homepage teachers: over a row, that teacher's portrait follows the pointer and leans with its speed.
-    const teacherRows = wide && fine ? q(".home-light .faculty-row") : [];
+    const teacherRows = wide && fine ? q(".home-teachers .faculty-row") : [];
     if (teacherRows.length) {
       const float = document.createElement("div");
       float.className = "faculty-float";

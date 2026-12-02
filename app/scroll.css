@@ -1,7 +1,6 @@
 /* Scroll motion. Scenes live in app/components/site-motion.tsx; SplitWords wraps heading words. */
 .word-mask { display: inline-block; overflow: clip; padding-block: .06em .18em; margin-block: -.06em -.18em; vertical-align: top; }
 .word { display: inline-block; }
-.program-bands { perspective: 1600px; }
 
 /* Smooth wheel scrolling (Lenis) replaces the browser's own smooth scroll while it runs. */
 html.lenis, html.lenis body { height: auto; }
@@ -12,19 +11,7 @@ html.lenis { scroll-behavior: auto !important; }
 /* Before scripts load, the opening stays hidden so it does not flash before animating.
    The inline script in app/layout.tsx clears this after 2.5 seconds even if scripts fail. */
 html[data-intro="pending"] { scroll-behavior: auto; }
-html[data-intro="pending"] :is(.discipline-copy > *, .discipline-photo-frame, .discipline-visual figcaption, .page-hero-content > *, .page-hero-image) { opacity: 0; }
-
-@media (min-width: 900px) {
-  .archive-feature, .archive-sticky { min-height: max(660px, 100svh); }
-}
-
-/* WebGL opening (hero-webgl.tsx): the canvas sits behind the copy; the real photo hides while WebGL shows it. */
-.discipline-stage { position: relative; }
-.discipline-inner { position: relative; z-index: 1; }
-.hero-webgl { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
-.hero-webgl canvas { display: block; width: 100%; height: 100%; }
-.discipline-stage[data-webgl] .discipline-photo-frame { transition: opacity .45s var(--ease); }
-.discipline-stage:is([data-webgl="loading"], [data-webgl="on"]) .discipline-photo-frame { opacity: 0; }
+html[data-intro="pending"] :is(.page-hero-content > *, .page-hero-image) { opacity: 0; }
 
 /* Page transition curtain (route-curtain.tsx). Temple borders edge its top and bottom. */
 .route-curtain { position: fixed; inset: 0; z-index: 300; display: grid; place-items: center; background: var(--maroon-deep); transform: translateY(calc(100% + 24px)); pointer-events: none; }
@@ -48,7 +35,7 @@ html[data-cursor="on"] .button-link { transition: background-color 180ms var(--e
 .split-chars .char { display: inline-block; }
 
 /* Fast scrolling splits display type into red and cyan fringes (site-motion.tsx sets --scroll-shift). */
-html[data-scroll-shift] :is(main h1, main h2, .site-footer h2, .big-quote, .program-band-label strong) {
+html[data-scroll-shift] :is(main h1, main h2, .site-footer h2, .big-quote, .temple-word) {
   --shift: var(--scroll-shift, 0);
   --strength: max(var(--shift), calc(var(--shift) * -1));
   text-shadow: calc(var(--shift) * 12px) 0 0 rgb(255 40 90 / calc(var(--strength) * .75)), calc(var(--shift) * -12px) 0 0 rgb(40 210 255 / calc(var(--strength) * .7));

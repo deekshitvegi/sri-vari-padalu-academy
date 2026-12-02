@@ -99,7 +99,7 @@ export function Cursor() {
         shed(event.clientX, event.clientY);
         const target = event.target instanceof Element ? event.target : null;
         const hot = target?.closest(HOT);
-        const photo = target?.closest(".discipline-visual, .program-band, .archive-sticky");
+        const photo = target?.closest(".stage-dancer, .temple-card, .walker, .globe-tile");
         shown.target = hot ? 1.9 : photo ? 2.6 : 1;
         ring.classList.toggle("is-hot", Boolean(hot));
         ring.style.opacity = "1";
