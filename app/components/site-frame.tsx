@@ -8,6 +8,7 @@ import { SiteMotion } from "./site-motion";
 import { MotionToggle } from "./motion-toggle";
 import { MorphingNavigation } from "./morphing-navigation";
 import { EnquiryLink, EnquiryProvider } from "./enquiry-panel";
+import { SplitWords } from "./split-words";
 
 function Brand({ header }: { header: SiteContent["header"] }) {
   return <Link className="brand" href="/" aria-label="Sri Vari Padalu Academy home">
@@ -26,7 +27,7 @@ function Footer({ content }: { content: Pick<SiteContent, "academy" | "header" |
     <div className="temple-border" aria-hidden="true" />
     <div className="footer-inner">
       <div className="footer-hero">
-        <div>{footer.eyebrow && <p className="kicker">{footer.eyebrow}</p>}<h2>{footer.title}</h2></div>
+        <div>{footer.eyebrow && <p className="kicker">{footer.eyebrow}</p>}<h2><SplitWords text={footer.title} /></h2></div>
         {enquiry ? <EnquiryLink className="footer-action">{footer.ctaLabel}<ArrowUpRight aria-hidden="true" /></EnquiryLink> : <Link className="footer-action" href={footer.ctaHref}>{footer.ctaLabel}<ArrowUpRight aria-hidden="true" /></Link>}
       </div>
       <div className="footer-grid">

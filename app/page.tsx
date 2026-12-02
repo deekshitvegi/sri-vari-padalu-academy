@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { getPublicSiteContent } from "./content-store";
 import { ButtonLink, CTA, SectionHeading } from "./components/ui";
 import { DisciplineStage } from "./components/discipline-stage";
+import { SplitWords } from "./components/split-words";
 import { BuilderPage, managedPageFor } from "./components/page-builder-renderer";
 import { ArchivePreview, FacultyExplorer, HomeClassSchedule, ProgramExplorer } from "./components/home-experiences";
 
@@ -19,8 +20,8 @@ export default async function Home() {
     <DisciplineStage programs={programs} eyebrow={home.heroEyebrow} title={home.heroTitle} accent={home.heroAccent} copy={home.heroCopy} fallbackImage={home.archiveImage} openingImage={home.realDancerImage} />
 
     <section id="introduction" className="manifesto section-shell">
-      <div>{home.manifestoEyebrow && <p className="kicker">{home.manifestoEyebrow}</p>}<h2>{home.manifestoTitle}{home.manifestoAccent && <><br /><span>{home.manifestoAccent}</span></>}</h2></div>
-      <div className="manifesto-copy"><p>{academy.description}</p><p>{home.manifestoCopy}</p><Link href="/about" className="text-link">More about the academy<ArrowRight aria-hidden="true" /></Link></div>
+      <div>{home.manifestoEyebrow && <p className="kicker">{home.manifestoEyebrow}</p>}<h2><SplitWords text={home.manifestoTitle} />{home.manifestoAccent && <><br /><span><SplitWords text={home.manifestoAccent} /></span></>}</h2></div>
+      <div className="manifesto-copy"><p data-highlight><SplitWords text={academy.description} mask={false} /></p><p>{home.manifestoCopy}</p><Link href="/about" className="text-link">More about the academy<ArrowRight aria-hidden="true" /></Link></div>
     </section>
 
     <section className="program-stage" id="home-programs"><div className="section-shell">
@@ -31,11 +32,11 @@ export default async function Home() {
     <section className="archive-feature"><div className="archive-sticky">
       <Image src={home.archiveImage} alt="Sri Vari Padalu Academy ensemble performing on stage" fill sizes="100vw" unoptimized />
       <div className="archive-shade" />
-      <div className="archive-copy section-shell">{home.archiveEyebrow && <p className="kicker">{home.archiveEyebrow}</p>}<h2>{home.archiveTitle}</h2><ButtonLink href="/gallery" secondary>See the gallery</ButtonLink><ArchivePreview image={home.archiveImage} /></div>
+      <div className="archive-copy section-shell">{home.archiveEyebrow && <p className="kicker">{home.archiveEyebrow}</p>}<h2><SplitWords text={home.archiveTitle} /></h2><ButtonLink href="/gallery" secondary>See the gallery</ButtonLink><ArchivePreview image={home.archiveImage} /></div>
     </div></section>
 
     <section className="faculty-editorial section-shell">
-      <div className="faculty-title"><h2>Our teachers</h2><Link className="text-link" href="/faculty">About our teachers<ArrowRight aria-hidden="true" /></Link></div>
+      <div className="faculty-title"><h2><SplitWords text="Our teachers" /></h2><Link className="text-link" href="/faculty">About our teachers<ArrowRight aria-hidden="true" /></Link></div>
       <FacultyExplorer faculty={faculty} />
     </section>
 

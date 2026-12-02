@@ -65,7 +65,7 @@ h1, h2, h3 { text-wrap: balance; }
 
 /* Home sections retain a clear, steady reading rhythm. */
 .manifesto { position: relative; padding-block: 120px; display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; gap: 12%; }
-.manifesto h2 span { color: var(--cyan); }
+.manifesto h2 > span { color: var(--cyan); }
 .manifesto-copy p { margin: 0 0 24px; color: var(--muted); }
 .manifesto-copy p:first-child { color: var(--ink); font-size: 1.15rem; }
 .program-stage { padding-block: 104px; background: var(--surface); }
@@ -113,7 +113,7 @@ h1, h2, h3 { text-wrap: balance; }
 .page-hero-content h1 { max-width: 850px; margin: 0; font: 500 clamp(2.4rem, 4.6vw, 4rem)/1.08 var(--display); letter-spacing: -.015em; }
 .page-hero-content > p:last-child { max-width: 540px; margin: 20px 0 0; font-size: 1.1rem; color: var(--on-dark-muted); line-height: 1.6; }
 .about-statement { padding-block: 120px; display: grid; grid-template-columns: 1.5fr .8fr; gap: 10%; align-items: end; }
-.big-quote span { color: var(--cyan); }
+.big-quote > span { color: var(--cyan); }
 .about-note { padding: 0 0 0 32px; border: 0; border-left: 1px solid var(--line); background: transparent; }
 .about-note h2 { margin: 0 0 12px; font-size: 1rem; font-weight: 600; }
 .about-note p { color: var(--muted); margin-bottom: 0; }
@@ -304,7 +304,7 @@ h1, h2, h3 { text-wrap: balance; }
 /* Temple border: a row of stepped gopuram shapes on a zari line, as on a Kanchipuram silk border.
    Used twice only: under the homepage opening and at the top of the footer. */
 .temple-border { height: 17px; background:
-  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12'%3E%3Cpath d='M2 12V10H4V8H6V6H8V4H10V2H11V0H13V2H14V4H16V6H18V8H20V10H22V12Z' fill='%23e0ae55'/%3E%3C/svg%3E") left bottom 5px / 24px 12px repeat-x,
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12'%3E%3Cpath d='M2 12V10H4V8H6V6H8V4H10V2H11V0H13V2H14V4H16V6H18V8H20V10H22V12Z' fill='%23e0ae55'/%3E%3C/svg%3E") left var(--border-shift, 0px) bottom 5px / 24px 12px repeat-x,
   linear-gradient(var(--gold), var(--gold)) left bottom 2px / 100% 2px no-repeat,
   linear-gradient(var(--gold), var(--gold)) left bottom / 100% 1px no-repeat; }
 .site-footer .temple-border { margin-bottom: 8px; }

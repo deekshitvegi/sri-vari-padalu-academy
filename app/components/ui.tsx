@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import type { SiteContent } from "../data";
 import { EnquiryLink } from "./enquiry-panel";
+import { SplitWords } from "./split-words";
 
 export function ButtonLink({
   href,
@@ -38,7 +39,7 @@ export function SectionHeading({
   return (
     <div className={`section-heading ${align}`} data-reveal>
       {eyebrow && <p className="kicker">{eyebrow}</p>}
-      <h2>{title}</h2>
+      <h2><SplitWords text={title} /></h2>
       {copy && <p className="section-copy">{copy}</p>}
     </div>
   );
@@ -65,7 +66,7 @@ export function PageHero({
       <div className="page-hero-overlay" />
       <div className="page-hero-content" data-reveal>
         {eyebrow && <p className="kicker">{eyebrow}</p>}
-        <h1>{title}</h1>
+        <h1><SplitWords text={title} /></h1>
         {copy && <p>{copy}</p>}
       </div>
     </section>
@@ -79,7 +80,7 @@ export function CTA({ content }: { content: SiteContent["cta"] }) {
       <div className="cta-glow" data-reveal>
         <div>
           {content.eyebrow && <p className="kicker">{content.eyebrow}</p>}
-          <h2>{content.title}</h2>
+          <h2><SplitWords text={content.title} /></h2>
           {content.copy && <p>{content.copy}</p>}
         </div>
         <ButtonLink href={content.href}>{content.label}</ButtonLink>
