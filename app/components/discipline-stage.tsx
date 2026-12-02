@@ -6,6 +6,7 @@ import { ArrowRight } from "lucide-react";
 import type { Program } from "../data";
 import { prefersReducedMotion } from "../motion";
 import { EnquiryLink } from "./enquiry-panel";
+import { SplitWords } from "./split-words";
 
 export function DisciplineStage({ programs, eyebrow, title, accent, copy, fallbackImage, openingImage }: {
   programs: Program[]; eyebrow: string; title: string; accent: string; copy: string; fallbackImage: string; openingImage: string;
@@ -19,7 +20,10 @@ export function DisciplineStage({ programs, eyebrow, title, accent, copy, fallba
     if (programs.length) setActiveIndex((index + programs.length) % programs.length);
   }, [programs.length]);
 
+  const captionShown = useRef(false);
   useEffect(() => {
+    // The opening scene reveals the first caption; only later switches fade it.
+    if (!captionShown.current) { captionShown.current = true; return; }
     if (prefersReducedMotion()) return;
     const animation = captionRef.current?.animate([{ opacity: .2 }, { opacity: 1 }], { duration: 240, easing: "ease-out" });
     return () => animation?.cancel();
@@ -39,7 +43,7 @@ export function DisciplineStage({ programs, eyebrow, title, accent, copy, fallba
       <div className="discipline-main">
         <div className="discipline-copy">
           {eyebrow && <p className="kicker">{eyebrow}</p>}
-          <h1 id="academy-heading">{title}{accent && <span>{accent}</span>}</h1>
+          <h1 id="academy-heading"><SplitWords text={title} />{accent && <span><SplitWords text={accent} /></span>}</h1>
           <p className="discipline-intro">{copy}</p>
           {programs.length > 0 && <div className="discipline-tabs" role="tablist" aria-label="Choose a discipline">{programs.map((program, index) => <button key={program.id} ref={(node) => { tabs.current[index] = node; }} id={"discipline-tab-" + program.id} role="tab" aria-selected={active?.id === program.id} aria-controls="discipline-program-panel" tabIndex={active?.id === program.id ? 0 : -1} onClick={() => choose(index)} onKeyDown={(event) => {
             if (event.altKey || event.ctrlKey || event.metaKey) return;

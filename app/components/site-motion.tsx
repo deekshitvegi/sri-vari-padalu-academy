@@ -1,76 +1,238 @@
 "use client";
 
-import { useEffect } from "react";
+import { useLayoutEffect } from "react";
 import { usePathname } from "next/navigation";
 import { MOTION_CHANGE_EVENT, prefersReducedMotion } from "../motion";
 
-const motion = { enter: 650, fast: 220, distance: 24, easing: "cubic-bezier(.22, 1, .36, 1)" };
+type Engine = {
+  gsap: typeof import("gsap").gsap;
+  ScrollTrigger: typeof import("gsap/ScrollTrigger").ScrollTrigger;
+  Lenis: typeof import("lenis").default;
+};
+type Vars = Parameters<Engine["gsap"]["from"]>[1];
 
-/** Native animations keep the server-rendered content visible before hydration. */
+let engine: Engine | undefined;
+let loading: Promise<Engine> | undefined;
+
+/** GSAP, ScrollTrigger and Lenis load after the page renders, so content never waits on them. */
+function loadEngine() {
+  loading ??= Promise.all([import("gsap"), import("gsap/ScrollTrigger"), import("lenis")]).then(([core, scroll, smooth]) => {
+    core.gsap.registerPlugin(scroll.ScrollTrigger);
+    scroll.ScrollTrigger.config({ ignoreMobileResize: true });
+    engine = { gsap: core.gsap, ScrollTrigger: scroll.ScrollTrigger, Lenis: smooth.default };
+    return engine;
+  });
+  return loading;
+}
+
+const EASE = "expo.out";
+/** Words rise out of their masks and flip up from below the line. */
+const WORD_RISE: Vars = { yPercent: 118, rotateX: -80, opacity: 0, transformPerspective: 800, transformOrigin: "50% 100%", duration: 1.2, ease: EASE, stagger: .045 };
+const CARDS = [
+  ".section-copy", ".manifesto-copy > :not([data-highlight])", ".faculty-title > a", ".program-explorer-detail", ".home-class-schedule",
+  ".program-detail-copy", ".faculty-profile > div:last-child", ".story-chapter-copy", ".steps-list > li", ".steps-action",
+  ".option-grid article", ".faq-list > *", ".event-card", ".forms-list article", ".about-note > p", ".contact-card", ".social-card",
+  ".video-card", ".builder-block", ".gallery-filters", ".gallery-status",
+].join(", ");
+const IMAGE_BOXES = ".schedule-visual, .program-detail-image, .faculty-profile-image, .story-chapter-image";
+
+/** Builds every scroll scene for the current page and returns a function that removes them all. */
+function build({ gsap, ScrollTrigger, Lenis }: Engine, main: HTMLElement) {
+  const mm = gsap.matchMedia();
+  mm.add({ motion: "(prefers-reduced-motion: no-preference)", wide: "(min-width: 900px)", fine: "(pointer: fine)" }, (context) => {
+    const { motion, wide, fine } = context.conditions as { motion: boolean; wide: boolean; fine: boolean };
+    if (!motion) return;
+    const cleanups: (() => void)[] = [];
+    const q = (selector: string, scope: Element | Document = main) => Array.from(scope.querySelectorAll<HTMLElement>(selector));
+    const one = (selector: string, scope: Element | Document = main) => scope.querySelector<HTMLElement>(selector);
+    const words = (scope: Element | null) => (scope ? q(".word-mask > .word", scope) : []);
+    const footer = one(".site-footer", document);
+
+    // Smooth wheel scrolling on mouse and trackpad. Dialogs and the menu keep native scrolling.
+    if (fine) {
+      const lenis = new Lenis({ lerp: .09, prevent: (node) => document.body.style.overflow === "hidden" || Boolean(node.closest("dialog, .site-header, [data-lenis-prevent]")) });
+      const tick = (time: number) => lenis.raf(time * 1000);
+      lenis.on("scroll", ScrollTrigger.update);
+      gsap.ticker.add(tick);
+      gsap.ticker.lagSmoothing(0);
+      cleanups.push(() => { gsap.ticker.remove(tick); gsap.ticker.lagSmoothing(500, 33); lenis.destroy(); });
+    }
+
+    // Opening: the photo wipes up, the headline flips in word by word, then the rest follows.
+    const intro = gsap.timeline({ defaults: { ease: EASE }, delay: .05 });
+    const stage = one(".discipline-stage");
+    if (stage) {
+      const frame = one(".discipline-photo-frame", stage);
+      if (frame) intro.from(frame, { clipPath: "inset(100% 0% 0% 0%)", duration: 1.5, ease: "expo.inOut" }, 0).from(q(".discipline-scene img", stage), { scale: 1.45, duration: 2.2 }, 0);
+      if (words(stage).length) intro.from(words(one("h1", stage)), WORD_RISE, .3);
+      intro.from(q(".discipline-copy > :not(h1), .discipline-visual figcaption", stage), { y: 36, opacity: 0, duration: 1.1, stagger: .08 }, .6);
+
+      // Leaving the opening: the copy drifts up and the photo tips back into the page.
+      gsap.timeline({ scrollTrigger: { trigger: stage, start: "top top", end: "bottom top", scrub: true } })
+        .to(q(".discipline-copy", stage), wide ? { yPercent: -24, opacity: 0, ease: "none" } : { opacity: .35, ease: "none" }, 0)
+        .to(q(".discipline-visual", stage), { rotateX: 30, scale: .78, yPercent: 16, opacity: .25, transformPerspective: 1200, transformOrigin: "50% 0%", ease: "none" }, 0);
+
+      // The photo follows the pointer in 3D.
+      if (fine && frame) {
+        gsap.set(frame, { transformPerspective: 1000 });
+        const tilt = { x: 0, y: 0 };
+        const apply = () => gsap.set(frame, { rotateX: tilt.x, rotateY: tilt.y });
+        const turnX = gsap.quickTo(tilt, "x", { duration: .9, ease: "power3", onUpdate: apply });
+        const turnY = gsap.quickTo(tilt, "y", { duration: .9, ease: "power3", onUpdate: apply });
+        const move = (event: PointerEvent) => {
+          const box = stage.getBoundingClientRect();
+          turnY(((event.clientX - box.left) / box.width - .5) * 16);
+          turnX(((event.clientY - box.top) / box.height - .5) * -12);
+        };
+        const rest = () => { turnX(0); turnY(0); };
+        stage.addEventListener("pointermove", move);
+        stage.addEventListener("pointerleave", rest);
+        cleanups.push(() => { stage.removeEventListener("pointermove", move); stage.removeEventListener("pointerleave", rest); });
+      }
+    }
+
+    const pageHero = one(".page-hero");
+    if (pageHero) {
+      const image = one(".page-hero-image", pageHero);
+      if (image) intro.fromTo(image, { scale: 1.45 }, { scale: 1.12, duration: 2.2 }, 0);
+      if (words(pageHero).length) intro.from(words(one("h1", pageHero)), WORD_RISE, .2);
+      intro.from(q(".page-hero-content > :not(h1)", pageHero), { y: 30, opacity: 0, duration: 1, stagger: .08 }, .5);
+      gsap.timeline({ scrollTrigger: { trigger: pageHero, start: 0, end: "bottom top", scrub: true } })
+        .to(q(".page-hero-image", pageHero), { yPercent: 6, ease: "none" }, 0)
+        .to(q(".page-hero-content", pageHero), { yPercent: -45, opacity: 0, ease: "none" }, 0);
+    }
+
+    // The gopuram border slides sideways as the page moves past it.
+    q(".temple-border", document).forEach((border) => gsap.fromTo(border, { "--border-shift": "0px" }, { "--border-shift": "-240px", ease: "none", scrollTrigger: { trigger: border, start: "top bottom", end: "bottom top", scrub: true } }));
+
+    // Section headings flip up word by word as they arrive.
+    [...q("h2"), ...(footer ? q("h2", footer) : [])]
+      .filter((heading) => heading.querySelector(".word-mask") && !heading.closest(".archive-feature, dialog"))
+      .forEach((heading) => gsap.from(words(heading), { ...WORD_RISE, scrollTrigger: { trigger: heading, start: "top 90%", once: true } }));
+
+    // Long statements light up one word at a time while scrolling through them.
+    q("[data-highlight]").forEach((text) => gsap.fromTo(q(".word", text), { opacity: .14 }, { opacity: 1, ease: "none", stagger: .12, scrollTrigger: { trigger: text, start: "top 85%", end: "bottom 50%", scrub: .6 } }));
+
+    // Program cards fan in from a tilted 3D arc and settle flat.
+    const bandRow = one(".program-bands");
+    if (bandRow) {
+      const bands = q(".program-band", bandRow);
+      if (wide) gsap.from(bands, { rotateY: (index: number) => (index - (bands.length - 1) / 2) * -32, rotateX: 22, z: -320, yPercent: 28, opacity: 0, transformOrigin: "50% 100%", ease: "power2.out", stagger: .1, scrollTrigger: { trigger: bandRow, start: "top 95%", end: "top 35%", scrub: 1 } });
+      else bands.forEach((band) => gsap.from(band, { rotateX: 32, yPercent: 16, scale: .88, opacity: 0, transformOrigin: "50% 100%", ease: "power2.out", scrollTrigger: { trigger: band, start: "top 100%", end: "top 55%", scrub: 1 } }));
+    }
+
+    // Stage photo: a small framed picture opens out to the full screen. Pinned on wide screens.
+    const archive = one(".archive-feature");
+    const archiveFrame = archive && one(".archive-sticky", archive);
+    if (archive && archiveFrame) {
+      const scene = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: wide
+        ? { trigger: archive, start: "top top", end: "+=120%", pin: true, scrub: 1, anticipatePin: 1 }
+        : { trigger: archive, start: "top 90%", end: "center 45%", scrub: 1 } });
+      scene.fromTo(archiveFrame, { clipPath: wide ? "inset(18% 24% 18% 24%)" : "inset(10% 8% 10% 8%)" }, { clipPath: "inset(0% 0% 0% 0%)", ease: "power2.inOut", duration: 1 }, 0)
+        .fromTo(q(".archive-sticky > img", archive), { scale: 1.5 }, { scale: 1, ease: "power2.inOut", duration: 1 }, 0)
+        .from(q(".archive-shade", archive), { opacity: 0, duration: .5 }, .45)
+        .from(words(one("h2", archive)), { yPercent: 118, rotateX: -80, opacity: 0, transformPerspective: 800, transformOrigin: "50% 100%", stagger: .04, duration: .4 }, .6)
+        .from(q(".archive-copy > :not(h2)", archive), { y: 40, opacity: 0, stagger: .08, duration: .3 }, .8);
+    }
+
+    // Teacher rows hinge down like cards; their portraits pop in.
+    q(".faculty-stack").forEach((stack) => {
+      const trigger = { trigger: stack, start: "top 88%", once: true };
+      gsap.from(q(".faculty-disclosure", stack), { y: 70, rotateX: -55, opacity: 0, transformOrigin: "50% 0%", transformPerspective: 900, duration: 1.1, ease: EASE, stagger: .1, clearProps: "transform,opacity", scrollTrigger: trigger });
+      gsap.from(q(".faculty-thumb", stack), { scale: .2, rotate: -14, opacity: 0, duration: 1.1, ease: "back.out(1.6)", stagger: .1, delay: .15, clearProps: "transform,opacity", scrollTrigger: { ...trigger } });
+    });
+
+    // Photos wipe open sideways, then drift inside their frames while scrolling.
+    q(IMAGE_BOXES).forEach((box, index) => {
+      gsap.fromTo(box, { clipPath: index % 2 ? "inset(0% 0% 0% 100%)" : "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.5, ease: "expo.inOut", clearProps: "clip-path", scrollTrigger: { trigger: box, start: "top 85%", once: true } });
+      const image = one("img", box);
+      if (image) gsap.fromTo(image, { scale: 1.3, yPercent: -7 }, { scale: 1.16, yPercent: 7, ease: "none", scrollTrigger: { trigger: box, start: "top bottom", end: "bottom top", scrub: true } });
+    });
+    q(".about-image-break").forEach((band) => {
+      gsap.fromTo(band, { clipPath: "inset(12% 10% 12% 10%)" }, { clipPath: "inset(0% 0% 0% 0%)", ease: "power2.out", scrollTrigger: { trigger: band, start: "top 95%", end: "top 30%", scrub: 1 } });
+      const image = one("img", band);
+      if (image) gsap.fromTo(image, { yPercent: -8, scale: 1.3 }, { yPercent: 8, scale: 1.2, ease: "none", scrollTrigger: { trigger: band, start: "top bottom", end: "bottom top", scrub: true } });
+      const label = one(".image-break-label", band);
+      if (label) gsap.from(label, { x: -60, opacity: 0, duration: 1, ease: EASE, scrollTrigger: { trigger: band, start: "top 60%", once: true } });
+    });
+
+    // The closing panel swings up from below like a lid.
+    q(".cta-glow").forEach((panel) => gsap.from(panel, { rotateX: 28, scale: .84, yPercent: 24, opacity: 0, transformPerspective: 1400, transformOrigin: "50% 100%", ease: "power2.out", scrollTrigger: { trigger: panel, start: "top 100%", end: "top 55%", scrub: 1 } }));
+
+    // Cards and copy rise and untilt in batches.
+    const cards = [...q(CARDS), ...(footer ? q(".footer-action, .footer-grid > div, .footer-bottom", footer) : [])];
+    const tiles = q(".gallery-tile");
+    const reveal = (targets: HTMLElement[], hidden: Vars, start: string) => {
+      if (!targets.length) return;
+      gsap.set(targets, hidden);
+      ScrollTrigger.batch(targets, { start, once: true, onEnter: (batch) => gsap.to(batch, { opacity: 1, x: 0, y: 0, z: 0, rotateX: 0, duration: 1.15, ease: EASE, stagger: .08, overwrite: true, clearProps: "transform,opacity" }) });
+    };
+    reveal(cards, { opacity: 0, y: 64, rotateX: -24, transformPerspective: 1000, transformOrigin: "50% 0%" }, "top 92%");
+    reveal(tiles, { opacity: 0, y: 120, z: -140, rotateX: -42, transformPerspective: 1100, transformOrigin: "50% 0%" }, "top 96%");
+
+    // Fast scrolling bends photo cards; they spring straight when scrolling stops.
+    const benders = fine ? q(".gallery-tile, .story-chapter-image, .video-card, .event-card") : [];
+    if (benders.length) {
+      const bend = gsap.quickSetter(benders, "skewY", "deg");
+      const clamp = gsap.utils.clamp(-5, 5);
+      const proxy = { skew: 0 };
+      ScrollTrigger.create({ onUpdate: (self) => {
+        const skew = clamp(self.getVelocity() / -320);
+        if (Math.abs(skew) <= Math.abs(proxy.skew)) return;
+        proxy.skew = skew;
+        gsap.to(proxy, { skew: 0, duration: .9, ease: "power3", overwrite: true, onUpdate: () => bend(proxy.skew) });
+      } });
+    }
+
+    // Layout changes (filters, opened answers, late images) move trigger points, so measure again.
+    let height = main.offsetHeight;
+    let timer = 0;
+    const resize = new ResizeObserver(() => {
+      if (Math.abs(main.offsetHeight - height) < 2) return;
+      height = main.offsetHeight;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => ScrollTrigger.refresh(), 180);
+    });
+    resize.observe(main);
+    void document.fonts?.ready.then(() => ScrollTrigger.refresh());
+    cleanups.push(() => { resize.disconnect(); window.clearTimeout(timer); });
+
+    ScrollTrigger.sort();
+    ScrollTrigger.refresh();
+    return () => cleanups.forEach((cleanup) => cleanup());
+  });
+  return () => mm.revert();
+}
+
+/** Scroll scenes run on public pages unless the visitor prefers reduced motion or paused animations. */
 export function SiteMotion() {
   const pathname = usePathname();
 
-  useEffect(() => {
-    if (pathname.startsWith("/admin") || pathname.startsWith("/fullyeditmode")) return;
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const release = () => { delete root.dataset.intro; };
+    if (pathname.startsWith("/admin") || pathname.startsWith("/fullyeditmode")) { release(); return; }
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const animations = new Set<Animation>();
-    const scope = document.getElementById("main-content");
-    if (!scope) return;
-    let frame = 0;
-    let observer: IntersectionObserver | undefined;
-    const parallax = Array.from(scope.querySelectorAll<HTMLImageElement>(".archive-sticky > img, .about-image-break > img"));
-
-    const enter = (element: Element, delay = 0) => {
-      const animation = element.animate([
-        { opacity: 0, transform: `translateY(${motion.distance}px)` },
-        { opacity: 1, transform: "translateY(0)" },
-      ], { duration: motion.enter, delay, easing: motion.easing, fill: "backwards" });
-      animations.add(animation);
-      void animation.finished.then(() => animations.delete(animation), () => animations.delete(animation));
+    let teardown: (() => void) | undefined;
+    let active = true;
+    const start = (loaded: Engine) => {
+      if (!active) return;
+      teardown?.();
+      teardown = undefined;
+      const main = document.getElementById("main-content");
+      if (main && !prefersReducedMotion()) teardown = build(loaded, main);
+      release();
     };
-    const updateParallax = () => {
-      if (prefersReducedMotion() || window.matchMedia("(pointer: coarse)").matches) return;
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        parallax.forEach((image) => {
-          const rect = image.parentElement!.getBoundingClientRect();
-          if (rect.bottom < 0 || rect.top > innerHeight) return;
-          const offset = Math.max(-24, Math.min(24, (innerHeight / 2 - rect.top - rect.height / 2) * .045));
-          image.style.transform = `translateY(${offset}px) scale(1.08)`;
-        });
-      });
-    };
-    const setup = () => {
-      observer?.disconnect();
-      animations.forEach((animation) => animation.cancel());
-      animations.clear();
-      cancelAnimationFrame(frame);
-      parallax.forEach((image) => { image.style.transform = ""; });
-      if (prefersReducedMotion()) return;
-      scope.querySelectorAll(".discipline-copy > *, .page-hero-content > *").forEach((element, index) => enter(element, index * 70));
-      observer = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          const index = Array.from(entry.target.parentElement?.children ?? []).indexOf(entry.target);
-          enter(entry.target, Math.min(index, 3) * 60);
-          observer?.unobserve(entry.target);
-        });
-      }, { threshold: .12 });
-      scope.querySelectorAll(".section-heading, .manifesto > div, .program-band, .faculty-row, .schedule-visual, .schedule-preview-copy, .program-detail-copy, .faculty-profile > div:last-child, .story-chapter, .step-card, .option-grid article, .event-card, .cta-glow, .forms-list article, .builder-block").forEach((element) => observer!.observe(element));
-      updateParallax();
-    };
-    setup();
-    reduced.addEventListener("change", setup);
-    window.addEventListener(MOTION_CHANGE_EVENT, setup);
-    window.addEventListener("scroll", updateParallax, { passive: true });
+    // Once loaded, scenes build before the browser paints, so new pages never flash their end state.
+    const restart = () => { if (engine) start(engine); else loadEngine().then(start, release); };
+    restart();
+    reduced.addEventListener("change", restart);
+    window.addEventListener(MOTION_CHANGE_EVENT, restart);
     return () => {
-      observer?.disconnect();
-      animations.forEach((animation) => animation.cancel());
-      cancelAnimationFrame(frame);
-      parallax.forEach((image) => { image.style.transform = ""; });
-      reduced.removeEventListener("change", setup);
-      window.removeEventListener(MOTION_CHANGE_EVENT, setup);
-      window.removeEventListener("scroll", updateParallax);
+      active = false;
+      teardown?.();
+      reduced.removeEventListener("change", restart);
+      window.removeEventListener(MOTION_CHANGE_EVENT, restart);
     };
   }, [pathname]);
   return null;

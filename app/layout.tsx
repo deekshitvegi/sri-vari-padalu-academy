@@ -9,6 +9,12 @@ import "@fontsource/hind/500.css";
 import "@fontsource/hind/600.css";
 import "./globals.css";
 
+/**
+ * Hides the opening until the scroll scenes are ready, so it animates in instead of flashing.
+ * Skipped for editors, reduced motion and paused animations; always cleared after 2.5 seconds.
+ */
+const INTRO_GUARD = `(function(){try{var d=document.documentElement,p=location.pathname;if(p.indexOf("/admin")===0||p.indexOf("/fullyeditmode")===0)return;if(matchMedia("(prefers-reduced-motion: reduce)").matches||localStorage.getItem("academy-motion")==="paused")return;d.dataset.intro="pending";setTimeout(function(){delete d.dataset.intro},2500)}catch(e){}})()`;
+
 export async function generateMetadata(): Promise<Metadata> {
   const requestHeaders = await headers();
   const host = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host") ?? "localhost:2000";
@@ -45,7 +51,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
 async function RootLayoutContent({ children }: Readonly<{ children: React.ReactNode }>) {
   const content = await getPublicSiteContent();
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: INTRO_GUARD }} /></head>
       <body>
         <SiteFrame content={{ academy: content.academy, header: content.header, footer: content.footer, navigation: content.navigation, programs: content.programs, classTimings: content.classTimings }}>{children}</SiteFrame>
       </body>

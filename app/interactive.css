@@ -1,5 +1,5 @@
 .program-explorer .program-bands { margin-top: 40px; }
-.program-explorer .program-band { border: 0; text-align: left; transition: opacity 300ms, transform 300ms var(--ease); }
+.program-explorer .program-band { border: 0; text-align: left; }
 .program-explorer .program-band[aria-selected="true"] { outline: 3px solid var(--cyan); outline-offset: 5px; }
 .program-band-label { position: relative; display: block; }
 .program-band-label small { display: block; margin-bottom: 8px; font-size: .85rem; color: var(--on-dark-muted); }
