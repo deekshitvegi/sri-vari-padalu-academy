@@ -89,6 +89,18 @@ decisions and outcomes without credentials or private runtime data.
   atmospheric setting, not the academy's building; student and teacher photos
   stay real.
 
+- The owner pointed to https://motionsites.ai/ (Viktor Oddy's template library,
+  the same designer as the first reference) for better examples. What it shows:
+  scroll-animated sites scrub an AI-rendered video (Higgsfield) or its image
+  sequence behind editable type, with no text in the video; "3D sites" turn one
+  photo into views from several angles, then into a textured GLB with an
+  image-to-3D tool, shown in Three.js with tone mapping. Closest references:
+  Forge Gate (photoreal fire-lit gate, giant type, numbered chapters) and the
+  coin, cookie and creature 3D pages (one realistic object turning with scroll
+  over bold type). Use them for technique and level, not to copy designs.
+- The option demos now scroll inside their own full-screen panel; before, they
+  could stay stuck on the first frame in the preview.
+
 ## Implementation checkpoint
 
 ### Crazier pass, 2026-12-02 (fourth pass)
