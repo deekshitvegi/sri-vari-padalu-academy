@@ -5,7 +5,8 @@ import type { SiteContent } from "./data";
  * Saved content stores every field, so text the owner never edited would keep
  * old default wording forever. Saved text that still matches one of these
  * previous defaults is replaced with the current default. Anything the owner
- * wrote is kept. Image fields are deliberately absent.
+ * wrote is kept. Image fields are deliberately absent, except the opening
+ * cut-out, whose old default was a stock photo that the site no longer shows.
  */
 const previousDefaults: [path: string, previous: unknown[]][] = [
   ["academy.tagline", ["Grace. Rhythm. Devotion."]],
@@ -17,6 +18,7 @@ const previousDefaults: [path: string, previous: unknown[]][] = [
   ["footer.ctaHref", ["/admissions"]],
   ["footer.exploreLabel", ["Explore"]],
   ["footer.visitLabel", ["Visit the academy"]],
+  ["home.sculptureImage", ["/academy/hero/adult-dancer-cutout-v6.webp"]],
   ["home.heroEyebrow", ["West Marredpally · Secunderabad", "Classical arts · Secunderabad"]],
   ["home.heroTitle", ["A school for", "Rhythm,"]],
   ["home.heroAccent", ["classical arts", "revealed."]],

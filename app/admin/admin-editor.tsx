@@ -138,6 +138,7 @@ export function AdminEditor({ adminName, local }: { adminName: string; local: bo
             <Field label="Accent title" value={content.home.heroAccent} onChange={(value) => update((d) => { d.home.heroAccent = value; })} />
             <Field wide multiline label="Hero copy" value={content.home.heroCopy} onChange={(value) => update((d) => { d.home.heroCopy = value; })} />
             <ImageField label="Opening stage portrait" value={content.home.realDancerImage} onChange={(value) => update((d) => { d.home.realDancerImage = value; })} upload={upload} />
+            <ImageField label="Opening cut-out (same dancer, transparent background)" value={content.home.sculptureImage} onChange={(value) => update((d) => { d.home.sculptureImage = value; })} upload={upload} />
           </FieldGrid></AdminSection>
           <AdminSection title="Home page sections"><FieldGrid>
             {(["manifestoEyebrow","manifestoTitle","manifestoAccent","manifestoCopy","programsEyebrow","programsTitle","programsCopy","archiveEyebrow","archiveTitle","scheduleEyebrow","scheduleTitle","scheduleCopy"] as const).map((key) => <Field key={key} wide={key.toLowerCase().includes("copy")} multiline={key.toLowerCase().includes("copy")} label={humanize(key)} value={content.home[key]} onChange={(value) => update((d) => { d.home[key] = value; })} />)}

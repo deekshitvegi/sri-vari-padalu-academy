@@ -53,3 +53,20 @@ The dancer is a real photographed adult performer. No generated or reconstructed
 - Photographer: atelierbyvineeth
 - Source: https://www.pexels.com/photo/elegant-bharatanatyam-dancer-performing-on-stage-36121661/
 - License: Pexels License — https://www.pexels.com/license/
+
+## Homepage assets added 2026-12-02 (cinematic rebuild)
+
+- `public/academy/hero/portrait-cutout.webp`: the selected opening portrait
+  (`academy-maps-portrait.jpg`) with its background removed by Higgsfield's
+  background remover. The dancer is unchanged.
+- `public/academy/procession/*.webp`: six academy performance photos
+  (`gallery-14`, `-17`, `-18`, `-20`, `-21`, `-24`) with backgrounds removed the
+  same way. The dancers are unchanged.
+- `public/academy/temple/*.jpg`: a temple corridor (landscape and portrait), a
+  carved pillar, a sanctum doorway with an empty arch niche, and a close-up of
+  ankle bells, all generated with Higgsfield (GPT Image 2.6). They are an
+  atmospheric setting, not the academy's building; no people appear in them.
+- `public/academy/3d/ghungroo.webp` and `ghungroo.glb`: a generated photo of a
+  ghungroo (GPT Image 2.6, transparent background) and a textured 3D model made
+  from it with Meshy v7 image-to-3D through Higgsfield (textures re-encoded at
+  1024px). The back of the model was inferred from a single front view.
