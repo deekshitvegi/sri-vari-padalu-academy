@@ -148,6 +148,11 @@
 .globe[data-live] .globe-head { position: absolute; top: var(--header-clear); left: 0; right: 0; z-index: 2; }
 .globe[data-live] .globe-world { position: absolute; left: 50%; top: 60%; display: block; width: 1px; height: 1px; margin: 0; transform-style: preserve-3d; }
 .globe[data-live] .globe-tile { position: absolute; left: 0; top: 0; max-width: none; backface-visibility: hidden; will-change: transform; }
+.globe-gl { display: none; }
+.globe[data-live] .globe-gl { position: absolute; inset: 0; display: block; }
+.globe-gl canvas { display: block; width: 100%; height: 100%; }
+/* When WebGL draws the globe, the flat cards stay in the page for their descriptions only. */
+.globe[data-live][data-gl="on"] .globe-world { opacity: 0; pointer-events: none; }
 
 /* Teachers and class times on jasmine paper. */
 .home-paper { position: relative; z-index: 2; color: var(--ink); background: var(--jasmine); }

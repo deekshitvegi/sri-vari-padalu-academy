@@ -20,7 +20,7 @@ export function webglHeroEnabled() {
 }
 
 /** Scroll progress of pinned homepage scenes, written by site-motion.tsx and read by their WebGL. */
-export const scenes = { ghungroo: 0 };
+export const scenes = { ghungroo: 0, globe: 0 };
 
 
 /** Sent when the page curtain starts lifting, so the opening animation can begin underneath it. */

@@ -233,7 +233,10 @@ function build({ gsap, ScrollTrigger, Lenis }: Engine, main: HTMLElement, landOn
       });
       const ease = (value: number) => value * value * (3 - 2 * value);
       const ramp = (value: number, a: number, b: number) => gsap.utils.clamp(0, 1, (value - a) / (b - a));
+      // When WebGL draws the globe (globe-stage.tsx) it reads the progress; otherwise the photos move as flat cards.
       const place = (progress: number) => {
+        scenes.globe = progress;
+        if (globe.dataset.gl === "on") return;
         const W = window.innerWidth, H = window.innerHeight, gather = ease(ramp(progress, 0, .35)), flat = ease(ramp(progress, .62, .92));
         const R = Math.min(W, H) * (W < 900 ? .36 : .3), spin = progress * 4, size = R * .42;
         const columns = W < 600 ? 4 : 5, cell = Math.min(W * (W < 600 ? .2 : .15), H * .1, 130);
@@ -252,7 +255,7 @@ function build({ gsap, ScrollTrigger, Lenis }: Engine, main: HTMLElement, landOn
       };
       place(0);
       ScrollTrigger.create({ trigger: globe, start: "top top", end: "+=200%", pin: true, anticipatePin: 1, onUpdate: (self) => place(self.progress) });
-      cleanups.push(() => { delete globe.dataset.live; globeTiles.forEach((tile) => { tile.style.removeProperty("transform"); tile.style.removeProperty("width"); tile.style.removeProperty("height"); tile.style.removeProperty("opacity"); }); });
+      cleanups.push(() => { delete globe.dataset.live; scenes.globe = 0; globeTiles.forEach((tile) => { tile.style.removeProperty("transform"); tile.style.removeProperty("width"); tile.style.removeProperty("height"); tile.style.removeProperty("opacity"); }); });
     }
 
     // Teacher rows hinge down like cards; their portraits pop in.

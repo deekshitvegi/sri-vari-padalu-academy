@@ -6,6 +6,7 @@ import { classOptions } from "./class-options";
 import { ButtonLink, CTA, SectionHeading } from "./components/ui";
 import { DisciplineStage } from "./components/discipline-stage";
 import { GhungrooStage } from "./components/ghungroo-stage";
+import { GlobeStage } from "./components/globe-stage";
 import { SplitWords } from "./components/split-words";
 import { EnquiryLink } from "./components/enquiry-panel";
 import { BuilderPage, managedPageFor } from "./components/page-builder-renderer";
@@ -86,15 +87,7 @@ export default async function Home() {
       </div>
     </section>
 
-    {galleryImages.length > 0 && <section className="globe" aria-labelledby="globe-title">
-      <div className="globe-pin">
-        <div className="globe-head section-shell">
-          <h2 id="globe-title">{gallery?.title || "Gallery"}</h2>
-          {gallery?.copy && <p>{gallery.copy}</p>}
-        </div>
-        <div className="globe-world">{galleryImages.slice(0, 25).map((image) => <Image className="globe-tile" key={image.id} src={image.src} alt={image.alt} width={240} height={240} unoptimized />)}</div>
-      </div>
-    </section>}
+    {galleryImages.length > 0 && <GlobeStage images={galleryImages.slice(0, 25)} title={gallery?.title || "Gallery"} copy={gallery?.copy} />}
 
     <div className="home-paper">
       <section className="home-teachers faculty-editorial section-shell">
