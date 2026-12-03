@@ -715,10 +715,13 @@ Measured on the production build with the CPU slowed 4x (software WebGL):
 models, the globe textures and the scroll-scene setup all ran during the
 particle animation. Now the 3D scenes wait for the curtain (`afterLoader`),
 the particles start after the scroll scenes are built, particle homes are
-sampled in one pass, the count is 18,000 (9,000 on phones) at a resolution
-capped at 1.5x, and the counter ring is measured only on resize. The particle
-phase then ran at about 40 fps on desktop and 57 on a phone viewport under the
-same slowdown, with the worst frame near 67 ms (from 1.6 s).
+sampled in one pass and the counter ring is measured only on resize. A fewer
+dots version (18,000) was tried and rejected by the owner, who noticed the
+sparser dancer; the original density (46,000, 20,000 on phones, resolution up
+to 2x) is kept. With it the particle phase ran at about 28 fps on desktop and
+37 on a phone viewport under the same slowdown and software graphics, with the
+worst frame near 67 ms (from 1.6 s). Change only what the owner names: a
+request about one element is not permission to restyle its neighbours.
 
 ## Verification so far
 

@@ -1,5 +1,5 @@
 /**
- * The first-visit loader's hologram: the opening dancer drawn as many thousands of fine gold
+ * The first-visit loader's hologram: the opening dancer drawn as tens of thousands of fine gold
  * particles. While the count runs they swirl around the counter ring; when it reaches 100 they
  * stream out of the ring and settle into her figure, which shimmers, turns slightly in depth and
  * parts around the pointer. Drawn with plain WebGL so it starts before the rest of the page.
@@ -31,7 +31,7 @@ void main() {
   vec2 clip = pos / uRes * 2.0 - 1.0;
   gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
   vB = min(1.0, aInfo.x * (0.75 + 0.25 * sin(uTime * 3.0 + seed * 120.0)) * (0.3 + 0.9 * t));
-  gl_PointSize = (1.3 + aInfo.x * 1.7) * uDpr;
+  gl_PointSize = (1.0 + aInfo.x * 1.4) * uDpr;
 }`;
 
 const FRAGMENT = `
@@ -57,7 +57,7 @@ function compile(gl: WebGLRenderingContext, type: number, source: string) {
  * stays small and predictable however many particles are asked for.
  */
 function sample(image: HTMLImageElement, count: number, height: number) {
-  const sh = 240, sw = Math.max(3, Math.round(sh * image.naturalWidth / image.naturalHeight));
+  const sh = 360, sw = Math.max(3, Math.round(sh * image.naturalWidth / image.naturalHeight));
   const probe = document.createElement("canvas");
   probe.width = sw; probe.height = sh;
   const context = probe.getContext("2d", { willReadFrequently: true });
@@ -101,10 +101,9 @@ export function startHologram(container: HTMLElement, image: HTMLImageElement, r
   canvas.setAttribute("aria-hidden", "true");
   const gl = canvas.getContext("webgl", { antialias: false, alpha: true, premultipliedAlpha: true });
   if (!gl) return null;
-  // A capped resolution and a moderate particle count keep every frame light, even on phones.
-  const width = window.innerWidth, height = window.innerHeight, dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  const width = window.innerWidth, height = window.innerHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
   canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
-  const points = sample(image, width < 700 ? 9000 : 18000, Math.min(height * .8, width * 1.1 * image.naturalHeight / image.naturalWidth));
+  const points = sample(image, width < 700 ? 20000 : 46000, Math.min(height * .8, width * 1.1 * image.naturalHeight / image.naturalWidth));
   const vertex = compile(gl, gl.VERTEX_SHADER, VERTEX), fragment = compile(gl, gl.FRAGMENT_SHADER, FRAGMENT);
   const program = gl.createProgram();
   if (!points || !vertex || !fragment || !program) return null;
