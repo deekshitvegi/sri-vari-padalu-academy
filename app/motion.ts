@@ -22,6 +22,9 @@ export function webglHeroEnabled() {
 /** Scroll progress of pinned homepage scenes, written by site-motion.tsx and read by their WebGL. */
 export const scenes = { ghungroo: 0, globe: 0 };
 
+/** Scroll progress over which the gallery globe flattens into its wall (WebGL and flat cards alike). */
+export const GLOBE_FLAT = { from: .5, to: .82 };
+
 
 /** Sent when the page curtain starts lifting, so the opening animation can begin underneath it. */
 export const CURTAIN_LIFT_EVENT = "academy-curtain-lift";

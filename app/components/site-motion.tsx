@@ -2,7 +2,7 @@
 
 import { useLayoutEffect } from "react";
 import { usePathname } from "next/navigation";
-import { CURTAIN_LIFT_EVENT, MOTION_CHANGE_EVENT, prefersReducedMotion, scenes } from "../motion";
+import { CURTAIN_LIFT_EVENT, GLOBE_FLAT, MOTION_CHANGE_EVENT, prefersReducedMotion, scenes } from "../motion";
 
 type Engine = {
   gsap: typeof import("gsap").gsap;
@@ -226,40 +226,38 @@ function build({ gsap, ScrollTrigger, Lenis }: Engine, main: HTMLElement, landOn
       cleanups.push(() => { delete procession.dataset.live; });
     }
 
-    // Gallery globe: scattered photographs gather into a turning globe, then lay flat as a wall.
+    // Gallery globe: the photographs tile a turning globe, which then lays flat as a wall.
     const globe = one(".globe");
     const globeTiles = globe ? q(".globe-tile", globe) : [];
     if (globe && globeTiles.length) {
       globe.dataset.live = "";
       const seeds = globeTiles.map((tile, index) => {
         const y = 1 - (index + .5) / globeTiles.length * 2, r = Math.sqrt(1 - y * y), phi = index * Math.PI * (3 - Math.sqrt(5));
-        return { tile, lon: Math.atan2(Math.cos(phi) * r, Math.sin(phi) * r), lat: Math.asin(y), sx: gsap.utils.random(-.7, .7), sy: gsap.utils.random(-.45, .45), sz: gsap.utils.random(-1.8, -.4), rot: gsap.utils.random(-40, 40) };
+        return { tile, lon: Math.atan2(Math.cos(phi) * r, Math.sin(phi) * r), lat: Math.asin(y) };
       });
       const ease = (value: number) => value * value * (3 - 2 * value);
-      const ramp = (value: number, a: number, b: number) => gsap.utils.clamp(0, 1, (value - a) / (b - a));
       // When WebGL draws the globe (globe-stage.tsx) it reads the progress; otherwise the photos move as flat cards.
       const place = (progress: number) => {
         scenes.globe = progress;
         if (globe.dataset.gl === "on") return;
-        const W = window.innerWidth, H = window.innerHeight, gather = ease(ramp(progress, 0, .35)), flat = ease(ramp(progress, .62, .92));
+        const W = window.innerWidth, H = window.innerHeight, flat = ease(gsap.utils.clamp(0, 1, (progress - GLOBE_FLAT.from) / (GLOBE_FLAT.to - GLOBE_FLAT.from)));
         const R = Math.min(W, H) * (W < 900 ? .36 : .3), spin = progress * 4, size = R * .42;
         const columns = W < 600 ? 4 : 5, cell = Math.min(W * (W < 600 ? .2 : .15), H * .1, 130);
         const rows = Math.ceil(seeds.length / columns);
-        seeds.forEach(({ tile, lon: base, lat, sx, sy, sz, rot }, index) => {
+        if (flat > .97) globe.dataset.flat = ""; else delete globe.dataset.flat;
+        seeds.forEach(({ tile, lon: base, lat }, index) => {
           const lon = base + spin;
-          const cx = Math.cos(lat) * Math.sin(lon) * R, cy = -Math.sin(lat) * R, cz = Math.cos(lat) * Math.cos(lon) * R;
           const gx = ((index % columns) - (columns - 1) / 2) * cell * 1.08, gy = (Math.floor(index / columns) - (rows - 1) / 2) * cell * 1.08;
-          let x = sx * W + (cx - sx * W) * gather, y = sy * H + (cy - sy * H) * gather, z = sz * R + (cz - sz * R) * gather;
+          let x = Math.cos(lat) * Math.sin(lon) * R, y = -Math.sin(lat) * R, z = Math.cos(lat) * Math.cos(lon) * R;
           x += (gx - x) * flat; y += (gy - y) * flat; z -= z * flat;
           const side = size + (cell - size) * flat;
           tile.style.width = tile.style.height = side + "px";
-          tile.style.transform = `translate3d(${(x - side / 2).toFixed(1)}px, ${(y - side / 2).toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${(lon * 180 / Math.PI * gather * (1 - flat)).toFixed(1)}deg) rotateX(${(-lat * 180 / Math.PI * gather * (1 - flat)).toFixed(1)}deg) rotateZ(${(rot * (1 - gather)).toFixed(1)}deg)`;
-          tile.style.opacity = (.35 + gather * .65).toFixed(2);
+          tile.style.transform = `translate3d(${(x - side / 2).toFixed(1)}px, ${(y - side / 2).toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${(lon * 180 / Math.PI * (1 - flat)).toFixed(1)}deg) rotateX(${(-lat * 180 / Math.PI * (1 - flat)).toFixed(1)}deg)`;
         });
       };
       place(0);
-      ScrollTrigger.create({ trigger: globe, start: "top top", end: "+=200%", pin: true, anticipatePin: 1, onUpdate: (self) => place(self.progress) });
-      cleanups.push(() => { delete globe.dataset.live; scenes.globe = 0; globeTiles.forEach((tile) => { tile.style.removeProperty("transform"); tile.style.removeProperty("width"); tile.style.removeProperty("height"); tile.style.removeProperty("opacity"); }); });
+      ScrollTrigger.create({ trigger: globe, start: "top top", end: "+=180%", pin: true, anticipatePin: 1, onUpdate: (self) => place(self.progress) });
+      cleanups.push(() => { delete globe.dataset.live; delete globe.dataset.flat; scenes.globe = 0; globeTiles.forEach((tile) => { tile.style.removeProperty("transform"); tile.style.removeProperty("width"); tile.style.removeProperty("height"); }); });
     }
 
     // Teacher rows hinge down like cards; their portraits pop in.

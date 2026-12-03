@@ -1,18 +1,19 @@
 "use client";
 
 import Image from "next/image";
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import type { GalleryImage } from "../data";
-import { MOTION_CHANGE_EVENT, markWebGLFailed, scenes, webglHeroEnabled } from "../motion";
+import { GLOBE_FLAT, MOTION_CHANGE_EVENT, markWebGLFailed, scenes, webglHeroEnabled } from "../motion";
+import { PhotoPreview } from "./photo-preview";
 
 type Three = typeof import("three");
 
-/* Each tile is a curved patch of the sphere. It starts as a flat card scattered in space, gathers
-   into the globe, and at the end either takes its place in the flat wall (the first copy of each
-   photograph) or shrinks away (the repeats that fill out the globe). */
+/* Each tile is a curved patch of the sphere. The globe is already formed when the scene arrives; at
+   the end each tile either takes its place in the flat wall (the first copy of each photograph) or
+   shrinks away (the repeats that fill out the globe). */
 const VERTEX = /* glsl */ `
-attribute vec3 aSphere, aCenter; attribute vec2 aLocal, aCell, aMeta; attribute vec4 aSeed;
-uniform float uGather, uFlat, uSpin, uTilt, uRadius, uCell, uLift; uniform vec2 uView;
+attribute vec3 aSphere, aCenter; attribute vec2 aLocal, aCell; attribute float aPrimary;
+uniform float uFlat, uSpin, uTilt, uRadius, uCell, uLift;
 varying vec2 vUv, vCorner; varying float vShade, vHide;
 vec3 turn(vec3 p) {
   float c = cos(uSpin), s = sin(uSpin);
@@ -22,16 +23,12 @@ vec3 turn(vec3 p) {
 }
 void main() {
   vUv = uv; vCorner = aLocal / 0.92;
-  float g = smoothstep(aMeta.y, aMeta.y + 0.5, uGather);
-  float r = aSeed.w * (1.0 - g);
-  vec2 l = aLocal * uCell;
-  vec3 card = vec3(aSeed.x * uView.x, aSeed.y * uView.y, aSeed.z) + vec3(l.x * cos(r) - l.y * sin(r), l.x * sin(r) + l.y * cos(r), 0.0);
-  vec3 p = mix(card, turn(aSphere) * uRadius, g);
+  vec3 p = turn(aSphere) * uRadius;
   float f = smoothstep(0.0, 1.0, uFlat);
   vec3 wall = vec3((aCell + aLocal) * uCell, 0.0);
-  p = aMeta.x > 0.5 ? mix(p, wall, f) : mix(p, turn(aCenter) * uRadius * (1.0 - 0.5 * f), f);
-  vHide = aMeta.x > 0.5 ? 0.0 : f;
-  vShade = mix(1.0, 0.45 + 0.55 * max(turn(aSphere).z, 0.0), g * (1.0 - f));
+  p = aPrimary > 0.5 ? mix(p, wall, f) : mix(p, turn(aCenter) * uRadius * (1.0 - 0.5 * f), f);
+  vHide = aPrimary > 0.5 ? 0.0 : f;
+  vShade = mix(0.45 + 0.55 * max(turn(aSphere).z, 0.0), 1.0, f);
   p.y += uLift;
   gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
 }`;
@@ -51,7 +48,7 @@ function buildTiles(THREE: Three, photos: number) {
   const wallCols = Math.min(5, photos), wallRows = Math.ceil(photos / wallCols);
   const steps = [7, 11, 13, 3, 1].find((step) => { let a = step, b = photos; while (b) [a, b] = [b, a % b]; return a === 1; }) ?? 1;
   const bands = 9, top = 76 * Math.PI / 180, S = 4;
-  const sphere: number[] = [], center: number[] = [], local: number[] = [], cell: number[] = [], meta: number[] = [], seed: number[] = [], uvs: number[] = [], index: number[] = [];
+  const sphere: number[] = [], center: number[] = [], local: number[] = [], cell: number[] = [], primaries: number[] = [], uvs: number[] = [], index: number[] = [];
   const placed = new Set<number>();
   let tile = 0;
   for (let band = 0; band < bands; band++) {
@@ -64,8 +61,6 @@ function buildTiles(THREE: Three, photos: number) {
       placed.add(photo);
       const col = photo % atlas, row = Math.floor(photo / atlas);
       const wallX = primary ? (photo % wallCols) - (wallCols - 1) / 2 : 0, wallY = primary ? (wallRows - 1) / 2 - Math.floor(photo / wallCols) : 0;
-      const s = [(Math.random() - .5) * 1.1, (Math.random() - .5) * .85, -4.5 + Math.random() * 5, (Math.random() - .5) * 1.4];
-      const delay = Math.random() * .5;
       const cLat = mid, cLon = (lon0 + lon1) / 2;
       const base = sphere.length / 3;
       for (let j = 0; j <= S; j++) for (let i = 0; i <= S; i++) {
@@ -75,8 +70,7 @@ function buildTiles(THREE: Three, photos: number) {
         center.push(Math.cos(cLat) * Math.sin(cLon), Math.sin(cLat), Math.cos(cLat) * Math.cos(cLon));
         local.push((u - .5) * .92, (v - .5) * .92);
         cell.push(wallX, wallY);
-        meta.push(primary ? 1 : 0, delay);
-        seed.push(...s);
+        primaries.push(primary ? 1 : 0);
         uvs.push((col + u) / atlas, 1 - (row + 1) / atlas + v / atlas);
       }
       for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
@@ -91,8 +85,7 @@ function buildTiles(THREE: Three, photos: number) {
   geometry.setAttribute("aCenter", new THREE.Float32BufferAttribute(center, 3));
   geometry.setAttribute("aLocal", new THREE.Float32BufferAttribute(local, 2));
   geometry.setAttribute("aCell", new THREE.Float32BufferAttribute(cell, 2));
-  geometry.setAttribute("aMeta", new THREE.Float32BufferAttribute(meta, 2));
-  geometry.setAttribute("aSeed", new THREE.Float32BufferAttribute(seed, 4));
+  geometry.setAttribute("aPrimary", new THREE.Float32BufferAttribute(primaries, 1));
   geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
   geometry.setIndex(index);
   return { geometry, atlas, wallCols, wallRows };
@@ -131,8 +124,8 @@ async function createScene(THREE: Three, holder: HTMLElement, section: HTMLEleme
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.matchMedia("(pointer: coarse)").matches ? 1.5 : 2));
   const uniforms = {
-    uTex: { value: texture }, uGather: { value: 0 }, uFlat: { value: 0 }, uSpin: { value: 0 }, uTilt: { value: .22 },
-    uRadius: { value: 1 }, uCell: { value: .5 }, uLift: { value: 0 }, uView: { value: new THREE.Vector2(1, 1) },
+    uTex: { value: texture }, uFlat: { value: 0 }, uSpin: { value: 0 }, uTilt: { value: .22 },
+    uRadius: { value: 1 }, uCell: { value: .5 }, uLift: { value: 0 },
   };
   const material = new THREE.ShaderMaterial({ uniforms, vertexShader: VERTEX, fragmentShader: FRAGMENT, side: THREE.DoubleSide });
   const scene = new THREE.Scene();
@@ -157,15 +150,19 @@ async function createScene(THREE: Three, holder: HTMLElement, section: HTMLEleme
       camera.aspect = width / Math.max(1, height);
       camera.updateProjectionMatrix();
       const viewH = 2 * camera.position.z * Math.tan(camera.fov * Math.PI / 360), viewW = viewH * camera.aspect;
-      uniforms.uView.value.set(viewW, viewH);
       uniforms.uRadius.value = Math.min(viewH * .31, viewW * .42);
       uniforms.uCell.value = Math.min(viewW * .9 / wallCols, viewH * .6 / wallRows);
       uniforms.uLift.value = -viewH * (width < 900 ? .08 : .09);
+      // The photographs' buttons sit exactly over the flat wall (see .globe[data-gl="on"] in home.css).
+      const pixels = height / viewH;
+      section.style.setProperty("--wall-cell", (uniforms.uCell.value * pixels).toFixed(1) + "px");
+      section.style.setProperty("--wall-y", (height / 2 - uniforms.uLift.value * pixels).toFixed(1) + "px");
+      section.style.setProperty("--wall-cols", String(wallCols));
     }
     const p = scenes.globe;
     pointer.ex += (pointer.x - pointer.ex) * .06; pointer.ey += (pointer.y - pointer.ey) * .06;
-    uniforms.uGather.value = ramp(p, .02, .4);
-    uniforms.uFlat.value = ramp(p, .66, .94);
+    uniforms.uFlat.value = ramp(p, GLOBE_FLAT.from, GLOBE_FLAT.to);
+    if (uniforms.uFlat.value > .97) section.dataset.flat = ""; else delete section.dataset.flat;
     uniforms.uSpin.value = p * 5 + now / 1000 * .12 + pointer.ex * 1.2;
     uniforms.uTilt.value = .22 + pointer.ey * .5;
     renderer.render(scene, camera);
@@ -182,6 +179,8 @@ async function createScene(THREE: Three, holder: HTMLElement, section: HTMLEleme
     observer.disconnect();
     document.removeEventListener("visibilitychange", wake);
     window.removeEventListener("pointermove", move);
+    delete section.dataset.flat;
+    ["--wall-cell", "--wall-y", "--wall-cols"].forEach((name) => section.style.removeProperty(name));
     geometry.dispose(); material.dispose(); texture.dispose();
     renderer.dispose(); renderer.forceContextLoss();
     canvas.remove();
@@ -189,13 +188,14 @@ async function createScene(THREE: Three, holder: HTMLElement, section: HTMLEleme
 }
 
 /**
- * The gallery as a globe: the academy's performance photographs fly in from all sides, gather into
- * a turning globe tiled with them, then unroll into a flat wall. site-motion.tsx pins the section
- * and writes its progress to `scenes.globe`. Without WebGL the photographs move as flat cards
- * instead, and with reduced motion or Pause animations they are a plain grid.
+ * The gallery as a globe: the academy's performance photographs tile a turning globe, which then
+ * unrolls into a flat wall. Once flat, each photograph opens in a preview. site-motion.tsx pins the
+ * section and writes its progress to `scenes.globe`. Without WebGL the photographs move as flat
+ * cards instead, and with reduced motion or Pause animations they are a plain grid.
  */
 export function GlobeStage({ images, title, copy }: { images: GalleryImage[]; title: string; copy?: string }) {
   const holderRef = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState<number | null>(null);
   const sources = images.map((image) => image.src).join("\n");
   useLayoutEffect(() => {
     const holder = holderRef.current;
@@ -228,7 +228,11 @@ export function GlobeStage({ images, title, copy }: { images: GalleryImage[]; ti
         <h2 id="globe-title">{title}</h2>
         {copy && <p>{copy}</p>}
       </div>
-      <div className="globe-world">{images.map((image) => <Image className="globe-tile" key={image.id} src={image.src} alt={image.alt} width={240} height={240} unoptimized />)}</div>
+      <div className="globe-world">{images.map((image, index) => <button type="button" className="globe-tile" key={image.id} onClick={() => setActive(index)} aria-label={`Open photograph: ${image.alt}`}>
+        <Image src={image.src} alt="" width={240} height={240} unoptimized />
+      </button>)}</div>
+      <p className="globe-hint">Select a photograph to see it larger</p>
     </div>
+    <PhotoPreview images={images} index={active} onIndex={setActive} label="Gallery photograph" />
   </section>;
 }
