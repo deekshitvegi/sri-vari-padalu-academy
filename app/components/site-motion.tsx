@@ -73,7 +73,9 @@ function build({ gsap, ScrollTrigger, Lenis }: Engine, main: HTMLElement, landOn
     const stage = one(".discipline-stage");
     if (stage) {
       const bars = q(".stage-bars i", stage);
-      gsap.set(bars, { xPercent: 0 });
+      // x as well as xPercent: if the CSS resting place (off to the left) is already showing, GSAP would
+      // otherwise keep it as a pixel offset and every other bar would come to rest over the opening.
+      gsap.set(bars, { x: 0, xPercent: 0 });
       intro.to(bars, { xPercent: (index: number) => (index % 2 ? 101 : -101), duration: 1.1, ease: "expo.inOut", stagger: { each: .04, from: "random" } }, 0)
         .from(q(".stage-word-line", stage), { yPercent: 110, opacity: 0, duration: 1.2, stagger: .1 }, .35)
         .from(q(".stage-stripe", stage), { scaleX: 0, transformOrigin: "0% 50%", duration: 1, stagger: .1 }, .4)
