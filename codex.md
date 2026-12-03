@@ -140,7 +140,80 @@ decisions and outcomes without credentials or private runtime data.
   into the ghungroo, so the ghungroo now drops in from above into warm light
   instead, with no portrait in that scene.
 
+## Owner requests, 2026-12-03
+
+Reviewing the preview with five screenshots, the owner asked for:
+
+- No blank space after the opening; start the next scene earlier. The sections
+  after it, up to "Our students on stage" (about over bells, temple chapters),
+  were not liked. The three discipline buttons in the opening did nothing.
+- The procession went blank after the last student.
+- The gallery should start as the globe, then become the photo grid, and each
+  photo should open in a preview that closes with a close button or a click
+  anywhere else.
+- "Is there any better or cool way" to show the teachers.
+- More 3D models were allowed, to separate Bharatanatyam, Kuchipudi and
+  Sangeetham.
+- An opinion on the colours ("the maroon color and the light yellow part").
+- "A part of the page where youtube videos or live streams can be played live
+  in the browser."
+
 ## Implementation checkpoint
+
+### Chapters, teacher deck and Watch, 2026-12-03 (sixth pass)
+
+Supersedes the ghungroo, about-over-bells and temple notes in the fifth pass.
+Homepage order: opening, What we teach (chapters), procession, gallery globe,
+Watch, teachers, class times, red closing.
+
+- Opening: the discipline tabs are links to `#learn-<slug>`. A document click
+  handler in `site-motion.tsx` scrolls (Lenis when present) to the point in the
+  pinned chapters where that chapter is fully shown (`chapterTarget`), and a
+  hash landing uses the same target.
+- Chapters (`discipline-chapters.tsx`): one pinned chapter per program, 100%
+  scroll each, with its own Meshy model (`OBJECTS` by slug: ghungroo, the
+  Kuchipudi brass plate and pot, the tanpura; poses `bells`/`plate`/`upright`).
+  The first model drops in while the section scrolls into view (`scenes.enter`),
+  so there is no blank gap. Leaving objects spin away and shrink; copy
+  crossfades one after another. A program without a model shows its photo.
+  Long names: the copy headings are sized to their column (Bharatanatyam is
+  about 6.2em wide in Anton).
+- Procession: pin length follows the number of dancers and ends as the last
+  one arrives.
+- Gallery globe: starts as a formed sphere, flattens to the wall between 50% and
+  82% of the pin (`GLOBE_FLAT` in `motion.ts`); invisible buttons sit over the
+  WebGL wall (`--wall-*` variables, `data-flat`) and open `PhotoPreview`
+  (`photo-preview.tsx`, also used by the Gallery page). A click outside the
+  visible picture, the close button or Escape closes it; arrows step.
+- Teachers: a deck of arched portraits. Pinned, each teacher gets one unit of
+  scroll (a pause, then the swap): the front card is thrown off the side the
+  deck sits nearer, the rest move up, and the details and large outlined number
+  crossfade. Phones put the deck above the details; wide and short landscape
+  screens put the details on the left. Static: three arched cards in a row.
+- Watch (`watch-stage.tsx`, `watch.css`, also the Gallery page's Videos): see
+  the README. Live status is not detected (scraping YouTube's live page was
+  unreliable and the Data API needs a key), so the Academy livestream item
+  embeds `live_stream?channel=` and its note says what YouTube shows when the
+  channel is offline. Feed entries with 0 views (scheduled or offline streams)
+  are left out. The academy's channel is the default; an empty saved value is
+  upgraded to it through `legacy-copy.ts`.
+- This cloud container's Workers emulator cannot reach YouTube (its outbound
+  TLS does not trust the proxy), so `/api/youtube-feed` and thumbnails are empty
+  in local checks here; browser checks feed real channel data through
+  Playwright routes instead. The preview artifact's CSP blocks YouTube frames,
+  so the preview shows real titles and thumbnails and explains that videos play
+  on the real site.
+- Colours were reviewed but not changed; see the answer given on 2026-12-03.
+
+Verification: lint, TypeScript and 15 tests; `tests/video-api-smoke.mjs`
+against the dev server; 28 interaction checks at 1440x900 and 390x844; the
+scroll-scene checks (chapters one at a time, procession, globe in WebGL to the
+wall, teacher deck in turn, Watch screen settles, four scenes pinned on phones,
+pause removes WebGL and shows every chapter); no overflow or clipped headings
+or buttons in 45 route and size checks; jump links and photo previews on
+desktop, phone and reduced motion. YouTube playback was seen loading on
+desktop Chromium; headless mobile emulation was refused by YouTube, and real
+phones were not tested.
 
 ### Eight-scene homepage, 2026-12-02 (fifth pass)
 
