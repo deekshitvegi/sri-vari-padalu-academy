@@ -205,14 +205,16 @@ function build({ gsap, ScrollTrigger, Lenis }: Engine, main: HTMLElement, landOn
     }
 
     // Procession: the academy's dancers stand in a line that walks toward the viewer while pinned.
+    // The line stops with the last dancer at the front, so the scene never ends on an empty stage.
     const procession = one(".procession");
     const walkers = procession ? q(".walker", procession) : [];
     if (procession && walkers.length) {
       procession.dataset.live = "";
+      const travel = (walkers.length - 1) * 1.05 + .15;
       const place = (progress: number) => {
         const W = window.innerWidth, H = window.innerHeight, narrow = W < 900;
         walkers.forEach((walker, index) => {
-          const depth = index * 1.05 - progress * (walkers.length + 1.2);
+          const depth = index * 1.05 - progress * travel;
           const shown = depth > -1.2 && depth < 6;
           const scale = 1 / (1 + Math.max(-.6, depth) * .42);
           const x = W * (narrow ? .56 : .64) + depth * W * (narrow ? .05 : .07) + Math.min(0, depth) * W * .35;
@@ -220,7 +222,7 @@ function build({ gsap, ScrollTrigger, Lenis }: Engine, main: HTMLElement, landOn
         });
       };
       place(0);
-      ScrollTrigger.create({ trigger: procession, start: "top top", end: "+=" + (walkers.length * 40) + "%", pin: true, anticipatePin: 1, onUpdate: (self) => place(self.progress) });
+      ScrollTrigger.create({ trigger: procession, start: "top top", end: "+=" + Math.round(travel * 34) + "%", pin: true, anticipatePin: 1, onUpdate: (self) => place(self.progress) });
       cleanups.push(() => { delete procession.dataset.live; });
     }
 
