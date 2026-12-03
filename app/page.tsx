@@ -29,7 +29,7 @@ export default async function Home() {
   return <>
     <DisciplineStage programs={programs} brand={content.header.brandTitle} eyebrow={home.heroEyebrow} title={home.heroTitle} accent={home.heroAccent} copy={home.heroCopy} cutout={home.sculptureImage || home.realDancerImage} />
 
-    <GhungrooStage programs={programs} portrait={home.realDancerImage} />
+    <GhungrooStage programs={programs} />
 
     <section id="introduction" className="home-about">
       <div className="home-about-bg" aria-hidden="true"><Image src="/academy/temple/bells-macro.jpg" alt="" fill sizes="100vw" unoptimized /></div>

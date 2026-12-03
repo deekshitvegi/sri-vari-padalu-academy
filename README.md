@@ -66,8 +66,8 @@ academy photographs:
    portrait, stands in front of the academy's name in giant letters, revealed
    by sliding bars. Discipline tabs (click/tap, arrow keys, Home and End) choose
    which program **Find a class**, the single main action, opens.
-2. **Ghungroo.** The portrait melts away into a textured 3D ghungroo while the
-   disciplines arrive as labelled specs around it
+2. **Ghungroo.** A textured 3D ghungroo drops into a pool of warm light and
+   swings to rest while the disciplines arrive as labelled specs around it
    (`app/components/ghungroo-stage.tsx`).
 3. **About.** The academy introduction over a macro shot of the bells.
 4. **Temple chapters.** Each program is a chapter in a temple setting with a

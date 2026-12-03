@@ -155,7 +155,7 @@ function build({ gsap, ScrollTrigger, Lenis }: Engine, main: HTMLElement, landOn
     // Long statements light up one word at a time while scrolling through them.
     q("[data-highlight]").forEach((text) => gsap.fromTo(q(".word", text), { opacity: .14 }, { opacity: 1, ease: "none", stagger: .12, scrollTrigger: { trigger: text, start: "top 85%", end: "bottom 50%", scrub: .6 } }));
 
-    // The ghungroo: pinned while the portrait melts away and the 3D ghungroo (ghungroo-stage.tsx)
+    // The ghungroo: pinned while the 3D ghungroo (ghungroo-stage.tsx) drops into a pool of light and
     // sways, with each discipline's label arriving in turn.
     const ghungroo = one(".ghungroo-stage");
     if (ghungroo) {
@@ -165,8 +165,8 @@ function build({ gsap, ScrollTrigger, Lenis }: Engine, main: HTMLElement, landOn
       const spread = wide && labels.length <= 3;
       ghungroo.dataset.live = spread ? "spread" : "stack";
       const scene = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: ghungroo, start: "top top", end: "+=" + (150 + labels.length * 50) + "%", pin: true, scrub: .6, anticipatePin: 1, onUpdate: (self) => { scenes.ghungroo = self.progress; } } });
-      scene.to(q(".ghungroo-melt", ghungroo), { opacity: 0, scale: 1.15, duration: .22 }, 0)
-        .fromTo(q(".ghungroo-still", ghungroo), { opacity: 0, scale: .5, rotate: -18 }, { opacity: 1, scale: 1, rotate: 6, duration: .2 }, .14)
+      scene.fromTo(q(".ghungroo-glow", ghungroo), { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .3 }, 0)
+        .fromTo(q(".ghungroo-still", ghungroo), { opacity: 0, yPercent: -90, scale: .8, rotate: -18 }, { opacity: 1, yPercent: 0, scale: 1, rotate: 6, duration: .26, ease: "power3.out" }, 0)
         .to(q(".ghungroo-still", ghungroo), { rotate: -6, duration: .6 }, .34);
       labels.forEach((label, index) => {
         const at = .3 + index * step;

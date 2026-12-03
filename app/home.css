@@ -9,10 +9,10 @@
   font-family: Anton, Impact, "Arial Narrow", sans-serif; font-weight: 400; text-transform: uppercase; letter-spacing: -.01em;
 }
 
-/* The ghungroo: the portrait melts away and the 3D ghungroo appears with the disciplines labelled. */
+/* The ghungroo: it drops into a pool of warm light and the disciplines are labelled around it. */
 .ghungroo-stage { position: relative; color: var(--cream); background: radial-gradient(70% 70% at 50% 45%, #2a0a12, var(--night)); }
 .ghungroo-pin { position: relative; display: grid; gap: 40px; padding: clamp(72px, 12vw, 140px) max(5vw, 18px); }
-.ghungroo-melt, .ghungroo-gl { display: none; }
+.ghungroo-glow, .ghungroo-gl { display: none; }
 .ghungroo-still { position: relative; width: min(70vw, 380px); aspect-ratio: 1; margin-inline: auto; }
 .ghungroo-still img { object-fit: contain; filter: drop-shadow(0 30px 40px rgb(0 0 0 / .5)); }
 .ghungroo-specs { display: grid; gap: 32px; margin: 0; padding: 0; list-style: none; }
@@ -22,12 +22,13 @@
 @media (min-width: 900px) { .ghungroo-specs { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); } }
 
 .ghungroo-stage[data-live] .ghungroo-pin { display: block; height: 100svh; padding: 0; overflow: hidden; }
-.ghungroo-stage[data-live] :is(.ghungroo-melt, .ghungroo-gl) { position: absolute; inset: 0; display: block; }
-.ghungroo-melt img { object-fit: cover; object-position: 50% 28%; filter: grayscale(.6); }
+.ghungroo-stage[data-live] :is(.ghungroo-glow, .ghungroo-gl) { position: absolute; inset: 0; display: block; }
+.ghungroo-glow { background: radial-gradient(min(70vw, 520px) min(50vh, 420px) at 50% 34%, rgb(224 174 85 / .26), rgb(215 25 47 / .1) 55%, transparent 100%); }
+.ghungroo-stage[data-live="spread"] .ghungroo-glow { background-position: 0 16vh; }
 .ghungroo-gl canvas { display: block; width: 100%; height: 100%; }
 .ghungroo-stage[data-live] .ghungroo-still { --size: min(64vw, 340px); position: absolute; left: 50%; top: 40%; width: var(--size); margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2); opacity: 0; }
-/* When WebGL draws, the photo and the ghungroo are both on its canvas. */
-.ghungroo-stage[data-live][data-gl="on"] :is(.ghungroo-melt, .ghungroo-still) { visibility: hidden; }
+/* When WebGL draws the ghungroo, the photograph of it stays hidden. */
+.ghungroo-stage[data-live][data-gl="on"] .ghungroo-still { visibility: hidden; }
 .ghungroo-stage[data-live] .ghungroo-specs { display: block; }
 .ghungroo-stage[data-live] .ghungroo-specs li { position: absolute; left: max(5vw, 18px); right: max(5vw, 18px); bottom: 7vh; visibility: hidden; }
 .ghungroo-stage[data-live="spread"] .ghungroo-still { --size: min(36vw, 420px); top: 50%; }

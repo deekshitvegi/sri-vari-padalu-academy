@@ -133,6 +133,13 @@ decisions and outcomes without credentials or private runtime data.
   flat CSS cards became a solid WebGL sphere of curved photo tiles (as in
   Photo Globe). Both rebuilt before the first push.
 
+- Reviewing the scrollable preview: "what's with these black lines?" Every
+  second opening bar stayed over the hero after the page was resized across
+  900px (the scroll scenes rebuild, and GSAP read the bars' CSS offset as a
+  pixel x); fixed by resetting x. The owner did not like the portrait melt
+  into the ghungroo, so the ghungroo now drops in from above into warm light
+  instead, with no portrait in that scene.
+
 ## Implementation checkpoint
 
 ### Eight-scene homepage, 2026-12-02 (fifth pass)
@@ -156,7 +163,9 @@ fourth passes below. Content fields are unchanged; `hero-webgl.tsx` and
   it, and CSS switches from the stacked static layout to the pinned one. WebGL
   components read progress from `scenes` in `app/motion.ts` and set
   `data-gl="on"` on their first frame; CSS then hides the DOM fallback.
-- Ghungroo (`ghungroo-stage.tsx`): portrait melt shader, then the Meshy GLB.
+- Ghungroo (`ghungroo-stage.tsx`): the Meshy GLB drops in from above the
+  frame, swings to rest and lights up over a CSS glow (`.ghungroo-glow`). The
+  portrait melt was removed at the owner's request.
   Labels spread on wide screens with three or fewer programs, otherwise they
   stack and take turns. Fallback: `public/academy/3d/ghungroo.webp`.
 - Temple: chapters crossfade (pin length 90% per chapter). Corridor has a
