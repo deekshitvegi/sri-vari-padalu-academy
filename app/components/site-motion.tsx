@@ -285,17 +285,17 @@ function build({ gsap, ScrollTrigger, Lenis }: Engine, main: HTMLElement, landOn
         .from(cards, { yPercent: 40, rotation: (index) => (index % 2 ? 14 : -12), opacity: 0, stagger: .12, ease: "power3.out" }, 0)
         .from(numbers[0], { yPercent: 30, opacity: 0 }, .2)
         .from(q(":scope > *", copies[0]), { y: 50, opacity: 0, stagger: .06, ease: "power2.out" }, .35);
-      const scene = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: teachers, start: "top top", end: "+=" + Math.round((count - .6) * 80) + "%", pin: true, scrub: .6, anticipatePin: 1, invalidateOnRefresh: true } });
+      // Each teacher gets one unit of scroll: a pause to read, then the swap to the next teacher.
+      const scene = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: teachers, start: "top top", end: "+=" + Math.round((count - .5) * 90) + "%", pin: true, scrub: .6, anticipatePin: 1, invalidateOnRefresh: true } });
       for (let index = 0; index < count - 1; index++) {
+        const swap = index + .4;
         scene
-          .to(cards[index], { x: offscreen, yPercent: -14, rotation: 28 * away, duration: .8, ease: "power2.in" }, index + .1)
-          .to(copies[index], { autoAlpha: 0, y: -30, duration: .3 }, index + .15)
-          .to(numbers[index], { autoAlpha: 0, yPercent: -20, duration: .3 }, index + .15)
-          .fromTo(copies[index + 1], { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: .35, ease: "power2.out" }, index + .55)
-          .fromTo(numbers[index + 1], { autoAlpha: 0, yPercent: 20 }, { autoAlpha: 1, yPercent: 0, duration: .35, ease: "power2.out" }, index + .55);
-        cards.slice(index + 1).forEach((card, depth) => scene.to(card, { ...rest(depth), duration: .5, ease: "power2.out" }, index + .45));
+          .to(cards[index], { x: offscreen, yPercent: -14, rotation: 28 * away, duration: .45, ease: "power2.in" }, swap)
+          .to([copies[index], numbers[index]], { autoAlpha: 0, y: -30, duration: .2 }, swap + .02)
+          .fromTo([copies[index + 1], numbers[index + 1]], { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: .25, ease: "power2.out" }, swap + .3);
+        cards.slice(index + 1).forEach((card, depth) => scene.to(card, { ...rest(depth), duration: .35, ease: "power2.out" }, swap + .25));
       }
-      scene.to({}, { duration: .4 });
+      scene.to({}, { duration: .5 }, count - 1);
       cleanups.push(() => { delete teachers.dataset.live; });
     }
 

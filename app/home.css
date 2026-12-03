@@ -36,6 +36,8 @@
   .chapter { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .chapter-object { order: 2; }
   .chapter-object > div { width: min(36vw, 420px); }
+  /* Side by side, the longest name (Bharatanatyam, about 6.2em wide) must fit half the width. */
+  .chapter-copy h3 { font-size: min(5.6rem, 6.4vw); }
 }
 
 /* Pinned: the chapters stack and take turns. The WebGL canvas sits above them without taking clicks,
@@ -70,7 +72,7 @@
   .chapters[data-live="wide"] .chapter-object > div { height: 60svh; }
   .chapters[data-live="wide"] .chapter-object figcaption { position: absolute; left: 0; right: 0; top: 100%; }
   .chapters[data-live="wide"] .chapter-copy { right: auto; top: 50%; bottom: auto; width: min(46ch, 40vw); translate: 0 -46%; }
-  .chapters[data-live="wide"] .chapter-copy h3 { font-size: clamp(3.4rem, 7vw, 7rem); }
+  .chapters[data-live="wide"] .chapter-copy h3 { font-size: min(4.1rem, 6.2vw); }
   .chapters[data-live="wide"] .chapter-text { font-size: .95rem; -webkit-line-clamp: 5; }
   .chapter-steps a { font-size: 1rem; }
 }
