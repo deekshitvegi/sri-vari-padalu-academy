@@ -5,7 +5,7 @@
 :root { --header-clear: 96px; }
 @media (max-width: 620px) { :root { --header-clear: 132px; } }
 
-.chapter-word, .chapter-copy h3, .home-teachers h2, .home-teachers .faculty-row strong, .home-closing .cta-glow h2 {
+.chapter-word, .chapter-copy h3, .teachers h2, .teacher-copy h3, .teacher-number, .home-closing .cta-glow h2 {
   font-family: Anton, Impact, "Arial Narrow", sans-serif; font-weight: 400; text-transform: uppercase; letter-spacing: -.01em;
 }
 
@@ -125,12 +125,60 @@
 
 /* Teachers and class times on jasmine paper. */
 .home-paper { position: relative; z-index: 2; color: var(--ink); background: var(--jasmine); }
-.home-teachers { padding-block: clamp(96px, 14vh, 160px) clamp(48px, 8vh, 96px); }
-.home-teachers h2 { font-size: clamp(3rem, 8vw, 7rem); line-height: .9; }
-.home-teachers .faculty-row { min-height: 132px; border-bottom: 2px solid var(--ink); }
-.home-teachers .faculty-row strong { font-size: clamp(1.4rem, 3vw, 2.6rem); line-height: 1; transition: color 300ms var(--ease), transform 500ms var(--ease); }
-.home-teachers .faculty-row small { display: block; margin-top: 8px; color: #5b4446; font-size: .85rem; }
-.home-teachers .faculty-row:hover strong { color: var(--red); transform: translateX(10px); }
+
+/* Teachers (page.tsx): arched portrait cards. Without the pinned scene they sit side by side with
+   their details beneath. Live, the cards form a deck and each one swings away to the next teacher. */
+.teachers { background: var(--jasmine); }
+.teachers-pin { width: var(--shell); margin-inline: auto; padding-block: clamp(96px, 14vh, 160px) clamp(48px, 8vh, 96px); }
+.teachers-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 32px; margin-bottom: clamp(40px, 6vw, 72px); }
+.teachers h2 { margin: 0; font-size: clamp(3rem, 8vw, 7rem); line-height: .9; }
+.teachers-head .text-link { margin: 0; }
+.teacher-list { display: grid; gap: 56px; margin: 0; padding: 0; list-style: none; }
+.teacher-number { display: none; }
+.teacher-photo { position: relative; width: 100%; max-width: 380px; margin: 0; aspect-ratio: 4 / 5; overflow: hidden; background: var(--maroon); border-radius: 50% 50% 14px 14px / 40% 40% 14px 14px; box-shadow: 0 24px 50px rgb(48 11 19 / .22); }
+.teacher-photo::after { content: ""; position: absolute; inset: 10px; border: 1px solid rgb(224 174 85 / .8); border-radius: inherit; pointer-events: none; }
+.teacher-photo img { object-fit: cover; object-position: 55% 22%; }
+.teacher-copy { margin-top: 24px; }
+.teacher-count { margin: 0 0 10px; color: var(--accent); font-size: .74rem; font-weight: 600; letter-spacing: .16em; }
+.teacher-count b { color: var(--ink); }
+.teacher-copy h3 { margin: 0; font-size: clamp(1.7rem, 3vw, 2.5rem); line-height: 1; }
+.teacher-role { margin: 8px 0 0; color: var(--accent); font-weight: 600; }
+.teacher-facts { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
+.teacher-facts li { padding: 5px 12px; border: 1px solid rgb(42 26 28 / .5); border-radius: 999px; font-size: .78rem; }
+.teacher-text { margin: 14px 0 0; color: #5b4446; font-size: .95rem; line-height: 1.6; }
+@media (min-width: 760px) { .teacher-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; } }
+
+/* Live deck. Phones: the deck at the top, the teacher's details beneath. Wide or short landscape
+   screens: details on the left, the deck on the right. --deck is the card width. */
+.teachers[data-live] { --deck: min(62vw, 260px, 32svh); --deck-top: calc(var(--header-clear) + 92px); }
+.teachers[data-live] .teachers-pin { position: relative; width: auto; height: 100svh; padding: 0; overflow: hidden; }
+.teachers[data-live] .teachers-head { position: absolute; top: var(--header-clear); left: max(5vw, 18px); right: max(5vw, 18px); z-index: 3; margin: 0; }
+.teachers[data-live] h2 { font-size: clamp(2.4rem, 11vw, 4.4rem); }
+.teachers[data-live] :is(.teacher-list, .teacher) { display: block; }
+.teachers[data-live] .teacher-photo { position: absolute; left: calc(50% - var(--deck) / 2); top: var(--deck-top); width: var(--deck); max-width: none; will-change: transform; }
+.teachers[data-live] .teacher-number { position: absolute; left: 0; right: 0; top: calc(var(--deck-top) + var(--deck) * .62); display: block; color: transparent; font-size: min(70vw, 46svh); line-height: .8; text-align: center; translate: 0 -50%; -webkit-text-stroke: 1.5px rgb(155 29 46 / .22); pointer-events: none; }
+.teachers[data-live] .teacher-copy { position: absolute; left: max(5vw, 18px); right: max(5vw, 18px); bottom: 28px; z-index: 2; margin: 0; }
+.teachers[data-live] .teacher-copy h3 { font-size: clamp(1.8rem, 8vw, 2.8rem); }
+.teachers[data-live] .teacher-text { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+@media (max-height: 720px) {
+  .teachers[data-live] { --deck: min(62vw, 26svh); }
+  .teachers[data-live] .teacher-text { display: none; }
+}
+@media (min-width: 900px), (orientation: landscape) and (max-height: 520px) {
+  .teachers[data-live] { --deck: min(28vw, 50svh); --deck-top: calc(50% + 24px - var(--deck) * .625); }
+  .teachers[data-live] .teacher-photo { left: calc(68% - var(--deck) / 2); }
+  .teachers[data-live] .teacher-number { left: 50%; top: calc(50% + 24px); font-size: min(34vw, 70svh); }
+  .teachers[data-live] .teacher-copy { right: auto; top: 54%; bottom: auto; width: min(44ch, 40vw); translate: 0 -50%; }
+  .teachers[data-live] .teacher-copy h3 { font-size: clamp(2.2rem, 4.4vw, 4.2rem); }
+  .teachers[data-live] .teacher-text { -webkit-line-clamp: 4; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .teachers[data-live] { --deck: min(30vw, 40svh); --deck-top: calc(var(--header-clear) + 52px); }
+  .teachers[data-live] h2 { font-size: 2.2rem; }
+  .teachers[data-live] .teacher-number { top: calc(var(--deck-top) + var(--deck) * .62); font-size: 60svh; }
+  .teachers[data-live] .teacher-copy { top: calc(var(--header-clear) + 64px); width: 46vw; translate: none; }
+  .teachers[data-live] .teacher-copy h3 { font-size: 1.8rem; }
+}
 .home-paper .schedule-preview .section-heading h2 { font: 300 clamp(2.6rem, 5vw, 5.2rem)/1 var(--display); letter-spacing: -.035em; }
 .home-paper .schedule-visual { border-radius: 50% 50% 0 0 / 30% 30% 0 0; }
 
@@ -145,7 +193,3 @@
 .home-closing .button-link { min-height: 64px; padding-inline: 36px; color: var(--maroon-deep); background: var(--gold); border-color: var(--gold); border-radius: 999px; font-size: .95rem; font-weight: 600; }
 .home-closing .button-link:hover { background: var(--gold-soft); border-color: var(--gold-soft); }
 .home-closing :focus-visible { outline-color: #fff; }
-
-/* On wide screens with a fine pointer, a teacher's portrait follows the pointer over their row. */
-.faculty-float { position: fixed; top: 0; left: 0; z-index: 40; width: 240px; aspect-ratio: 4 / 5; overflow: hidden; pointer-events: none; border-radius: 120px 120px 6px 6px; box-shadow: 0 30px 60px rgb(20 4 10 / .35); opacity: 0; }
-.faculty-float img { width: 100%; height: 100%; object-fit: cover; object-position: top; }

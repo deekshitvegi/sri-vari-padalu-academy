@@ -2,8 +2,8 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Clock3, Plus, X, ZoomIn } from "lucide-react";
-import type { ClassTiming, FacultyMember, Program } from "../data";
+import { ArrowRight, Clock3, X, ZoomIn } from "lucide-react";
+import type { ClassTiming, Program } from "../data";
 import { classLabel, classOptions, dayList } from "../class-options";
 import { prefersReducedMotion } from "../motion";
 import { EnquiryLink } from "./enquiry-panel";
@@ -16,14 +16,6 @@ function useContentEntrance(value: string) {
     return () => animation?.cancel();
   }, [value]);
   return ref;
-}
-
-export function FacultyExplorer({ faculty }: { faculty: FacultyMember[] }) {
-  const [activeId, setActiveId] = useState<string | null>(null);
-  return <div className="faculty-stack">{faculty.map((member) => <article className="faculty-disclosure" key={member.id} data-open={activeId === member.id}>
-    <h3><button className="faculty-row" aria-expanded={activeId === member.id} aria-controls={`faculty-detail-${member.id}`} onClick={() => setActiveId(activeId === member.id ? null : member.id)}><span className="faculty-thumb"><Image src={member.image} alt="" fill sizes="72px" unoptimized /></span><span><strong>{member.name}</strong><small>{[member.specialty, member.experience].filter(Boolean).join(", ")}</small></span><Plus aria-hidden="true" /></button></h3>
-    <div className="faculty-answer" id={`faculty-detail-${member.id}`} inert={activeId !== member.id} aria-hidden={activeId !== member.id}><div><p className="faculty-role">{member.role}</p><p>{member.description}</p></div></div>
-  </article>)}</div>;
 }
 
 export function HomeClassSchedule({ programs, schedules }: { programs: Program[]; schedules: ClassTiming[] }) {

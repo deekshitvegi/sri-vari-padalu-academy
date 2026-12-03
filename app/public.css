@@ -62,22 +62,13 @@ h1, h2, h3 { text-wrap: balance; }
 .text-link:hover svg { transform: translateX(3px); }
 .section-heading { max-width: 760px; }
 .section-heading.center { margin-inline: auto; text-align: center; }
-.section-heading h2, .faculty-title h2, .cta-glow h2 { margin: 0; font: 500 clamp(2rem, 3.4vw, 3rem)/1.15 var(--display); letter-spacing: -.01em; }
+.section-heading h2, .cta-glow h2 { margin: 0; font: 500 clamp(2rem, 3.4vw, 3rem)/1.15 var(--display); letter-spacing: -.01em; }
 .big-quote { margin: 0; font: 400 clamp(1.4rem, 2.2vw, 1.9rem)/1.45 var(--display); }
 .section-copy { max-width: 560px; margin: 24px 0 0; color: var(--muted); font-size: 1rem; line-height: 1.8; }
 .section-heading.center .section-copy { margin-inline: auto; }
 
 /* Home sections retain a clear, steady reading rhythm. */
 .archive-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgb(20 10 12 / .9), rgb(20 10 12 / .1)); }
-.faculty-editorial { padding-block: 120px; display: grid; grid-template-columns: .8fr 1.2fr; gap: 12%; }
-.faculty-stack { border-top: 1px solid var(--line); }
-.faculty-title .text-link { margin-top: 28px; }
-.faculty-row { min-height: 128px; display: grid; grid-template-columns: 72px minmax(0,1fr) 20px; gap: 24px; align-items: center; border-bottom: 1px solid var(--line); }
-.faculty-thumb { position: relative; width: 72px; height: 88px; overflow: hidden; }
-.faculty-thumb img { object-fit: cover; object-position: top; }
-.faculty-row h3 { margin: 0 0 8px; font-size: 1rem; font-weight: 500; }
-.faculty-row p { margin: 0; color: var(--muted); font-size: .8rem; }
-.faculty-row > svg { width: 18px; color: var(--cyan); }
 .schedule-preview { padding-bottom: 120px; display: grid; grid-template-columns: 1fr 1fr; gap: 10%; align-items: center; }
 .schedule-visual { position: relative; height: 580px; overflow: hidden; }
 .schedule-visual > img { object-fit: cover; object-position: top; }
@@ -291,13 +282,9 @@ h1, h2, h3 { text-wrap: balance; }
   linear-gradient(var(--gold), var(--gold)) left bottom / 100% 1px no-repeat; }
 .site-footer .temple-border { margin-bottom: 8px; }
 
-@media (max-width: 1099px) {
-  .faculty-editorial { gap: 6%; }
-  .faculty-row { gap: 16px; }
-}
 @media (max-width: 900px) {
   :root { --shell: calc(100% - 48px); }
-  .faculty-editorial, .about-statement { grid-template-columns: 1fr; gap: 40px; }
+  .about-statement { grid-template-columns: 1fr; gap: 40px; }
   .schedule-preview, .contact-layout { gap: 32px; }
   .schedule-visual { height: 520px; }
   .about-note { max-width: 600px; }
@@ -314,12 +301,9 @@ h1, h2, h3 { text-wrap: balance; }
   :root { --shell: calc(100% - 40px); }
   html { scroll-padding-top: 96px; }
   .kicker { font-size: .75rem; margin-bottom: 16px; }
-  .section-heading h2, .faculty-title h2, .cta-glow h2 { font-size: clamp(1.75rem,7vw,2.4rem); }
-  .faculty-editorial, .forms-ledger, .program-detail-list, .gallery-page-section, .event-archive, .story-journey, .contact-section, .admission-steps { padding-block: 72px; }
+  .section-heading h2, .cta-glow h2 { font-size: clamp(1.75rem,7vw,2.4rem); }
+  .forms-ledger, .program-detail-list, .gallery-page-section, .event-archive, .story-journey, .contact-section, .admission-steps { padding-block: 72px; }
   .archive-shade { background: linear-gradient(90deg, rgb(20 10 12 / .85), rgb(20 10 12 / .3)); }
-  .faculty-row { gap: 16px; min-height: 112px; }
-  .faculty-thumb { width: 56px; height: 76px; }
-  .faculty-row h3 { font-size: .95rem; }
   .schedule-preview { grid-template-columns: 1fr; padding-bottom: 72px; gap: 40px; }
   .schedule-visual { height: 460px; }
   .page-hero { margin-top: 76px; min-height: 500px; padding-block: 64px; }

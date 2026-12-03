@@ -8,7 +8,7 @@ import { DisciplineChapters } from "./components/discipline-chapters";
 import { GlobeStage } from "./components/globe-stage";
 import { SplitWords } from "./components/split-words";
 import { BuilderPage, managedPageFor } from "./components/page-builder-renderer";
-import { ArchivePreview, FacultyExplorer, HomeClassSchedule } from "./components/home-experiences";
+import { ArchivePreview, HomeClassSchedule } from "./components/home-experiences";
 
 export const dynamic = "force-dynamic";
 
@@ -42,9 +42,21 @@ export default async function Home() {
     {galleryImages.length > 0 && <GlobeStage images={galleryImages.slice(0, 25)} title={gallery?.title || "Gallery"} copy={gallery?.copy} />}
 
     <div className="home-paper">
-      <section className="home-teachers faculty-editorial section-shell">
-        <div className="faculty-title"><h2><SplitWords text="Our teachers" chars /></h2><Link className="text-link" href="/faculty">About our teachers<ArrowRight aria-hidden="true" /></Link></div>
-        <FacultyExplorer faculty={faculty} />
+      <section className="teachers" aria-labelledby="teachers-title">
+        <div className="teachers-pin">
+          <div className="teachers-head"><h2 id="teachers-title"><SplitWords text="Our teachers" chars /></h2><Link className="text-link" href="/faculty">About our teachers<ArrowRight aria-hidden="true" /></Link></div>
+          <ol className="teacher-list">{faculty.map((member, index) => <li className="teacher" key={member.id}>
+            <span className="teacher-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+            <figure className="teacher-photo"><Image src={member.image} alt={member.name} fill sizes="(max-width: 900px) 70vw, 380px" unoptimized /></figure>
+            <div className="teacher-copy">
+              <p className="teacher-count"><b>{String(index + 1).padStart(2, "0")}</b> / {String(faculty.length).padStart(2, "0")}</p>
+              <h3>{member.name}</h3>
+              {member.role && <p className="teacher-role">{member.role}</p>}
+              <ul className="teacher-facts">{[member.specialty, member.experience].filter(Boolean).map((fact) => <li key={fact}>{fact}</li>)}</ul>
+              {member.description && <p className="teacher-text">{member.description}</p>}
+            </div>
+          </li>)}</ol>
+        </div>
       </section>
 
       <section className="schedule-preview section-shell" id="home-schedule">

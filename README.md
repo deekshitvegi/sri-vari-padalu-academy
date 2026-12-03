@@ -77,7 +77,9 @@ academy photographs:
 4. **Gallery globe.** The gallery photographs tile a turning WebGL globe that
    unrolls into a wall; each photograph then opens in a preview
    (`app/components/globe-stage.tsx`, `app/components/photo-preview.tsx`).
-5. **Teachers, class times and the closing invitation.**
+5. **Teachers.** Arched portrait cards form a deck; scrolling swings each card
+   away to bring the next teacher forward with their details.
+6. **Class times and the closing invitation.**
 
 On a first visit, a loader counts to 100 in a ring and the dancer forms out of
 tens of thousands of light particles (`app/hologram.ts`) before the curtain
@@ -96,8 +98,8 @@ footer's **Pause animations** control (remembered per visitor) or no WebGL,
 there are no pinned scenes and all content shows immediately; the system
 reduced-motion preference takes priority.
 
-Teacher rows expand their biographies, the timetable filters by program and
-day, and selecting a class passes that exact batch into the enquiry drawer.
+The timetable filters by program and day, and selecting a class passes that exact
+batch into the enquiry drawer.
 
 **Enquire** in the header, the homepage **Find a class** button and the footer's enquiry
 link open a native dialog with discipline, class-time and visitor-detail steps, followed by a review.

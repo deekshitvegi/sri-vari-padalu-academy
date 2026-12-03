@@ -29,7 +29,7 @@ const EASE = "expo.out";
 /** Words rise out of their masks and flip up from below the line. */
 const WORD_RISE: Vars = { yPercent: 118, rotateX: -80, opacity: 0, transformPerspective: 800, transformOrigin: "50% 100%", duration: 1.2, ease: EASE, stagger: .045 };
 const CARDS = [
-  ".section-copy", ".home-about-copy > :not(h2, [data-highlight])", ".faculty-title > a", ".home-class-schedule",
+  ".section-copy", ".home-class-schedule",
   ".program-detail-copy", ".faculty-profile > div:last-child", ".story-chapter-copy", ".steps-list > li", ".steps-action",
   ".option-grid article", ".faq-list > *", ".event-card", ".forms-list article", ".about-note > p", ".contact-card", ".social-card",
   ".video-card", ".builder-block", ".gallery-filters", ".gallery-status",
@@ -264,44 +264,39 @@ function build({ gsap, ScrollTrigger, Lenis }: Engine, main: HTMLElement, landOn
       cleanups.push(() => { delete globe.dataset.live; delete globe.dataset.flat; scenes.globe = 0; globeTiles.forEach((tile) => { tile.style.removeProperty("transform"); tile.style.removeProperty("width"); tile.style.removeProperty("height"); }); });
     }
 
-    // Teacher rows hinge down like cards; their portraits pop in.
-    q(".faculty-stack").forEach((stack) => {
-      const trigger = { trigger: stack, start: "top 88%", once: true };
-      gsap.from(q(".faculty-disclosure", stack), { y: 70, rotateX: -55, opacity: 0, transformOrigin: "50% 0%", transformPerspective: 900, duration: 1.1, ease: EASE, stagger: .1, clearProps: "transform,opacity", scrollTrigger: trigger });
-      gsap.from(q(".faculty-thumb", stack), { scale: .2, rotate: -14, opacity: 0, duration: 1.1, ease: "back.out(1.6)", stagger: .1, delay: .15, clearProps: "transform,opacity", scrollTrigger: { ...trigger } });
-    });
-
-    // Homepage teachers: over a row, that teacher's portrait follows the pointer and leans with its speed.
-    const teacherRows = wide && fine ? q(".home-teachers .faculty-row") : [];
-    if (teacherRows.length) {
-      const float = document.createElement("div");
-      float.className = "faculty-float";
-      float.setAttribute("aria-hidden", "true");
-      const portrait = document.createElement("img");
-      portrait.alt = "";
-      float.appendChild(portrait);
-      document.body.appendChild(float);
-      gsap.set(float, { xPercent: -50, yPercent: -50, scale: .6 });
-      const toX = gsap.quickTo(float, "x", { duration: .7, ease: "power3" });
-      const toY = gsap.quickTo(float, "y", { duration: .7, ease: "power3" });
-      const lean = gsap.quickTo(float, "rotation", { duration: .9, ease: "power3" });
-      let lastX = 0;
-      const follow = (event: PointerEvent) => {
-        toX(event.clientX - 220);
-        toY(event.clientY);
-        lean(gsap.utils.clamp(-14, 14, (event.clientX - lastX) * .8));
-        lastX = event.clientX;
-      };
-      const enter = (event: PointerEvent) => {
-        const source = (event.currentTarget as HTMLElement).querySelector("img");
-        if (!source) return;
-        portrait.src = source.currentSrc || source.src;
-        if (!Number(gsap.getProperty(float, "opacity"))) { gsap.set(float, { x: event.clientX - 220, y: event.clientY }); lastX = event.clientX; }
-        gsap.to(float, { opacity: 1, scale: 1, duration: .45, ease: "power3.out", overwrite: "auto" });
-      };
-      const leave = () => gsap.to(float, { opacity: 0, scale: .6, duration: .35, ease: "power2.in", overwrite: "auto" });
-      teacherRows.forEach((row) => { row.addEventListener("pointerenter", enter); row.addEventListener("pointermove", follow); row.addEventListener("pointerleave", leave); });
-      cleanups.push(() => { teacherRows.forEach((row) => { row.removeEventListener("pointerenter", enter); row.removeEventListener("pointermove", follow); row.removeEventListener("pointerleave", leave); }); float.remove(); });
+    // Homepage teachers: a deck of arched portraits. Scrolling swings each card away, the next one
+    // settles to the front and the teacher's details and large number change with it.
+    const teachers = one(".teachers");
+    const teacherList = teachers ? q(".teacher", teachers) : [];
+    if (teachers && teacherList.length > 1) {
+      const count = teacherList.length;
+      const cards = teacherList.map((teacher) => one(".teacher-photo", teacher)!);
+      const copies = teacherList.map((teacher) => one(".teacher-copy", teacher)!);
+      const numbers = teacherList.map((teacher) => one(".teacher-number", teacher)!);
+      teachers.dataset.live = "";
+      // Cards leave on the side the deck sits nearer, far enough to clear the screen (measured on each refresh).
+      const deck = cards[0];
+      const away = deck.offsetLeft + deck.offsetWidth / 2 > window.innerWidth * .6 ? 1 : -1;
+      const offscreen = () => (away > 0 ? window.innerWidth - deck.offsetLeft + deck.offsetWidth * .5 : -(deck.offsetLeft + deck.offsetWidth * 1.5));
+      const rest = (depth: number): Vars => ({ xPercent: depth * 7 * -away, yPercent: depth * -3, rotation: depth ? (depth % 2 ? -6 : 5) : 0, scale: 1 - depth * .07, filter: `brightness(${1 - depth * .18})` });
+      cards.forEach((card, index) => gsap.set(card, { zIndex: count - index, transformOrigin: "50% 100%", ...rest(index) }));
+      gsap.set([...copies.slice(1), ...numbers.slice(1)], { autoAlpha: 0 });
+      gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: teachers, start: "top bottom", end: "top top", scrub: .6 } })
+        .from(cards, { yPercent: 40, rotation: (index) => (index % 2 ? 14 : -12), opacity: 0, stagger: .12, ease: "power3.out" }, 0)
+        .from(numbers[0], { yPercent: 30, opacity: 0 }, .2)
+        .from(q(":scope > *", copies[0]), { y: 50, opacity: 0, stagger: .06, ease: "power2.out" }, .35);
+      const scene = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: teachers, start: "top top", end: "+=" + Math.round((count - .6) * 80) + "%", pin: true, scrub: .6, anticipatePin: 1, invalidateOnRefresh: true } });
+      for (let index = 0; index < count - 1; index++) {
+        scene
+          .to(cards[index], { x: offscreen, yPercent: -14, rotation: 28 * away, duration: .8, ease: "power2.in" }, index + .1)
+          .to(copies[index], { autoAlpha: 0, y: -30, duration: .3 }, index + .15)
+          .to(numbers[index], { autoAlpha: 0, yPercent: -20, duration: .3 }, index + .15)
+          .fromTo(copies[index + 1], { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: .35, ease: "power2.out" }, index + .55)
+          .fromTo(numbers[index + 1], { autoAlpha: 0, yPercent: 20 }, { autoAlpha: 1, yPercent: 0, duration: .35, ease: "power2.out" }, index + .55);
+        cards.slice(index + 1).forEach((card, depth) => scene.to(card, { ...rest(depth), duration: .5, ease: "power2.out" }, index + .45));
+      }
+      scene.to({}, { duration: .4 });
+      cleanups.push(() => { delete teachers.dataset.live; });
     }
 
     // Photos wipe open sideways, then drift inside their frames while scrolling.
