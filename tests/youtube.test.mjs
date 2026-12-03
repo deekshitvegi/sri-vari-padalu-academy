@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { youtubeVideoId, videoValidationError } from '../app/youtube.ts';
+import { hiddenVideoIds, youtubeVideoId, videoValidationError } from '../app/youtube.ts';
 const id = 'aB_cD-eF012';
 
 test('accepts individual video, mobile, share, Shorts and livestream URLs', () => {
@@ -62,4 +62,10 @@ test('reads video ids, titles and dates from a channel uploads feed', async () =
     { id: 'Zz9_yY8-xX7', title: 'Live Stream', published: '' },
   ]);
   assert.deepEqual(parseChannelFeed('<html>not a feed</html>'), []);
+});
+
+test('keeps hidden channel videos as unique IDs and drops anything else', () => {
+  assert.deepEqual(hiddenVideoIds([id, ` ${id} `, `https://youtu.be/${id}`, 'jSfLCgxTmL8', 'https://evil.example/watch?v=Q9irBq5Ruic', 'short', 42, null]), [id, 'jSfLCgxTmL8']);
+  assert.deepEqual(hiddenVideoIds('jSfLCgxTmL8'), []);
+  assert.deepEqual(hiddenVideoIds(undefined), []);
 });

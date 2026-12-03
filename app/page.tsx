@@ -42,7 +42,7 @@ export default async function Home() {
 
     {galleryImages.length > 0 && <GlobeStage images={galleryImages.slice(0, 25)} title={gallery?.title || "Gallery"} copy={gallery?.copy} />}
 
-    <WatchStage id="watch" eyebrow={home.watchEyebrow} title={home.watchTitle || "Watch"} copy={home.watchCopy} channelId={content.youtubeChannelId} videos={content.videos} />
+    <WatchStage id="watch" eyebrow={home.watchEyebrow} title={home.watchTitle || "Watch"} copy={home.watchCopy} channelId={content.youtubeChannelId} videos={content.videos} hidden={content.hiddenChannelVideos} />
 
     <div className="home-paper">
       <section className="teachers" aria-labelledby="teachers-title">

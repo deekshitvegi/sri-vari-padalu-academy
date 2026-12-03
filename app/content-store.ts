@@ -1,5 +1,6 @@
 import { env } from "cloudflare:workers";
 import { defaultSiteContent, type SiteContent } from "./data";
+import { hiddenVideoIds } from "./youtube";
 import { upgradeDefaultCopy } from "./legacy-copy";
 import { withPlainDashes } from "./plain-dashes";
 
@@ -78,6 +79,7 @@ function mergeContent(saved: Partial<SiteContent>): SiteContent {
     academy: { ...defaultSiteContent.academy, ...saved.academy },
     youtubeChannelId: typeof saved.youtubeChannelId === "string" ? saved.youtubeChannelId : "",
     videos: Array.isArray(saved.videos) ? saved.videos : [],
+    hiddenChannelVideos: Array.isArray(saved.hiddenChannelVideos) ? hiddenVideoIds(saved.hiddenChannelVideos) : [...defaultSiteContent.hiddenChannelVideos],
     navigation: Array.isArray(saved.navigation) ? saved.navigation : structuredClone(defaultSiteContent.navigation),
     header: { ...defaultSiteContent.header, ...saved.header },
     footer: { ...defaultSiteContent.footer, ...saved.footer },

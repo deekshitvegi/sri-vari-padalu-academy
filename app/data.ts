@@ -164,6 +164,8 @@ export type SiteContent = {
   galleryImages: GalleryImage[];
   videos: AcademyVideo[];
   youtubeChannelId: string;
+  /** Channel uploads left out of the Watch list (YouTube video IDs). */
+  hiddenChannelVideos: string[];
   stories: StoryChapter[];
 };
 
@@ -250,6 +252,8 @@ export const defaultSiteContent: SiteContent = {
   programs, faculty, classTimings, events, galleryImages, videos: [],
   /* The academy's own channel (youtube.com/@nallaramadevissrivaripadal418). */
   youtubeChannelId: "UCBgI1D0nn4HRUgV7CIjFOqQ",
+  /* A silk shop's commercial on the channel ("Kanchipuram Mangala gowri silks commercial ad"), hidden at the owner's request. */
+  hiddenChannelVideos: ["jSfLCgxTmL8"],
   stories: [
     { id: "foundation", number: "01", title: "Foundation", copy: "Students begin with posture, basic rhythm and adavus, the steps every dance is built from.", image: "/academy/gallery/gallery-07.webp", icon: "footprints" },
     { id: "expression", number: "02", title: "Expression", copy: "Next come abhinaya (expression and gesture), the music, and telling a story through dance.", image: "/academy/gallery/gallery-18.webp", icon: "music" },

@@ -1,6 +1,6 @@
 "use client";
 
-import { channelValidationError, videoValidationError, youtubeChannelId, youtubeVideoId } from "../youtube";
+import { channelValidationError, videoValidationError, youtubeChannelId, youtubeVideoId, type ChannelVideo } from "../youtube";
 import { YouTubePlayer } from "../components/youtube-player";
 import Image from "next/image";
 import Link from "next/link";
@@ -224,6 +224,7 @@ export function AdminEditor({ adminName, local }: { adminName: string; local: bo
             <p>Find your channel ID in YouTube Studio → Settings → Channel → Advanced settings → Manage YouTube account → Advanced settings. Clearing the field and saving returns to the academy’s own channel.</p>
             {youtubeChannelId(content.youtubeChannelId) && <YouTubePlayer url="" title="Automatic uploads preview" playlistId={`UU${youtubeChannelId(content.youtubeChannelId)!.slice(2)}`} />}
           </AdminSection>
+          <ChannelVisibility hidden={content.hiddenChannelVideos} pinned={content.videos.filter((video) => video.published).map((video) => youtubeVideoId(video.url) ?? "")} onChange={(next) => update((d) => { d.hiddenChannelVideos = next; })} />
           <Collection title="Videos" addLabel="Add YouTube video" onAdd={() => update((d) => d.videos.unshift({ id: uid("video"), title: "New performance", url: "", description: "", kind: "performance", published: false }))}>
             {content.videos.length === 0 && <p>Add your first performance or livestream using its YouTube link.</p>}
             {content.videos.map((video, index) => <RecordCard key={video.id} title={video.title} onDelete={() => confirmDelete("video", () => update((d) => d.videos.splice(index, 1)))}>
@@ -247,6 +248,48 @@ export function AdminEditor({ adminName, local }: { adminName: string; local: bo
       </main>
     </div>
   );
+}
+
+/** Lets editors leave chosen channel uploads out of the website's Watch list without touching YouTube. */
+function ChannelVisibility({ hidden, pinned, onChange }: { hidden: string[]; pinned: string[]; onChange: (next: string[]) => void }) {
+  const [feed, setFeed] = useState<ChannelVideo[] | null>(null);
+  const [link, setLink] = useState("");
+  const [error, setError] = useState("");
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/youtube-feed", { signal: controller.signal, cache: "no-store" })
+      .then((response) => (response.ok ? response.json() as Promise<{ videos?: ChannelVideo[] }> : { videos: [] }))
+      .then((payload) => setFeed(Array.isArray(payload.videos) ? payload.videos.filter((video) => video.views !== 0) : []))
+      .catch(() => { if (!controller.signal.aborted) setFeed([]); });
+    return () => controller.abort();
+  }, []);
+  const hide = (id: string) => { if (!hidden.includes(id)) onChange([...hidden, id]); };
+  const show = (id: string) => onChange(hidden.filter((item) => item !== id));
+  const unlisted = feed ? hidden.filter((id) => !feed.some((video) => video.id === id)) : [];
+  // Mirrors the Watch list: videos added below are listed there already, then the eight newest ticked uploads.
+  const automatic = (feed ?? []).filter((video) => !hidden.includes(video.id) && !pinned.includes(video.id)).slice(0, 8).map((video) => video.id);
+  const status = (id: string) => hidden.includes(id) ? "Hidden from the website" : pinned.includes(id) ? "Shown on the website, as a video added below"
+    : automatic.includes(id) ? "Shown on the website" : "Not shown: older than the eight newest ticked videos";
+  const thumb = (id: string) => <span className="admin-channel-thumb"><Image src={`/api/youtube-thumbnail?id=${id}&size=small`} alt="" fill sizes="120px" unoptimized onError={(event) => { event.currentTarget.style.visibility = "hidden"; }} /></span>;
+  return <AdminSection title="Channel videos on the website" copy="The channel’s newest uploads appear in the Watch list by themselves; the eight newest ticked videos are shown. Untick a video to leave it out of the website. It stays on YouTube, and YouTube’s own All channel uploads playlist still includes it.">
+    {feed === null ? <p>Loading the channel’s latest uploads…</p>
+      : feed.length === 0 ? <p>The channel’s latest uploads could not be loaded right now. You can still hide a video by pasting its link below.</p>
+      : <ul className="admin-channel-list">{feed.map((video) => <li key={video.id}><label>
+        <input type="checkbox" checked={!hidden.includes(video.id)} onChange={(event) => (event.target.checked ? show(video.id) : hide(video.id))} />
+        {thumb(video.id)}
+        <span><strong>{video.title}</strong><small>{status(video.id)}</small></span>
+      </label></li>)}</ul>}
+    {unlisted.length > 0 && <ul className="admin-channel-list">{unlisted.map((id) => <li key={id}><div>
+      {thumb(id)}
+      <span><strong>Hidden video</strong><small><a href={`https://www.youtube.com/watch?v=${id}`} target="_blank" rel="noreferrer">Open on YouTube <ExternalLink size={13} /></a></small></span>
+      <button type="button" className="admin-add" onClick={() => show(id)}>Show again</button>
+    </div></li>)}</ul>}
+    <div className="admin-channel-hide">
+      <Field label="Hide another channel video (paste its YouTube link)" type="url" value={link} onChange={(value) => { setLink(value); setError(""); }} />
+      <button type="button" className="admin-add" onClick={() => { const id = youtubeVideoId(link); if (!id) { setError("Paste a complete HTTPS YouTube video link."); return; } hide(id); setLink(""); }}>Hide video</button>
+    </div>
+    {error && <p className="admin-channel-error" role="alert">{error}</p>}
+  </AdminSection>;
 }
 
 function AdminSection({ title, copy, children }: { title: string; copy?: string; children: ReactNode }) { return <section className="admin-section"><div className="admin-section-heading"><h2>{title}</h2>{copy && <p>{copy}</p>}</div>{children}</section>; }

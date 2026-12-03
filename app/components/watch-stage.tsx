@@ -39,8 +39,10 @@ function videoItem(id: string, title: string, label: string, extra: Partial<Item
  * in the admin, the channel's live broadcast, its latest uploads and the full uploads playlist.
  * Nothing loads from YouTube until a visitor presses play: thumbnails come through the site.
  */
-export function WatchStage({ id, eyebrow, title, copy, channelId = "", videos }: {
+export function WatchStage({ id, eyebrow, title, copy, channelId = "", videos, hidden = [] }: {
   id: string; eyebrow?: string; title: string; copy?: string; channelId?: string; videos: AcademyVideo[];
+  /** Channel uploads the academy chose to leave out (video IDs). */
+  hidden?: string[];
 }) {
   const channel = youtubeChannelId(channelId);
   const [feed, setFeed] = useState<ChannelVideo[]>([]);
@@ -68,7 +70,7 @@ export function WatchStage({ id, eyebrow, title, copy, channelId = "", videos }:
       embed: `${PLAYER}live_stream?channel=${channel}`, watch: `https://www.youtube.com/channel/${channel}/live`,
     });
     list.push(...picked.filter((item) => item.label !== "Livestream"));
-    const shown = new Set(list.map((item) => item.videoId));
+    const shown = new Set([...list.map((item) => item.videoId), ...hidden]);
     // Entries nobody has watched yet are scheduled or offline livestreams, which would only show a notice.
     list.push(...feed.filter((video) => !shown.has(video.id) && video.views !== 0).slice(0, 8).map((video) => videoItem(video.id, video.title, "From the channel", { date: day(video.published) })));
     if (channel) list.push({
@@ -77,7 +79,7 @@ export function WatchStage({ id, eyebrow, title, copy, channelId = "", videos }:
       embed: `${PLAYER}videoseries?list=UU${channel.slice(2)}`, watch: `https://www.youtube.com/channel/${channel}/videos`,
     });
     return list;
-  }, [videos, feed, channel]);
+  }, [videos, feed, channel, hidden]);
 
   if (!items.length) return null;
   const selected = items.find((item) => item.key === chosen) ?? items.find((item) => item.kind === "video") ?? items[0];

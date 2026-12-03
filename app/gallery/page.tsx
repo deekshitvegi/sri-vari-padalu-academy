@@ -15,6 +15,6 @@ export default async function GalleryPage() {
   return <>
     <PageHero {...content.pageHeroes.gallery} />
     <section id="page-content" className="gallery-page-section section-shell"><SectionHeading title="Photographs" /><GalleryExperience galleryImages={content.galleryImages} /></section>
-    <VideoGallery channelId={content.youtubeChannelId} videos={content.videos} />
+    <VideoGallery channelId={content.youtubeChannelId} videos={content.videos} hidden={content.hiddenChannelVideos} />
   </>;
 }

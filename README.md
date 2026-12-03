@@ -154,7 +154,8 @@ player (`app/components/watch-stage.tsx`). Its list holds, in order:
 3. Published **Performance** entries from the admin.
 4. Up to eight recent uploads from the channel's public feed, read by the site at
    `/api/youtube-feed` (no API key, kept for 15 minutes). Entries with no views
-   yet, such as scheduled or offline livestreams, are left out.
+   yet, such as scheduled or offline livestreams, are left out, as are uploads
+   hidden in the admin (by default, a silk shop's commercial on the channel).
 5. **All channel uploads**, the channel's uploads playlist.
 
 The first video is shown with its thumbnail and plays when pressed; choosing an
@@ -173,8 +174,12 @@ YouTube link (Watch, Share, Shorts or live-event links), give it a title, choose
 Performance or Livestream, set Visibility to Published and **Save changes**. Create
 or schedule broadcasts on YouTube first and enable embedding. The site does not
 start broadcasts. Move up/down changes the order, and Delete removes the website
-entry without deleting anything from YouTube. The Watch section's eyebrow, title
-and text are in the admin's homepage fields.
+entry without deleting anything from YouTube. Under **Channel videos on the
+website**, untick an upload to leave it out of the Watch list, or paste the link
+of an older one to hide it; **Show again** brings a hidden video back. Hidden
+videos stay on YouTube and in the channel's uploads playlist, which YouTube
+controls. The Watch section's eyebrow, title and text are in the admin's
+homepage fields.
 
 Local note: the Workers emulator used by `npm run dev` makes its own outbound
 requests. Where it cannot reach YouTube (for example behind a corporate proxy), the

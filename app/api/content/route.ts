@@ -1,6 +1,6 @@
 import { getSiteContent, saveSiteContent } from "../../content-store";
 import { requireAdminApi } from "../../admin-auth";
-import { channelValidationError, videoValidationError, youtubeChannelId } from "../../youtube";
+import { channelValidationError, hiddenVideoIds, videoValidationError, youtubeChannelId } from "../../youtube";
 import type { SiteContent } from "../../data";
 
 export const dynamic = "force-dynamic";
@@ -31,6 +31,7 @@ export async function PUT(request: Request) {
       ...payload.content,
       youtubeChannelId: payload.content.youtubeChannelId === undefined ? current.youtubeChannelId : youtubeChannelId(payload.content.youtubeChannelId) ?? "",
       videos: payload.content.videos ?? current.videos,
+      hiddenChannelVideos: payload.content.hiddenChannelVideos === undefined ? current.hiddenChannelVideos : hiddenVideoIds(payload.content.hiddenChannelVideos),
       navigation: current.navigation,
       header: current.header,
       footer: current.footer,

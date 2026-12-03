@@ -29,6 +29,16 @@ export function videoValidationError(videos: unknown): string | null {
   return null;
 }
 
+/**
+ * Channel uploads the academy chose to leave out of the Watch list, as video IDs. Links are reduced to
+ * their ID; anything else is dropped, and each ID is kept once.
+ */
+export function hiddenVideoIds(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  const ids = value.map((item) => typeof item !== "string" ? null : /^[\w-]{11}$/.test(item.trim()) ? item.trim() : youtubeVideoId(item));
+  return [...new Set(ids.filter((id): id is string => id !== null))].slice(0, 200);
+}
+
 export function youtubeChannelId(value: string): string | null {
   const input = value.trim();
   if (/^UC[\w-]{22}$/.test(input)) return input;

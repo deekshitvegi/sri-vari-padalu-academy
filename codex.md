@@ -208,6 +208,12 @@ Watch, teachers, class times, red closing.
   Watch, interior page heroes) stays maroon rather than black, and `--jasmine`
   moved from #efe7dd to the warmer ivory #f6eddc (opening, teachers, class
   times). Text contrast stays at 5.6:1 or more on both.
+- The owner asked to hide "Kanchipuram Mangala gowri silks commercial ad"
+  (jSfLCgxTmL8) from the channel list. `hiddenChannelVideos` holds hidden video
+  IDs; content saved before it existed gets the default list containing that
+  ad. The admin's **Channel videos on the website** list shows each recent
+  upload with a tick box and the same status the Watch list uses. YouTube's
+  uploads playlist cannot be filtered, so the ad remains inside it.
 
 Verification: lint, TypeScript and 15 tests; `tests/video-api-smoke.mjs`
 against the dev server; 28 interaction checks at 1440x900 and 390x844; the
