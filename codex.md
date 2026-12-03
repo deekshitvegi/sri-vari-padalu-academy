@@ -203,7 +203,11 @@ Watch, teachers, class times, red closing.
   Playwright routes instead. The preview artifact's CSP blocks YouTube frames,
   so the preview shows real titles and thumbnails and explains that videos play
   on the real site.
-- Colours were reviewed but not changed; see the answer given on 2026-12-03.
+- Colours: the owner approved keeping maroon and gold with two refinements.
+  `--night` moved from #12040a to #1c0710 so the dark run (chapters, globe,
+  Watch, interior page heroes) stays maroon rather than black, and `--jasmine`
+  moved from #efe7dd to the warmer ivory #f6eddc (opening, teachers, class
+  times). Text contrast stays at 5.6:1 or more on both.
 
 Verification: lint, TypeScript and 15 tests; `tests/video-api-smoke.mjs`
 against the dev server; 28 interaction checks at 1440x900 and 390x844; the
