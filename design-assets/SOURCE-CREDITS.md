@@ -62,11 +62,15 @@ The dancer is a real photographed adult performer. No generated or reconstructed
 - `public/academy/procession/*.webp`: six academy performance photos
   (`gallery-14`, `-17`, `-18`, `-20`, `-21`, `-24`) with backgrounds removed the
   same way. The dancers are unchanged.
-- `public/academy/temple/*.jpg`: a temple corridor (landscape and portrait), a
-  carved pillar, a sanctum doorway with an empty arch niche, and a close-up of
-  ankle bells, all generated with Higgsfield (GPT Image 2.6). They are an
-  atmospheric setting, not the academy's building; no people appear in them.
 - `public/academy/3d/ghungroo.webp` and `ghungroo.glb`: a generated photo of a
   ghungroo (GPT Image 2.6, transparent background) and a textured 3D model made
   from it with Meshy v7 image-to-3D through Higgsfield (textures re-encoded at
   1024px). The back of the model was inferred from a single front view.
+- `public/academy/3d/kuchipudi-plate.webp` and `kuchipudi-plate.glb` (a brass
+  plate with a small brass pot, as used in Kuchipudi's Tarangam) and
+  `tanpura.webp` and `tanpura.glb` (the drone instrument that accompanies
+  Carnatic singing), added 2026-12-03 the same way: a generated photo (GPT Image
+  2.6, transparent background) turned into a textured model with Meshy v7
+  image-to-3D, about 30,000 triangles each, textures re-encoded at 1024px. Their
+  backs were inferred from single views. They are illustrations of the objects,
+  not the academy's own instruments.
