@@ -69,8 +69,9 @@ academy photographs:
 2. **What we teach.** One pinned chapter per program, each with its own
    textured 3D object (a ghungroo for Bharatanatyam, the brass Tarangam plate
    and pot for Kuchipudi, a tanpura for Sangeetham), drawn in WebGL over a pool
-   of warm light, with the program's description, highlights, class-time link
-   and numbered steps (`app/components/discipline-chapters.tsx`). The first
+   of warm light, with the program's description, a line of highlights,
+   class-time link and numbered steps; the program's name links to its page
+   (`app/components/discipline-chapters.tsx`). The first
    object drops in while the section scrolls into view.
 3. **Procession.** Academy dancers cut out of their stage photographs walk
    toward the viewer as the page scrolls, ending with the last dancer in front.

@@ -177,7 +177,11 @@ Watch, teachers, class times, red closing.
   so there is no blank gap. Leaving objects spin away and shrink; copy
   crossfades one after another. A program without a model shows its photo.
   Long names: the copy headings are sized to their column (Bharatanatyam is
-  about 6.2em wide in Anton).
+  about 6.2em wide in Anton). The name is the link to its program page (the
+  owner chose this over a separate "Program details" link), and what students
+  learn is one plain line of small text with gold dots between the points (the
+  owner chose this over rounded boxes). Each dot is a character joined to the
+  words beside it, so a wrapped line never starts or ends with a dot.
 - Procession: pin length follows the number of dancers and ends as the last
   one arrives.
 - Gallery globe: starts as a formed sphere, flattens to the wall between 50% and

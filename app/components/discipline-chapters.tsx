@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useLayoutEffect, useRef } from "react";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import type { ClassTiming, Program } from "../data";
 import { classOptions } from "../class-options";
 import { MOTION_CHANGE_EVENT, afterLoader, markWebGLFailed, scenes, webglHeroEnabled } from "../motion";
@@ -206,12 +206,11 @@ export function DisciplineChapters({ programs, schedules, title }: { programs: P
           </figure>
           <div className="chapter-copy">
             <p className="chapter-eyebrow"><span>{String(index + 1).padStart(2, "0")}</span>{program.eyebrow}</p>
-            <h3 id={`chapter-${program.id}`}>{program.name}</h3>
+            <h3 id={`chapter-${program.id}`}><Link href={`/programs#${program.slug}`}>{program.name}</Link></h3>
             <p className="chapter-text">{program.description}</p>
             {program.highlights.length > 0 && <ul className="chapter-points">{program.highlights.slice(0, 4).map((item) => <li key={item}>{item}</li>)}</ul>}
             <div className="chapter-actions">
               <EnquiryLink className="button-link" programSlug={program.slug}>{count ? `See ${count} class ${count === 1 ? "time" : "times"}` : "Ask about class times"}<ArrowRight aria-hidden="true" /></EnquiryLink>
-              <Link className="text-link" href={`/programs#${program.slug}`}>Program details<ArrowUpRight aria-hidden="true" /></Link>
             </div>
           </div>
         </article>;
