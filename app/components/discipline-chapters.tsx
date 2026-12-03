@@ -6,7 +6,7 @@ import { useLayoutEffect, useRef } from "react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import type { ClassTiming, Program } from "../data";
 import { classOptions } from "../class-options";
-import { MOTION_CHANGE_EVENT, markWebGLFailed, scenes, webglHeroEnabled } from "../motion";
+import { MOTION_CHANGE_EVENT, afterLoader, markWebGLFailed, scenes, webglHeroEnabled } from "../motion";
 import { EnquiryLink } from "./enquiry-panel";
 
 type Three = typeof import("three");
@@ -175,10 +175,13 @@ export function DisciplineChapters({ programs, schedules, title }: { programs: P
       let cancelled = false;
       let dispose: (() => void) | undefined;
       stop = () => { cancelled = true; dispose?.(); };
-      Promise.all([import("three"), import("three/addons/loaders/GLTFLoader.js"), import("three/addons/environments/RoomEnvironment.js")])
-        .then(([THREE, gltf, room]) => createScene(THREE, { GLTFLoader: gltf.GLTFLoader, RoomEnvironment: room.RoomEnvironment }, holder, section, models.split("\n").map((url) => url || null), kinds.split("\n") as Kind[]))
-        .then((cleanup) => { if (cancelled) cleanup(); else dispose = cleanup; })
-        .catch((error: unknown) => { console.warn("The 3D objects could not start, so their photographs are shown.", error); markWebGLFailed(); if (!cancelled) delete section.dataset.gl; });
+      void afterLoader().then(() => {
+        if (cancelled) return;
+        Promise.all([import("three"), import("three/addons/loaders/GLTFLoader.js"), import("three/addons/environments/RoomEnvironment.js")])
+          .then(([THREE, gltf, room]) => createScene(THREE, { GLTFLoader: gltf.GLTFLoader, RoomEnvironment: room.RoomEnvironment }, holder, section, models.split("\n").map((url) => url || null), kinds.split("\n") as Kind[]))
+          .then((cleanup) => { if (cancelled) cleanup(); else dispose = cleanup; })
+          .catch((error: unknown) => { console.warn("The 3D objects could not start, so their photographs are shown.", error); markWebGLFailed(); if (!cancelled) delete section.dataset.gl; });
+      });
     };
     begin();
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");

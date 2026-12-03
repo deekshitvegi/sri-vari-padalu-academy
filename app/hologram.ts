@@ -1,5 +1,5 @@
 /**
- * The first-visit loader's hologram: the opening dancer drawn as tens of thousands of fine gold
+ * The first-visit loader's hologram: the opening dancer drawn as many thousands of fine gold
  * particles. While the count runs they swirl around the counter ring; when it reaches 100 they
  * stream out of the ring and settle into her figure, which shimmers, turns slightly in depth and
  * parts around the pointer. Drawn with plain WebGL so it starts before the rest of the page.
@@ -31,7 +31,7 @@ void main() {
   vec2 clip = pos / uRes * 2.0 - 1.0;
   gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
   vB = min(1.0, aInfo.x * (0.75 + 0.25 * sin(uTime * 3.0 + seed * 120.0)) * (0.3 + 0.9 * t));
-  gl_PointSize = (1.0 + aInfo.x * 1.4) * uDpr;
+  gl_PointSize = (1.3 + aInfo.x * 1.7) * uDpr;
 }`;
 
 const FRAGMENT = `
@@ -51,37 +51,47 @@ function compile(gl: WebGLRenderingContext, type: number, source: string) {
   return gl.getShaderParameter(shader, gl.COMPILE_STATUS) ? shader : null;
 }
 
-/** Picks particle homes from the cut-out: more where it is bright or has an edge, none where it is clear. */
+/**
+ * Picks particle homes from the cut-out: more where it is bright or has an edge, none where it is clear.
+ * One pass weighs every opaque pixel; particles are then drawn from the running total, so the cost
+ * stays small and predictable however many particles are asked for.
+ */
 function sample(image: HTMLImageElement, count: number, height: number) {
-  const sh = 360, sw = Math.max(1, Math.round(sh * image.naturalWidth / image.naturalHeight));
+  const sh = 240, sw = Math.max(3, Math.round(sh * image.naturalWidth / image.naturalHeight));
   const probe = document.createElement("canvas");
   probe.width = sw; probe.height = sh;
   const context = probe.getContext("2d", { willReadFrequently: true });
   if (!context) return null;
   context.drawImage(image, 0, 0, sw, sh);
   const data = context.getImageData(0, 0, sw, sh).data;
-  const lum = new Float32Array(sw * sh), alpha = new Float32Array(sw * sh);
-  for (let i = 0; i < sw * sh; i++) {
-    alpha[i] = data[i * 4 + 3] / 255;
-    lum[i] = (data[i * 4] * .3 + data[i * 4 + 1] * .59 + data[i * 4 + 2] * .11) / 255;
+  const lum = new Float32Array(sw * sh);
+  for (let i = 0; i < sw * sh; i++) lum[i] = (data[i * 4] * .3 + data[i * 4 + 1] * .59 + data[i * 4 + 2] * .11) / 255;
+  const pixels = new Uint32Array(sw * sh), edges = new Float32Array(sw * sh), totals = new Float32Array(sw * sh);
+  let found = 0, total = 0;
+  for (let y = 1; y < sh - 1; y++) for (let x = 1; x < sw - 1; x++) {
+    const i = y * sw + x;
+    if (data[i * 4 + 3] < 128) continue;
+    const edge = Math.min(1, (Math.abs(lum[i + 1] - lum[i - 1]) + Math.abs(lum[i + sw] - lum[i - sw])) * 3);
+    total += Math.min(1, .16 + lum[i] * .5 + edge * .6);
+    pixels[found] = i; edges[found] = edge; totals[found] = total; found++;
   }
+  if (!found) return null;
   const scale = height / sh;
   const homes = new Float32Array(count * 3), info = new Float32Array(count * 3);
-  let made = 0;
-  for (let tries = 0; made < count && tries < count * 60; tries++) {
-    const x = 1 + Math.floor(Math.random() * (sw - 2)), y = 1 + Math.floor(Math.random() * (sh - 2)), i = y * sw + x;
-    if (alpha[i] < .5) continue;
-    const edge = Math.min(1, (Math.abs(lum[i + 1] - lum[i - 1]) + Math.abs(lum[i + sw] - lum[i - sw])) * 3);
-    if (Math.random() > .16 + lum[i] * .5 + edge * .6) continue;
+  for (let made = 0; made < count; made++) {
+    // Binary search of the running total picks a pixel in proportion to its weight.
+    const target = Math.random() * total;
+    let low = 0, high = found - 1;
+    while (low < high) { const mid = (low + high) >> 1; if (totals[mid] < target) low = mid + 1; else high = mid; }
+    const i = pixels[low], x = i % sw, y = (i - x) / sw, edge = edges[low];
     homes[made * 3] = (x + Math.random() - sw / 2) * scale;
     homes[made * 3 + 1] = (y + Math.random() - sh / 2) * scale;
     homes[made * 3 + 2] = (lum[i] - .5) * 70 + (Math.random() - .5) * 24;
     info[made * 3] = Math.min(1, .35 + lum[i] * .6 + edge * .5 + (Math.random() < .05 ? .5 : 0));
     info[made * 3 + 1] = Math.random();
     info[made * 3 + 2] = Math.random() * .5;
-    made++;
   }
-  return { homes: homes.subarray(0, made * 3), info: info.subarray(0, made * 3), count: made };
+  return { homes, info, count };
 }
 
 /** Starts the hologram in its own canvas inside the container, or returns null where WebGL is unavailable. */
@@ -91,9 +101,10 @@ export function startHologram(container: HTMLElement, image: HTMLImageElement, r
   canvas.setAttribute("aria-hidden", "true");
   const gl = canvas.getContext("webgl", { antialias: false, alpha: true, premultipliedAlpha: true });
   if (!gl) return null;
-  const width = window.innerWidth, height = window.innerHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  // A capped resolution and a moderate particle count keep every frame light, even on phones.
+  const width = window.innerWidth, height = window.innerHeight, dpr = Math.min(window.devicePixelRatio || 1, 1.5);
   canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
-  const points = sample(image, width < 700 ? 20000 : 46000, Math.min(height * .8, width * 1.1 * image.naturalHeight / image.naturalWidth));
+  const points = sample(image, width < 700 ? 9000 : 18000, Math.min(height * .8, width * 1.1 * image.naturalHeight / image.naturalWidth));
   const vertex = compile(gl, gl.VERTEX_SHADER, VERTEX), fragment = compile(gl, gl.FRAGMENT_SHADER, FRAGMENT);
   const program = gl.createProgram();
   if (!points || !vertex || !fragment || !program) return null;

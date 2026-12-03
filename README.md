@@ -84,8 +84,10 @@ academy photographs:
 7. **Class times and the closing invitation.**
 
 On a first visit, a loader counts to 100 in a ring and the dancer forms out of
-tens of thousands of light particles (`app/hologram.ts`) before the curtain
-lifts. Moving between pages plays a curtain transition
+thousands of light particles (`app/hologram.ts`) before the curtain lifts. The
+particles start once the scroll scenes are built, and the 3D chapters and globe
+wait until the curtain has lifted (`afterLoader` in `app/motion.ts`), so nothing
+heavy competes with the loader; their photographs show until then. Moving between pages plays a curtain transition
 (`app/components/route-curtain.tsx`); enquiry links still open the enquiry
 drawer.
 

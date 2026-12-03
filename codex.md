@@ -707,6 +707,19 @@ interface details and accessibility, plus anti-slop, anti-ai-slop-writing,
 deslop and unslop-writing. Motion guidance was consulted while retaining native
 browser animation rather than adding another framework.
 
+## Loader smoothness, 2026-12-03
+
+The owner found the first-visit loader "lagging a lot" while the dancer formed.
+Measured on the production build with the CPU slowed 4x (software WebGL):
+4 fps and 5.4 s of main-thread blocking before, because three.js, the chapter
+models, the globe textures and the scroll-scene setup all ran during the
+particle animation. Now the 3D scenes wait for the curtain (`afterLoader`),
+the particles start after the scroll scenes are built, particle homes are
+sampled in one pass, the count is 18,000 (9,000 on phones) at a resolution
+capped at 1.5x, and the counter ring is measured only on resize. The particle
+phase then ran at about 40 fps on desktop and 57 on a phone viewport under the
+same slowdown, with the worst frame near 67 ms (from 1.6 s).
+
 ## Verification so far
 
 - The initial local site and all nine public routes responded with HTTP 200.

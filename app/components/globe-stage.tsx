@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { GalleryImage } from "../data";
-import { GLOBE_FLAT, MOTION_CHANGE_EVENT, markWebGLFailed, scenes, webglHeroEnabled } from "../motion";
+import { GLOBE_FLAT, MOTION_CHANGE_EVENT, afterLoader, markWebGLFailed, scenes, webglHeroEnabled } from "../motion";
 import { PhotoPreview } from "./photo-preview";
 
 type Three = typeof import("three");
@@ -209,10 +209,13 @@ export function GlobeStage({ images, title, copy }: { images: GalleryImage[]; ti
       let cancelled = false;
       let dispose: (() => void) | undefined;
       stop = () => { cancelled = true; dispose?.(); };
-      import("three")
-        .then((THREE) => createScene(THREE, holder, section, sources.split("\n")))
-        .then((cleanup) => { if (cancelled) cleanup(); else dispose = cleanup; })
-        .catch((error: unknown) => { console.warn("The gallery globe could not start in 3D, so flat cards are shown.", error); markWebGLFailed(); if (!cancelled) delete section.dataset.gl; });
+      void afterLoader().then(() => {
+        if (cancelled) return;
+        import("three")
+          .then((THREE) => createScene(THREE, holder, section, sources.split("\n")))
+          .then((cleanup) => { if (cancelled) cleanup(); else dispose = cleanup; })
+          .catch((error: unknown) => { console.warn("The gallery globe could not start in 3D, so flat cards are shown.", error); markWebGLFailed(); if (!cancelled) delete section.dataset.gl; });
+      });
     };
     begin();
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");

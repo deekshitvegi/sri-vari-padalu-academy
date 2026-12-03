@@ -89,18 +89,26 @@ export function RouteCurtain({ brand }: { brand: string }) {
     let frame = 0;
     let done = 0;
     let hologram: Hologram | null | undefined;
-    // The particles circle the counter ring until they stream out to form the dancer.
-    const ring = () => { const box = count?.getBoundingClientRect(); return box ? { x: box.left + box.width / 2, y: box.top + box.height / 2, r: box.width / 2 } : { x: innerWidth / 2, y: innerHeight / 2, r: 52 }; };
+    // The particles circle the counter ring until they stream out to form the dancer. The ring only
+    // moves when the window is resized, so it is measured then rather than on every frame.
+    let ringAt: { x: number; y: number; r: number } | null = null;
+    const measureRing = () => { const box = count?.getBoundingClientRect(); ringAt = box ? { x: box.left + box.width / 2, y: box.top + box.height / 2, r: box.width / 2 } : { x: innerWidth / 2, y: innerHeight / 2, r: 52 }; };
+    const forgetRing = () => { ringAt = null; };
+    window.addEventListener("resize", forgetRing);
+    const ring = () => { if (!ringAt) measureRing(); return ringAt!; };
     const ready = () => document.readyState === "complete";
     const step = () => {
       // The short minimum counts from the start of page load, so a slow start never adds waiting.
       const sinceLoad = performance.now();
-      const finished = (ready() && sinceLoad > 1100) || sinceLoad - started > 1800;
-      const value = finished ? 100 : Math.min(ready() ? 99 : 90, Math.round(sinceLoad / 11));
-      if (count) { count.textContent = String(value).padStart(3, "0"); count.style.setProperty("--done", String(value / 100)); }
-      if (hologram === undefined && portrait?.complete && portrait.naturalWidth) {
+      // The particles start once the scroll scenes are built (site-motion.tsx clears data-intro), so
+      // that one-off setup never freezes them; if it is slow, the count waits a little at 99.
+      if (hologram === undefined && root.dataset.intro !== "pending" && portrait?.complete && portrait.naturalWidth) {
         try { hologram = startHologram(curtain, portrait, ring); } catch { hologram = null; }
       }
+      const counted = (ready() && sinceLoad > 1100) || sinceLoad - started > 1800;
+      const finished = counted && (hologram !== undefined || sinceLoad - started > 2600);
+      const value = finished ? 100 : Math.min(ready() ? 99 : 90, Math.round(sinceLoad / 11));
+      if (count) { count.textContent = String(value).padStart(3, "0"); count.style.setProperty("--done", String(value / 100)); }
       if (finished) {
         // With the hologram, wait while the particles form the dancer, then lift.
         if (hologram) { hologram.form(); curtain.dataset.phase = "form"; }
@@ -113,7 +121,7 @@ export function RouteCurtain({ brand }: { brand: string }) {
     // The curtain takes about a second to lift; stop drawing once it has gone.
     const stopHologram = () => { hologram?.stop(); hologram = null; delete curtain.dataset.phase; };
     window.addEventListener(CURTAIN_LIFT_EVENT, () => window.setTimeout(stopHologram, 1400), { once: true });
-    return () => { cancelAnimationFrame(frame); window.clearTimeout(done); stopHologram(); };
+    return () => { cancelAnimationFrame(frame); window.clearTimeout(done); stopHologram(); window.removeEventListener("resize", forgetRing); };
   }, []);
 
   // The new page has rendered under the curtain: lift it before the browser paints.
