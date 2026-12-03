@@ -22,7 +22,7 @@ const previousDefaults: [path: string, previous: unknown[]][] = [
   ["home.heroEyebrow", ["West Marredpally · Secunderabad", "Classical arts · Secunderabad"]],
   ["home.heroTitle", ["A school for", "Rhythm,"]],
   ["home.heroAccent", ["classical arts", "revealed."]],
-  ["home.heroCopy", ["Learn Bharatanatyam, Kuchipudi and Carnatic music with the guidance of experienced teachers. Find a class, build your practice and make the tradition your own.", "Bharatanatyam, Kuchipudi, and Carnatic music taught with patience, precision, and respect for the traditions that shape them."]],
+  ["home.heroCopy", ["Weekly classes taught by Guru Smt. Nalla Rama Devi and the academy’s senior instructors. Choose a discipline, then use Find a class to see its batch times and send an enquiry.", "Learn Bharatanatyam, Kuchipudi and Carnatic music with the guidance of experienced teachers. Find a class, build your practice and make the tradition your own.", "Bharatanatyam, Kuchipudi, and Carnatic music taught with patience, precision, and respect for the traditions that shape them."]],
   ["home.manifestoEyebrow", ["Inside the academy", "A living tradition"]],
   ["home.manifestoTitle", ["Learning begins", "Ancient form."]],
   ["home.manifestoAccent", ["with practice", "Present tense."]],

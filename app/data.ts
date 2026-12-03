@@ -218,7 +218,7 @@ export const defaultSiteContent: SiteContent = {
   footer: { eyebrow: "", title: "Trial classes are available", ctaLabel: "Send an enquiry", ctaHref: "/contact", exploreLabel: "Pages", visitLabel: "Visit", copyright: "Sri Vari Padalu Academy" },
   managedPages: defaultManagedPages,
   home: {
-    heroEyebrow: "West Marredpally, Secunderabad", heroTitle: "Bharatanatyam, Kuchipudi", heroAccent: "and Carnatic music", heroCopy: "Weekly classes taught by Guru Smt. Nalla Rama Devi and the academy’s senior instructors. Choose a discipline, then use Find a class to see its batch times and send an enquiry.", realDancerImage: "/academy/hero/academy-maps-portrait.jpg", sculptureImage: "/academy/hero/portrait-cutout.webp",
+    heroEyebrow: "West Marredpally, Secunderabad", heroTitle: "Bharatanatyam, Kuchipudi", heroAccent: "and Carnatic music", heroCopy: "Weekly classes taught by Guru Smt. Nalla Rama Devi and the academy’s senior instructors. Choose a discipline to see what students learn, or use Find a class to see batch times and send an enquiry.", realDancerImage: "/academy/hero/academy-maps-portrait.jpg", sculptureImage: "/academy/hero/portrait-cutout.webp",
     manifestoEyebrow: "", manifestoTitle: "About the academy", manifestoAccent: "", manifestoCopy: "Students learn posture, footwork, rhythm and expression in weekly batches, and can stay after class hours to practise on their own. Senior students perform on stage, including at the academy’s annual day.",
     programsEyebrow: "", programsTitle: "What we teach", programsCopy: "Choose a program to see what students learn and how many class times it has.",
     archiveEyebrow: "", archiveTitle: "Our students on stage", archiveImage: "/academy/gallery/gallery-13.webp",

@@ -14,7 +14,6 @@
 .discipline-visual { position: relative; z-index: 1; margin: -16vw 0 0; min-width: 0; }
 .stage-dancer { position: relative; height: 58svh; min-height: 320px; }
 .stage-dancer img { translate: calc(var(--px) * 22px) calc(var(--py) * 10px); filter: drop-shadow(0 26px 34px rgb(23 7 9 / .35)); }
-.discipline-visual figcaption { position: absolute; right: 0; bottom: 8px; padding: 5px 10px; background: var(--ink); color: var(--jasmine); font-size: .66rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
 .discipline-copy { position: relative; z-index: 2; min-width: 0; padding: 22px 0 32px; }
 .stage-chip { display: inline-block; margin: 0 0 14px; padding: 5px 10px; background: var(--ink); color: var(--jasmine); font-size: .68rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
 .stage-chip.is-red { background: var(--red); color: #fff; }
@@ -25,9 +24,11 @@
 .discipline-actions .button-link { border-radius: 999px; padding-inline: 26px; color: #fff; background: var(--red); border-color: var(--red); font-weight: 600; }
 .discipline-actions .button-link:hover { background: #b0121f; border-color: #b0121f; }
 .discipline-tabs { position: relative; z-index: 2; order: -1; display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
-.discipline-tabs button { min-height: 44px; padding: 8px 14px; border: 0; background: var(--ink); color: var(--jasmine); font-size: .74rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; transition: background-color 180ms; }
-.discipline-tabs button[aria-selected="true"] { background: var(--red); color: #fff; }
-.discipline-tabs button:hover { background: #3a1a1c; }
+/* Each discipline link moves down to its chapter; the arrow drops on hover. */
+.discipline-tabs a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px; background: var(--ink); color: var(--jasmine); font-size: .74rem; font-weight: 600; letter-spacing: .08em; text-decoration: none; text-transform: uppercase; transition: background-color 180ms; }
+.discipline-tabs a svg { width: 14px; height: 14px; transition: transform 300ms var(--ease); }
+.discipline-tabs a:hover { background: var(--red); color: #fff; }
+.discipline-tabs a:hover svg { transform: translateY(3px); }
 .discipline-stage :focus-visible { outline: 2px solid var(--red); outline-offset: 4px; }
 .discipline-stage > .temple-border { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; }
 .stage-bars { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
@@ -45,7 +46,6 @@ html[data-intro="pending"] .stage-bars i { transform: none; }
   .stage-word-line { display: inline; }
   .discipline-visual { position: absolute; inset: 0; margin: 0; pointer-events: none; }
   .stage-dancer { position: absolute; left: 54%; bottom: 0; width: min(62vw, 820px); height: min(84svh, 880px); margin-left: calc(min(62vw, 820px) / -2); }
-  .discipline-visual figcaption { right: max(5vw, 18px); bottom: 7vh; }
   .discipline-copy { position: absolute; left: max(5vw, 18px); bottom: 6vh; width: min(34ch, 26vw); padding: 0; }
   .discipline-copy h1 { font-size: clamp(1.6rem, 2.3vw, 2.4rem); }
   .discipline-intro { font-size: .88rem; }

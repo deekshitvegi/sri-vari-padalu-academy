@@ -40,6 +40,8 @@ const IMAGE_BOXES = ".schedule-visual, .program-detail-image, .faculty-profile-i
 function build({ gsap, ScrollTrigger, Lenis }: Engine, main: HTMLElement, landOnHash: boolean) {
   const mm = gsap.matchMedia();
   let pendingHash = landOnHash;
+  /** Where to scroll to show a discipline chapter inside the pinned scene (set while it is pinned). */
+  let chapterTarget: ((target: Element) => number | null) | undefined;
   mm.add({ motion: "(prefers-reduced-motion: no-preference)", wide: "(min-width: 900px)", fine: "(pointer: fine)" }, (context) => {
     const { motion, wide, fine } = context.conditions as { motion: boolean; wide: boolean; fine: boolean };
     if (!motion) return;
@@ -50,10 +52,12 @@ function build({ gsap, ScrollTrigger, Lenis }: Engine, main: HTMLElement, landOn
     const footer = one(".site-footer", document);
 
     // Smooth wheel scrolling on mouse and trackpad. Dialogs and the menu keep native scrolling.
+    let smooth: InstanceType<typeof Lenis> | undefined;
     if (fine) {
       const lenis = new Lenis({ lerp: .09, prevent: (node) => document.body.style.overflow === "hidden" || Boolean(node.closest("dialog, .site-header, [data-lenis-prevent]")) });
       const tick = (time: number) => lenis.raf(time * 1000);
       lenis.on("scroll", ScrollTrigger.update);
+      smooth = lenis;
       gsap.ticker.add(tick);
       gsap.ticker.lagSmoothing(0);
       // A late Lenis timer would re-add its class after destroy; stopping first resets that state.
@@ -81,7 +85,7 @@ function build({ gsap, ScrollTrigger, Lenis }: Engine, main: HTMLElement, landOn
         .from(q(".stage-stripe", stage), { scaleX: 0, transformOrigin: "0% 50%", duration: 1, stagger: .1 }, .4)
         .from(q(".stage-dancer", stage), { yPercent: 16, opacity: 0, scale: .92, duration: 1.4 }, .5);
       if (words(stage).length) intro.from(words(one("h1", stage)), WORD_RISE, .7);
-      intro.from(q(".discipline-copy > :not(h1), .discipline-tabs button, .discipline-visual figcaption", stage), { y: 24, opacity: 0, duration: .9, stagger: .05 }, .9);
+      intro.from(q(".discipline-copy > :not(h1), .discipline-tabs a", stage), { y: 24, opacity: 0, duration: .9, stagger: .05 }, .9);
 
       // Scrolling away, the name spreads and fades, the dancer steps closer and the stripes slide out.
       gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: stage, start: "top top", end: "bottom top", scrub: true } })
@@ -155,53 +159,53 @@ function build({ gsap, ScrollTrigger, Lenis }: Engine, main: HTMLElement, landOn
     // Long statements light up one word at a time while scrolling through them.
     q("[data-highlight]").forEach((text) => gsap.fromTo(q(".word", text), { opacity: .14 }, { opacity: 1, ease: "none", stagger: .12, scrollTrigger: { trigger: text, start: "top 85%", end: "bottom 50%", scrub: .6 } }));
 
-    // The ghungroo: pinned while the 3D ghungroo (ghungroo-stage.tsx) drops into a pool of light and
-    // sways, with each discipline's label arriving in turn.
-    const ghungroo = one(".ghungroo-stage");
-    if (ghungroo) {
-      const labels = q(".ghungroo-specs li", ghungroo);
-      const step = .6 / Math.max(1, labels.length);
-      // Wide screens place up to three labels around the ghungroo; otherwise they take turns below it.
-      const spread = wide && labels.length <= 3;
-      ghungroo.dataset.live = spread ? "spread" : "stack";
-      const scene = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: ghungroo, start: "top top", end: "+=" + (150 + labels.length * 50) + "%", pin: true, scrub: .6, anticipatePin: 1, onUpdate: (self) => { scenes.ghungroo = self.progress; } } });
-      scene.fromTo(q(".ghungroo-glow", ghungroo), { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .3 }, 0)
-        .fromTo(q(".ghungroo-still", ghungroo), { opacity: 0, yPercent: -90, scale: .8, rotate: -18 }, { opacity: 1, yPercent: 0, scale: 1, rotate: 6, duration: .26, ease: "power3.out" }, 0)
-        .to(q(".ghungroo-still", ghungroo), { rotate: -6, duration: .6 }, .34);
-      labels.forEach((label, index) => {
-        const at = .3 + index * step;
-        scene.fromTo(label, { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: step * .3 }, at);
-        if (!spread && index < labels.length - 1) scene.to(label, { autoAlpha: 0, y: -30, duration: step * .25 }, at + step * .75);
+    // What students learn: the first object drops into a pool of light while the section scrolls into
+    // view, then the section pins and each discipline takes over in turn: its object (drawn in WebGL
+    // by discipline-chapters.tsx, or a photograph without it), its giant name, copy and class times.
+    const chapters = one(".chapters");
+    const chapterList = chapters ? q(".chapter", chapters) : [];
+    if (chapters && chapterList.length) {
+      const count = chapterList.length;
+      const steps = q(".chapter-steps i", chapters);
+      const stills = chapterList.map((chapter) => one(".chapter-object", chapter));
+      chapters.dataset.live = wide ? "wide" : "narrow";
+      gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: chapters, start: "top bottom", end: "top top", scrub: .6, onUpdate: (self) => { scenes.enter = self.progress; } } })
+        .fromTo(q(".chapters-glow", chapters), { opacity: 0, scale: .6 }, { opacity: 1, scale: 1 }, 0)
+        .fromTo(stills[0], { yPercent: -80, opacity: 0, rotate: -16, scale: .8 }, { yPercent: 0, opacity: 1, rotate: 5, scale: 1, ease: "power3.out" }, 0)
+        .fromTo(q(".chapter-word", chapterList[0]), { xPercent: 30, opacity: 0 }, { xPercent: 12, opacity: 1 }, .2)
+        .from(q(".chapter-copy > *", chapterList[0]), { y: 50, opacity: 0, stagger: .05, ease: "power2.out" }, .45);
+      gsap.set(chapterList.slice(1), { autoAlpha: 0 });
+      const scene = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: chapters, start: "top top", end: "+=" + count * 100 + "%", pin: true, scrub: .6, anticipatePin: 1, onUpdate: (self) => { scenes.chapters = self.progress; } } });
+      chapterList.forEach((chapter, index) => {
+        if (index) {
+          // One discipline's copy leaves before the next arrives, so the two never overlap.
+          scene.to(chapterList[index - 1], { autoAlpha: 0, y: -40, duration: .1 }, index - .2)
+            .fromTo(chapter, { autoAlpha: 0, y: 50 }, { autoAlpha: 1, y: 0, duration: .14 }, index - .06)
+            .fromTo(stills[index], { yPercent: -70, rotate: -14, scale: .85 }, { yPercent: 0, rotate: 5, scale: 1, duration: .2, ease: "power3.out" }, index - .06);
+        }
+        scene.fromTo(q(".chapter-word", chapter), { xPercent: 12 }, { xPercent: -12, duration: 1 }, index)
+          .to(stills[index], { rotate: -4, duration: .6 }, index + .25);
+        if (steps[index]) scene.fromTo(steps[index], { scaleX: 0 }, { scaleX: 1, duration: 1 }, index);
       });
-      scene.to({}, { duration: .1 }, .9);
-      cleanups.push(() => { delete ghungroo.dataset.live; scenes.ghungroo = 0; });
-    }
-
-    // About: the bell close-up drifts slowly behind the statement.
-    const about = one(".home-about");
-    if (about) gsap.fromTo(q(".home-about-bg", about), { scale: 1.25, yPercent: -6 }, { scale: 1.05, yPercent: 6, ease: "none", scrollTrigger: { trigger: about, start: "top bottom", end: "bottom top", scrub: true } });
-
-    // Program chapters: pinned in the temple; each program's scene, giant name, photo and details take
-    // over in turn while the numbered steps fill.
-    const temple = one(".temple");
-    const chapters = temple ? q(".temple-chapter", temple) : [];
-    if (temple && chapters.length) {
-      const steps = q(".temple-steps i", temple);
-      temple.dataset.live = "";
-      gsap.set(chapters, { autoAlpha: 0 });
-      gsap.set(chapters[0], { autoAlpha: 1 });
-      const scene = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: temple, start: "top top", end: "+=" + chapters.length * 90 + "%", pin: true, scrub: .6, anticipatePin: 1 } });
-      chapters.forEach((chapter, index) => {
-        if (index) scene.to(chapters[index - 1], { autoAlpha: 0, duration: .12 }, index - .06).to(chapter, { autoAlpha: 1, duration: .12 }, index - .06);
-        scene.fromTo(q(".temple-scene", chapter), { scale: 1.04 }, { scale: 1.22, duration: 1 }, index)
-          .fromTo(q(".temple-word", chapter), { yPercent: 40, opacity: 0 }, { yPercent: 0, opacity: 1, duration: .25 }, index + .04)
-          .fromTo(q(".temple-card", chapter), { opacity: 0, rotateY: -30, y: 40, transformPerspective: 900 }, { opacity: 1, rotateY: 0, y: 0, duration: .25 }, index + .1)
-          .fromTo(q(".temple-detail", chapter), { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .25 }, index + .14);
-        const niche = q(".temple-niche", chapter);
-        if (niche.length) scene.fromTo(niche, { opacity: 0 }, { opacity: 1, duration: .3 }, index + .2);
-        if (steps[index]) scene.fromTo(steps[index], { width: "0%" }, { width: "100%", duration: 1 }, index);
-      });
-      cleanups.push(() => { delete temple.dataset.live; });
+      // The opening's discipline links and the step links move to that discipline's chapter.
+      const reach = (index: number) => {
+        const trigger = scene.scrollTrigger;
+        return trigger ? trigger.start + (trigger.end - trigger.start) * Math.min(.98, (index + .3) / count) : null;
+      };
+      chapterTarget = (target) => { const index = chapterList.indexOf(target as HTMLElement); return index < 0 ? null : reach(index); };
+      const jump = (event: MouseEvent) => {
+        const link = (event.target as Element).closest?.<HTMLAnchorElement>("a[href^='#learn-']");
+        if (!link || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const target = document.getElementById(link.hash.slice(1));
+        const top = target ? chapterTarget?.(target) : null;
+        if (top == null) return;
+        event.preventDefault();
+        history.replaceState(null, "", link.hash);
+        if (smooth) smooth.scrollTo(top, { duration: 1.4 });
+        else window.scrollTo({ top, behavior: "smooth" });
+      };
+      document.addEventListener("click", jump);
+      cleanups.push(() => { document.removeEventListener("click", jump); chapterTarget = undefined; delete chapters.dataset.live; scenes.enter = 0; scenes.chapters = 0; });
     }
 
     // Procession: the academy's dancers stand in a line that walks toward the viewer while pinned.
@@ -362,7 +366,12 @@ function build({ gsap, ScrollTrigger, Lenis }: Engine, main: HTMLElement, landOn
     const target = pendingHash && location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
     pendingHash = false;
     if (target) {
-      const land = () => { target.scrollIntoView({ block: "start", behavior: "instant" }); ScrollTrigger.update(); return scrollY; };
+      const land = () => {
+        const top = chapterTarget?.(target);
+        if (top != null) window.scrollTo({ top, behavior: "instant" }); else target.scrollIntoView({ block: "start", behavior: "instant" });
+        ScrollTrigger.update();
+        return scrollY;
+      };
       let landed = land();
       // Web fonts can change heights after landing; land again unless the visitor has scrolled since.
       void document.fonts?.ready.then(() => { if (Math.abs(scrollY - landed) < 2) { ScrollTrigger.refresh(); landed = land(); } });

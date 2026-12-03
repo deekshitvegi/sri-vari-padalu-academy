@@ -64,19 +64,20 @@ academy photographs:
 
 1. **Opening.** The kneeling dancer, cut out of the owner's selected Maps
    portrait, stands in front of the academy's name in giant letters, revealed
-   by sliding bars. Discipline tabs (click/tap, arrow keys, Home and End) choose
-   which program **Find a class**, the single main action, opens.
-2. **Ghungroo.** A textured 3D ghungroo drops into a pool of warm light and
-   swings to rest while the disciplines arrive as labelled specs around it
-   (`app/components/ghungroo-stage.tsx`).
-3. **About.** The academy introduction over a macro shot of the bells.
-4. **Temple chapters.** Each program is a chapter in a temple setting with a
-   giant word, its photograph, highlights, class-time link and numbered steps.
-5. **Procession.** Academy dancers cut out of their stage photographs walk
-   across as the page scrolls.
-6. **Gallery globe.** The gallery photographs gather into a WebGL globe of
-   curved tiles and unroll into a wall (`app/components/globe-stage.tsx`).
-7. **Teachers, class times and the closing invitation.**
+   by sliding bars. A link for each discipline moves down to its chapter;
+   **Find a class**, the single main action, opens the enquiry drawer.
+2. **What we teach.** One pinned chapter per program, each with its own
+   textured 3D object (a ghungroo for Bharatanatyam, the brass Tarangam plate
+   and pot for Kuchipudi, a tanpura for Sangeetham), drawn in WebGL over a pool
+   of warm light, with the program's description, highlights, class-time link
+   and numbered steps (`app/components/discipline-chapters.tsx`). The first
+   object drops in while the section scrolls into view.
+3. **Procession.** Academy dancers cut out of their stage photographs walk
+   toward the viewer as the page scrolls, ending with the last dancer in front.
+4. **Gallery globe.** The gallery photographs tile a turning WebGL globe that
+   unrolls into a wall; each photograph then opens in a preview
+   (`app/components/globe-stage.tsx`, `app/components/photo-preview.tsx`).
+5. **Teachers, class times and the closing invitation.**
 
 On a first visit, a loader counts to 100 in a ring and the dancer forms out of
 tens of thousands of light particles (`app/hologram.ts`) before the curtain

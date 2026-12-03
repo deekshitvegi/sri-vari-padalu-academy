@@ -141,7 +141,7 @@ export function AdminEditor({ adminName, local }: { adminName: string; local: bo
             <ImageField label="Opening cut-out (same dancer, transparent background)" value={content.home.sculptureImage} onChange={(value) => update((d) => { d.home.sculptureImage = value; })} upload={upload} />
           </FieldGrid></AdminSection>
           <AdminSection title="Home page sections"><FieldGrid>
-            {(["manifestoEyebrow","manifestoTitle","manifestoAccent","manifestoCopy","programsEyebrow","programsTitle","programsCopy","archiveEyebrow","archiveTitle","scheduleEyebrow","scheduleTitle","scheduleCopy"] as const).map((key) => <Field key={key} wide={key.toLowerCase().includes("copy")} multiline={key.toLowerCase().includes("copy")} label={humanize(key)} value={content.home[key]} onChange={(value) => update((d) => { d.home[key] = value; })} />)}
+            {(["programsTitle","archiveEyebrow","archiveTitle","scheduleEyebrow","scheduleTitle","scheduleCopy"] as const).map((key) => <Field key={key} wide={key.toLowerCase().includes("copy")} multiline={key.toLowerCase().includes("copy")} label={humanize(key)} value={content.home[key]} onChange={(value) => update((d) => { d.home[key] = value; })} />)}
             <ImageField label="Archive image" value={content.home.archiveImage} onChange={(value) => update((d) => { d.home.archiveImage = value; })} upload={upload} />
             <ImageField label="Schedule image" value={content.home.scheduleImage} onChange={(value) => update((d) => { d.home.scheduleImage = value; })} upload={upload} />
           </FieldGrid></AdminSection>

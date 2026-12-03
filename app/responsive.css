@@ -87,7 +87,7 @@ main [id] { scroll-margin-top: var(--header-clearance); }
 @media (max-width: 380px) {
   .footer-grid { grid-template-columns: minmax(0,1fr); }
   .discipline-tabs { gap: 4px 12px; }
-  .discipline-tabs button { font-size: .8rem; }
+  .discipline-tabs a { padding-inline: 10px; font-size: .7rem; }
   .enquiry-progress { gap: 8px; }
   .enquiry-progress li { flex-direction: column; align-items: start; gap: 6px; font-size: .72rem; }
   .enquiry-summary { padding-right: 16px; }
