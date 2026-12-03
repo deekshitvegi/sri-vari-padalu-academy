@@ -49,3 +49,17 @@ test('accepts channel IDs and channel URLs for automatic uploads, rejects handle
   assert.equal(channelValidationError(channel), null);
   assert.ok(channelValidationError('not-a-channel'));
 });
+
+test('reads video ids, titles and dates from a channel uploads feed', async () => {
+  const { parseChannelFeed } = await import('../app/youtube.ts');
+  const feed = `<?xml version="1.0"?><feed><title>Channel</title>
+    <entry><yt:videoId>${id}</yt:videoId><title>Students&#39; performance &amp; arangetram</title><published>2025-06-02T10:00:00+00:00</published><media:group><media:community><media:statistics views="348"/></media:community></media:group></entry>
+    <entry><yt:videoId>not-an-id</yt:videoId><title>Broken</title></entry>
+    <entry><yt:videoId>${id}</yt:videoId><title>Duplicate</title><published>bad date</published></entry>
+    <entry><yt:videoId>Zz9_yY8-xX7</yt:videoId><title>Live Stream</title><published>bad date</published></entry></feed>`;
+  assert.deepEqual(parseChannelFeed(feed), [
+    { id, title: 'Students\' performance & arangetram', published: '2025-06-02T10:00:00+00:00', views: 348 },
+    { id: 'Zz9_yY8-xX7', title: 'Live Stream', published: '' },
+  ]);
+  assert.deepEqual(parseChannelFeed('<html>not a feed</html>'), []);
+});

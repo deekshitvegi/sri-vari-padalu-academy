@@ -42,3 +42,30 @@ export function youtubeChannelId(value: string): string | null {
 export function channelValidationError(value: unknown): string | null {
   return typeof value === "string" && (value === "" || youtubeChannelId(value)) ? null : "Use a YouTube channel ID (UC…) or its /channel/ link for automatic uploads.";
 }
+
+export type ChannelVideo = { id: string; title: string; published: string; views?: number };
+
+const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: "\"", apos: "'" };
+function decodeXml(text: string) {
+  return text.replace(/&(#x[\da-f]+|#\d+|\w+);/gi, (whole, code: string) => {
+    if (code[0] === "#") {
+      const point = code[1].toLowerCase() === "x" ? parseInt(code.slice(2), 16) : parseInt(code.slice(1), 10);
+      return Number.isFinite(point) && point > 0 && point <= 0x10ffff ? String.fromCodePoint(point) : whole;
+    }
+    return ENTITIES[code.toLowerCase()] ?? whole;
+  });
+}
+
+/** The entries of a channel's public uploads feed (youtube.com/feeds/videos.xml), newest first. */
+export function parseChannelFeed(xml: string): ChannelVideo[] {
+  const videos: ChannelVideo[] = [];
+  for (const [, entry] of xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)) {
+    const id = entry.match(/<yt:videoId>([\w-]{11})<\/yt:videoId>/)?.[1];
+    const title = entry.match(/<title>([\s\S]*?)<\/title>/)?.[1];
+    const published = entry.match(/<published>([^<]+)<\/published>/)?.[1] ?? "";
+    const views = entry.match(/<media:statistics views="(\d+)"/)?.[1];
+    if (!id || !title || videos.some((video) => video.id === id)) continue;
+    videos.push({ id, title: decodeXml(title).trim(), published: Number.isNaN(Date.parse(published)) ? "" : published, ...(views === undefined ? {} : { views: Number(views) }) });
+  }
+  return videos;
+}

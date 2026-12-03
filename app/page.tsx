@@ -6,6 +6,7 @@ import { ButtonLink, CTA, SectionHeading } from "./components/ui";
 import { DisciplineStage } from "./components/discipline-stage";
 import { DisciplineChapters } from "./components/discipline-chapters";
 import { GlobeStage } from "./components/globe-stage";
+import { WatchStage } from "./components/watch-stage";
 import { SplitWords } from "./components/split-words";
 import { BuilderPage, managedPageFor } from "./components/page-builder-renderer";
 import { ArchivePreview, HomeClassSchedule } from "./components/home-experiences";
@@ -40,6 +41,8 @@ export default async function Home() {
     </section>
 
     {galleryImages.length > 0 && <GlobeStage images={galleryImages.slice(0, 25)} title={gallery?.title || "Gallery"} copy={gallery?.copy} />}
+
+    <WatchStage id="watch" eyebrow={home.watchEyebrow} title={home.watchTitle || "Watch"} copy={home.watchCopy} channelId={content.youtubeChannelId} videos={content.videos} />
 
     <div className="home-paper">
       <section className="teachers" aria-labelledby="teachers-title">

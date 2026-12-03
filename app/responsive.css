@@ -23,7 +23,7 @@ main [id] { scroll-margin-top: var(--header-clearance); }
 .text-link { max-width: 100%; }
 .section-heading h2, .big-quote, .cta-glow h2, .footer-hero h2, .program-detail-copy h2, .faculty-profile h2 { overflow-wrap: break-word; }
 .forms-ledger, .program-detail-list, .gallery-page-section, .event-archive, .story-journey, .contact-section, .admission-steps { padding-block: var(--section-space); }
-.schedule-preview, .faculty-profiles, .admission-options, .video-section, .cta-section { padding-bottom: var(--section-space); }
+.schedule-preview, .faculty-profiles, .admission-options, .cta-section { padding-bottom: var(--section-space); }
 .program-detail, .faculty-profile { margin-bottom: var(--section-space); }
 .program-detail:last-child, .faculty-profile:last-child { margin-bottom: 0; }
 .page-hero { margin-top: var(--header-clearance); min-height: clamp(340px,55svh,560px); padding-block: clamp(48px,7vw,80px); }
@@ -75,7 +75,7 @@ main [id] { scroll-margin-top: var(--header-clearance); }
   .section-heading h2, .cta-glow h2 { font-size: clamp(1.75rem,7vw,2.4rem); }
   .page-hero-content h1 { font-size: clamp(2.1rem,9vw,2.8rem); }
   .faculty-answer > div { padding-left: 0; }
-  .contact-cards, .field-grid, .story-chapter, .video-grid { grid-template-columns: minmax(0,1fr); }
+  .contact-cards, .field-grid, .story-chapter { grid-template-columns: minmax(0,1fr); }
   .story-chapter { gap: 24px; }
   .story-chapter-image { height: clamp(300px,85vw,440px); }
   .steps-list { grid-template-columns: minmax(0,1fr); }

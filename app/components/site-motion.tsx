@@ -32,7 +32,7 @@ const CARDS = [
   ".section-copy", ".home-class-schedule",
   ".program-detail-copy", ".faculty-profile > div:last-child", ".story-chapter-copy", ".steps-list > li", ".steps-action",
   ".option-grid article", ".faq-list > *", ".event-card", ".forms-list article", ".about-note > p", ".contact-card", ".social-card",
-  ".video-card", ".builder-block", ".gallery-filters", ".gallery-status",
+  ".watch-eyebrow", ".watch-copy", ".watch-now", ".watch-list > li", ".builder-block", ".gallery-filters", ".gallery-status",
 ].join(", ");
 const IMAGE_BOXES = ".schedule-visual, .program-detail-image, .faculty-profile-image, .story-chapter-image";
 
@@ -299,6 +299,9 @@ function build({ gsap, ScrollTrigger, Lenis }: Engine, main: HTMLElement, landOn
       cleanups.push(() => { delete teachers.dataset.live; });
     }
 
+    // The video screen tilts up and grows into place, like a screen being raised.
+    q(".watch-screen").forEach((screen) => gsap.fromTo(screen, { scale: .8, rotateX: 22, opacity: .2, transformPerspective: 1400, transformOrigin: "50% 100%" }, { scale: 1, rotateX: 0, opacity: 1, ease: "power2.out", scrollTrigger: { trigger: screen, start: "top 96%", end: "top 45%", scrub: 1 } }));
+
     // Photos wipe open sideways, then drift inside their frames while scrolling.
     q(IMAGE_BOXES).forEach((box, index) => {
       gsap.fromTo(box, { clipPath: index % 2 ? "inset(0% 0% 0% 100%)" : "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.5, ease: "expo.inOut", clearProps: "clip-path", scrollTrigger: { trigger: box, start: "top 85%", once: true } });
@@ -328,7 +331,7 @@ function build({ gsap, ScrollTrigger, Lenis }: Engine, main: HTMLElement, landOn
     reveal(tiles, { opacity: 0, y: 120, z: -140, rotateX: -42, transformPerspective: 1100, transformOrigin: "50% 0%" }, "top 96%");
 
     // Fast scrolling bends photo cards; they spring straight when scrolling stops.
-    const benders = fine ? q(".gallery-tile, .story-chapter-image, .video-card, .event-card") : [];
+    const benders = fine ? q(".gallery-tile, .story-chapter-image, .event-card") : [];
     if (benders.length) {
       const bend = gsap.quickSetter(benders, "skewY", "deg");
       const clamp = gsap.utils.clamp(-5, 5);

@@ -141,7 +141,7 @@ export function AdminEditor({ adminName, local }: { adminName: string; local: bo
             <ImageField label="Opening cut-out (same dancer, transparent background)" value={content.home.sculptureImage} onChange={(value) => update((d) => { d.home.sculptureImage = value; })} upload={upload} />
           </FieldGrid></AdminSection>
           <AdminSection title="Home page sections"><FieldGrid>
-            {(["programsTitle","archiveEyebrow","archiveTitle","scheduleEyebrow","scheduleTitle","scheduleCopy"] as const).map((key) => <Field key={key} wide={key.toLowerCase().includes("copy")} multiline={key.toLowerCase().includes("copy")} label={humanize(key)} value={content.home[key]} onChange={(value) => update((d) => { d.home[key] = value; })} />)}
+            {(["programsTitle","archiveEyebrow","archiveTitle","watchEyebrow","watchTitle","watchCopy","scheduleEyebrow","scheduleTitle","scheduleCopy"] as const).map((key) => <Field key={key} wide={key.toLowerCase().includes("copy")} multiline={key.toLowerCase().includes("copy")} label={humanize(key)} value={content.home[key]} onChange={(value) => update((d) => { d.home[key] = value; })} />)}
             <ImageField label="Archive image" value={content.home.archiveImage} onChange={(value) => update((d) => { d.home.archiveImage = value; })} upload={upload} />
             <ImageField label="Schedule image" value={content.home.scheduleImage} onChange={(value) => update((d) => { d.home.scheduleImage = value; })} upload={upload} />
           </FieldGrid></AdminSection>
@@ -206,10 +206,10 @@ export function AdminEditor({ adminName, local }: { adminName: string; local: bo
         </Collection>}
 
         {section === "videos" && <>
-          <AdminSection title="YouTube performances and livestreams" copy="Paste a YouTube video, Share, Shorts, or live-event link. Published videos appear on the Gallery page; drafts stay hidden. Enable embedding in YouTube Studio. Schedule livestreams on YouTube first, then paste the event’s video link here.">
+          <AdminSection title="YouTube performances and livestreams" copy="Paste a YouTube video, Share, Shorts, or live-event link. Published videos appear in the homepage Watch section and on the Gallery page; drafts stay hidden. Enable embedding in YouTube Studio. Schedule livestreams on YouTube first, then paste the event’s video link here.">
             <a href="/gallery#videos" target="_blank" rel="noreferrer">View videos on the website <ExternalLink size={16} /></a>
           </AdminSection>
-          <AdminSection title="Automatic channel uploads" copy="Connect the academy’s channel once. YouTube keeps the uploads playlist current automatically. This does not automatically detect live broadcasts; add a livestream entry below to pin one here.">
+          <AdminSection title="Automatic channel uploads" copy="The academy’s channel is connected by default. Its latest uploads, the full uploads playlist and an Academy livestream player (which plays whatever the channel is broadcasting live) appear in the Watch section. To feature a scheduled broadcast at the top, add it below as a Livestream.">
             <button type="button" className="admin-add" onClick={async () => {
               setMessage("Connecting to YouTube…");
               try {
@@ -221,7 +221,7 @@ export function AdminEditor({ adminName, local }: { adminName: string; local: bo
               } catch (error) { setMessage(error instanceof Error ? error.message : "Could not connect channel."); }
             }}>Connect academy YouTube channel</button>
             <Field label="YouTube channel ID or /channel/ URL" value={content.youtubeChannelId} onChange={(v) => update((d) => { d.youtubeChannelId = v; })} />
-            <p>Find your channel ID in YouTube Studio → Settings → Channel → Advanced settings → Manage YouTube account → Advanced settings. Leave empty to hide automatic uploads.</p>
+            <p>Find your channel ID in YouTube Studio → Settings → Channel → Advanced settings → Manage YouTube account → Advanced settings. Clearing the field and saving returns to the academy’s own channel.</p>
             {youtubeChannelId(content.youtubeChannelId) && <YouTubePlayer url="" title="Automatic uploads preview" playlistId={`UU${youtubeChannelId(content.youtubeChannelId)!.slice(2)}`} />}
           </AdminSection>
           <Collection title="Videos" addLabel="Add YouTube video" onAdd={() => update((d) => d.videos.unshift({ id: uid("video"), title: "New performance", url: "", description: "", kind: "performance", published: false }))}>

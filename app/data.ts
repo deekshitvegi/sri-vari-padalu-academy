@@ -148,6 +148,9 @@ export type SiteContent = {
     scheduleTitle: string;
     scheduleCopy: string;
     scheduleImage: string;
+    watchEyebrow: string;
+    watchTitle: string;
+    watchCopy: string;
   };
   pageHeroes: Record<string, PageHeroContent>;
   about: { statement: string; statementAccent: string; purpose: string; image: string; imageLabel: string };
@@ -223,6 +226,7 @@ export const defaultSiteContent: SiteContent = {
     programsEyebrow: "", programsTitle: "What we teach", programsCopy: "Choose a program to see what students learn and how many class times it has.",
     archiveEyebrow: "", archiveTitle: "Our students on stage", archiveImage: "/academy/gallery/gallery-13.webp",
     scheduleEyebrow: "", scheduleTitle: "Class times", scheduleCopy: "Pick a program and a day, then choose a batch to enquire about it. Please confirm the batch with the academy before your first class.", scheduleImage: "/academy/hero/story-portrait.webp",
+    watchEyebrow: "Performances and livestreams", watchTitle: "Watch", watchCopy: "Play the academy’s performances and livestreams here. When the academy is broadcasting, choose Academy livestream to watch it live.",
   },
   pageHeroes: {
     about: { eyebrow: "", title: "About the academy", copy: "A classical dance and music school in West Marredpally, Secunderabad.", image: "/academy/gallery/gallery-13.webp", imageAlt: "Sri Vari Padalu Academy ensemble on stage" },
@@ -243,7 +247,9 @@ export const defaultSiteContent: SiteContent = {
   ] },
   contact: { introTitle: "Send an enquiry", introCopy: "Ask about classes, trial sessions or timings. The form opens a draft in your email app, which you then send." },
   cta: { eyebrow: "", title: "Book a trial class", copy: "Tell the academy what you would like to learn, and it will suggest a batch for your level and schedule.", label: "Send an enquiry", href: "/contact" },
-  programs, faculty, classTimings, events, galleryImages, videos: [], youtubeChannelId: "",
+  programs, faculty, classTimings, events, galleryImages, videos: [],
+  /* The academy's own channel (youtube.com/@nallaramadevissrivaripadal418). */
+  youtubeChannelId: "UCBgI1D0nn4HRUgV7CIjFOqQ",
   stories: [
     { id: "foundation", number: "01", title: "Foundation", copy: "Students begin with posture, basic rhythm and adavus, the steps every dance is built from.", image: "/academy/gallery/gallery-07.webp", icon: "footprints" },
     { id: "expression", number: "02", title: "Expression", copy: "Next come abhinaya (expression and gesture), the music, and telling a story through dance.", image: "/academy/gallery/gallery-18.webp", icon: "music" },

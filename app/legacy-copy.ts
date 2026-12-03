@@ -96,7 +96,8 @@ const previousDefaults: [path: string, previous: unknown[]][] = [
   ["events[annual-day-2025].time", ["6:00 PM – 9:00 PM"]],
   ["academy.description", ["Experience the grace, rhythm, and devotion of India’s most celebrated classical dance forms."]],
   ["header.brandSubtitle", ["Dance Academy"]],
-  ["header.ctaLabel", ["Join"]]
+  ["header.ctaLabel", ["Join"]],
+  ["youtubeChannelId", [""]]
 ];
 
 type Slot = { parent: Record<string, unknown>; key: string };

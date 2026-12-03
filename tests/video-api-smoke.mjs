@@ -21,8 +21,8 @@ try {
   assert.ok(html.includes(video.title), 'published performance renders');
   assert.ok(html.includes('Published livestream fixture'), 'published livestream renders');
   assert.ok(!html.includes('Private video draft fixture'), 'draft excluded from public HTML and RSC payload');
-  assert.ok(html.includes('Latest from the academy'), 'automatic uploads section renders');
-  assert.ok(html.includes(`UU${channel.slice(2)}`), 'uploads playlist derived from channel ID');
+  assert.ok(html.includes('All channel uploads') && html.includes('Academy livestream'), 'channel uploads and livestream render');
+  assert.ok(html.includes(channel), 'connected channel passed to the player');
   for (const route of ['/api/content', '/api/full-content']) {
     const bad = structuredClone(content); bad.videos[0].url = 'https://evil.example/embed/aB_cD-eF012';
     assert.equal((await put(bad, route)).status, 400);

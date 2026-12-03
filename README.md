@@ -77,9 +77,11 @@ academy photographs:
 4. **Gallery globe.** The gallery photographs tile a turning WebGL globe that
    unrolls into a wall; each photograph then opens in a preview
    (`app/components/globe-stage.tsx`, `app/components/photo-preview.tsx`).
-5. **Teachers.** Arched portrait cards form a deck; scrolling swings each card
+5. **Watch.** A video screen for the academy's YouTube channel
+   (`app/components/watch-stage.tsx`), described under YouTube below.
+6. **Teachers.** Arched portrait cards form a deck; scrolling swings each card
    away to bring the next teacher forward with their details.
-6. **Class times and the closing invitation.**
+7. **Class times and the closing invitation.**
 
 On a first visit, a loader counts to 100 in a ring and the dancer forms out of
 tens of thousands of light particles (`app/hologram.ts`) before the curtain
@@ -142,30 +144,42 @@ These are browser viewport checks, not certification on every physical device.
 
 ## YouTube performances and livestreams
 
-In `/admin`, choose **Media → YouTube videos**, then **Add YouTube video**.
-Paste the video's HTTPS YouTube link (Watch, Share, Shorts, or live-event links
-are supported), give it a title, and optionally add a description or broadcast
-time. Choose Performance or Livestream and set Visibility to Published, then
-**Save changes**. Published videos appear at `/gallery#videos`; drafts remain
-hidden. Move up/down changes their order, and Delete removes the website entry
-without deleting anything from YouTube. Older saved site content starts with
-an empty video collection.
+The homepage **Watch** section and the Gallery page's **Videos** section share one
+player (`app/components/watch-stage.tsx`). Its list holds, in order:
 
-Create or schedule the broadcast on YouTube first, enable embedding, and use
-its individual video link. The website does not start broadcasts or detect live
-status. Public or unlisted embeddable videos work; YouTube privacy, age, regional,
-and embedding restrictions still apply. Visitors load the privacy-enhanced
-YouTube player on demand, then use its playback controls. A Watch on YouTube
-link is available if embedded playback is unavailable. No YouTube API key is
-required. Gallery feed blocks in the owner’s visual builder also show videos.
+1. Published **Livestream** entries from the admin, featured first.
+2. **Academy livestream**, which embeds the channel's current live broadcast
+   (`embed/live_stream?channel=…`). While nothing is being broadcast, YouTube's
+   player says the video is unavailable; the note under the screen explains this.
+3. Published **Performance** entries from the admin.
+4. Up to eight recent uploads from the channel's public feed, read by the site at
+   `/api/youtube-feed` (no API key, kept for 15 minutes). Entries with no views
+   yet, such as scheduled or offline livestreams, are left out.
+5. **All channel uploads**, the channel's uploads playlist.
 
-For automatic uploads, use **Connect academy YouTube channel** in the same admin
-area, or paste its `UC…` channel ID, then save. The uploads playlist updates on
-YouTube automatically without an API key. The handle lookup reads public channel
-metadata and may require entering the channel ID manually if YouTube changes
-its page format or blocks access. Automatic live-status detection is separate;
-pin a scheduled broadcast using its individual video URL. Channel uploads
-embedding remains subject to YouTube availability and permissions.
+The first video is shown with its thumbnail and plays when pressed; choosing an
+item in the list plays it straight away. Nothing is loaded from YouTube until a
+visitor presses play: thumbnails come through `/api/youtube-thumbnail`, and the
+player is the privacy-enhanced `youtube-nocookie.com` embed. A **Watch on YouTube**
+link is always shown. YouTube privacy, age, regional and embedding restrictions
+still apply.
+
+The academy's channel (`UCBgI1D0nn4HRUgV7CIjFOqQ`, youtube.com/@nallaramadevissrivaripadal418)
+is connected by default. To use another channel, choose **Media → YouTube videos**
+in `/admin` and use **Connect academy YouTube channel** or paste its `UC…` channel ID;
+clearing the field and saving returns to the academy's channel. To feature a
+performance or a scheduled broadcast, choose **Add YouTube video**, paste its HTTPS
+YouTube link (Watch, Share, Shorts or live-event links), give it a title, choose
+Performance or Livestream, set Visibility to Published and **Save changes**. Create
+or schedule broadcasts on YouTube first and enable embedding. The site does not
+start broadcasts. Move up/down changes the order, and Delete removes the website
+entry without deleting anything from YouTube. The Watch section's eyebrow, title
+and text are in the admin's homepage fields.
+
+Local note: the Workers emulator used by `npm run dev` makes its own outbound
+requests. Where it cannot reach YouTube (for example behind a corporate proxy), the
+feed and thumbnails stay empty locally while the livestream and playlist items
+still work in the browser.
 
 With the local development server running, `node tests/video-api-smoke.mjs`
 checks video persistence, draft privacy, automatic playlist configuration, both

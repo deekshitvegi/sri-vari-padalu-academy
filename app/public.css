@@ -254,23 +254,12 @@ h1, h2, h3 { text-wrap: balance; }
 .motion-toggle:hover { color: var(--paper); border-color: var(--paper); }
 .motion-toggle:disabled { cursor: default; opacity: .8; }
 
-.video-section { padding-bottom: 104px; }
-.video-section > h2 { font: 500 clamp(2rem,3.4vw,3rem)/1.15 var(--display); letter-spacing: -.01em; margin: 0 0 16px; }
-.video-section > p:not(.kicker) { color: var(--muted); }
-.video-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 32px; margin-top: 32px; }
-.video-card { min-width: 0; border: 1px solid var(--line); }
-.video-card-copy { padding: 28px; overflow-wrap: anywhere; }
-.video-card-copy h3 { font: 28px/1.2 var(--display); margin: 0 0 16px; }
-.video-card-copy p { color: var(--muted); white-space: pre-line; }
-.video-card-copy a { display: inline-block; min-height: 44px; text-decoration: underline; text-underline-offset: 6px; font-size: .85rem; }
 .youtube-player { aspect-ratio: 16/9; width: 100%; color: var(--on-dark); background: var(--maroon); }
 .youtube-player iframe { width: 100%; height: 100%; display: block; border: 0; }
 .youtube-player button { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; border: 0; color: inherit; background: transparent; }
 .youtube-player button:hover { background: #4a1d26; }
 .youtube-player button svg { width: 36px; height: 36px; }
 .youtube-player button small { color: var(--on-dark-muted); }
-.video-uploads { max-width: 960px; margin-top: 32px; }
-.video-help { font-size: .85rem; margin-top: 24px; }
 .video-order-actions { display: flex; gap: 16px; margin-top: 16px; }
 .video-order-actions button { padding: 8px 16px; }
 
@@ -354,8 +343,6 @@ h1, h2, h3 { text-wrap: balance; }
   .footer-hero { padding-bottom: 32px; }
   .footer-bottom { flex-direction: column; gap: 16px; align-items: start; }
   .motion-toggle { margin-top: 0; }
-  .video-grid { grid-template-columns: 1fr; }
-  .video-section { padding-bottom: 72px; }
 }
 @media (max-width: 380px) {
   .steps-list { grid-template-columns: 1fr; }
