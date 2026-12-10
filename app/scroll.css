@@ -11,7 +11,7 @@ html.lenis { scroll-behavior: auto !important; }
 /* Before scripts load, the opening stays hidden so it does not flash before animating.
    The inline script in app/layout.tsx clears this after 2.5 seconds even if scripts fail. */
 html[data-intro="pending"] { scroll-behavior: auto; }
-html[data-intro="pending"] :is(.page-hero-content > *, .page-hero-image) { opacity: 0; }
+html[data-intro="pending"] :is(.page-hero-content > *, .page-hero-image, .founder-top-copy > *, .founder-top-portrait, .founder-top .founder-quote) { opacity: 0; }
 
 /* Page transition curtain (route-curtain.tsx). Temple borders edge its top and bottom. */
 .route-curtain { position: fixed; inset: 0; z-index: 300; display: grid; place-items: center; background: var(--maroon-deep); transform: translateY(calc(100% + 24px)); pointer-events: none; }

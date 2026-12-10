@@ -91,7 +91,7 @@ function founderContent(saved: unknown): SiteContent["founder"] {
   return {
     facultyId: text("facultyId"), name: text("name"), role: text("role"), arts: text("arts"), image: text("image"),
     quote: text("quote"), quoteTelugu: text("quoteTelugu"), summary: text("summary"),
-    figures: strings(value.figures) ?? [...base.figures], sections,
+    sections,
   };
 }
 

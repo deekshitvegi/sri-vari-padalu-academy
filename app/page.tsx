@@ -10,7 +10,7 @@ import { WatchStage } from "./components/watch-stage";
 import { SplitWords } from "./components/split-words";
 import { BuilderPage, managedPageFor } from "./components/page-builder-renderer";
 import { ArchivePreview, HomeClassSchedule } from "./components/home-experiences";
-import { FounderFeature } from "./components/founder-feature";
+import { FounderWords } from "./components/founder-feature";
 
 export const dynamic = "force-dynamic";
 
@@ -47,9 +47,9 @@ export default async function Home() {
 
     <WatchStage id="watch" eyebrow={home.watchEyebrow} title={home.watchTitle || "Watch"} copy={home.watchCopy} channelId={content.youtubeChannelId} videos={content.videos} hidden={content.hiddenChannelVideos} />
 
-    <FounderFeature founder={founder} />
-
     <div className="home-paper">
+      <FounderWords founder={founder} />
+
       {gurus.length > 0 && <section className="teachers" aria-labelledby="teachers-title">
         <div className="teachers-pin">
           <div className="teachers-head"><h2 id="teachers-title"><SplitWords text="Our Gurus" chars /></h2><Link className="text-link" href="/faculty">About our Gurus<ArrowRight aria-hidden="true" /></Link></div>

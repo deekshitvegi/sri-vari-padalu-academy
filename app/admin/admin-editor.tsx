@@ -184,13 +184,12 @@ export function AdminEditor({ adminName, local }: { adminName: string; local: bo
         </Collection>}
 
         {section === "founder" && <>
-          <AdminSection title="Founder" copy="Shown on the home page before the Gurus and on her own page (/founder). Her Faculty entry is shown first among the home page Gurus."><FieldGrid>
+          <AdminSection title="Founder" copy="Her quote, role and short story appear on the home page just before the Gurus; everything here appears on her own page (/founder). Her Faculty entry is shown first among the home page Gurus."><FieldGrid>
             <Field label="Name" value={content.founder.name} onChange={(v) => update((d) => { d.founder.name = v; })} /><Field label="Role" value={content.founder.role} onChange={(v) => update((d) => { d.founder.role = v; })} />
             <Field label="Art forms" value={content.founder.arts} onChange={(v) => update((d) => { d.founder.arts = v; })} /><SelectField label="Her Faculty entry" value={content.founder.facultyId} options={["", ...content.faculty.map((member) => member.id)]} onChange={(v) => update((d) => { d.founder.facultyId = v; })} />
             <ImageField label="Portrait" value={content.founder.image} onChange={(v) => update((d) => { d.founder.image = v; })} upload={upload} />
             <Field wide multiline label="Quote (English)" value={content.founder.quote} onChange={(v) => update((d) => { d.founder.quote = v; })} /><Field wide multiline label="Quote (Telugu)" value={content.founder.quoteTelugu} onChange={(v) => update((d) => { d.founder.quoteTelugu = v; })} />
             <Field wide multiline label="Short story (home page)" value={content.founder.summary} onChange={(v) => update((d) => { d.founder.summary = v; })} />
-            <Field wide multiline label="Figures (one per line: number|label)" value={content.founder.figures.join("\n")} onChange={(v) => update((d) => { d.founder.figures = v.split("\n"); })} />
           </FieldGrid></AdminSection>
           <Collection title="Her story (chapters on /founder)" addLabel="Add chapter" onAdd={() => update((d) => d.founder.sections.push({ id: uid("founder"), title: "New chapter", body: "", items: [] }))}>
             {content.founder.sections.map((item, index) => <RecordCard key={item.id} title={item.title || "Untitled chapter"} onDelete={() => confirmDelete("chapter", () => update((d) => d.founder.sections.splice(index, 1)))}><FieldGrid>

@@ -11,8 +11,20 @@
 }
 @media (max-height: 560px) and (min-width: 560px) { .page-hero { min-height: 0; } .page-hero-content h1 { font-size: clamp(2.4rem,5.4vw,3.6rem); } }
 
-/* The founder's page (founder/page.tsx): after her stage, her story in numbered chapters on paper.
-   On wide screens each chapter's title stays in view beside its text. */
+/* The founder's page (founder/page.tsx) opens on paper with her name, role and story beside her
+   portrait, then her words (styled with the home page's, home.css); her story follows in numbered
+   chapters. On wide screens each chapter's title stays in view beside its text. */
+.founder-top { display: grid; gap: clamp(28px, 4vw, 48px); padding-block: calc(var(--header-clearance) + clamp(24px, 6vh, 72px)) 0; }
+.founder-top h1 { margin: 0; color: var(--ink); font: 300 clamp(3rem, 7vw, 7.2rem)/.95 var(--display); letter-spacing: -.045em; }
+.founder-top .founder-role { margin-top: 22px; }
+.founder-top-summary { max-width: 56ch; margin: 18px 0 0; color: var(--ink-2); font-size: 1.05rem; line-height: 1.8; }
+.founder-top-portrait { margin: 0; }
+.founder-top-portrait img { display: block; width: 100%; height: auto; border-radius: 4px; }
+.founder-top .founder-quote { margin-top: clamp(16px, 4vh, 48px); }
+@media (min-width: 900px) {
+  .founder-top { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: clamp(40px, 6vw, 96px); align-items: end; }
+  .founder-top .founder-quote { grid-column: 1 / -1; }
+}
 .founder-story { padding-block: clamp(72px, 11vh, 140px) clamp(40px, 7vh, 88px); }
 .founder-chapter { display: grid; gap: 18px 56px; padding-block: clamp(40px, 6vh, 64px); border-top: 1px solid var(--line); }
 .founder-chapter:first-child { padding-top: 0; border-top: 0; }

@@ -750,6 +750,12 @@ and for the academy's group photographs. Done:
   screenshots the owner sent, at about 1250 pixels wide. Replace them with the
   originals when the academy sends them. Her portrait (`rama-devi.webp`,
   714×578) is also soft at the size the founder section shows it.
+- The owner said the first founder section "looks like AI slop" (a dark stage,
+  giant capitals, a big quote mark with a gold rule, counting figures, a gold
+  pill). It is now a plain pull quote on the paper before the Gurus, with her
+  name, role and story beneath, and her portrait is left to the Gurus deck
+  right after it. Her page opens the same quiet way. The figures were removed
+  from the content model and the admin.
 
 ## Verification so far
 

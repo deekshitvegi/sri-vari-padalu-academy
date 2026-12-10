@@ -1,7 +1,7 @@
 import Image from "next/image";
 import type { Metadata } from "next";
 import { getPublicSiteContent } from "../content-store";
-import { FounderFeature } from "../components/founder-feature";
+import { FounderIntro } from "../components/founder-feature";
 import { SplitWords } from "../components/split-words";
 
 export const metadata: Metadata = { title: "Our founder", description: "Dr. Nalla Rama Devi, founder of Sri Vari Padalu Academy: her training, gurus, performances and awards." };
@@ -13,13 +13,13 @@ function LedgerItem({ item }: { item: string }) {
   return <li>{at > 0 ? <><strong>{item.slice(0, at)}</strong><span>{item.slice(at + 2)}</span></> : <span>{item}</span>}</li>;
 }
 
-/** The founder's own page: her portrait and words, then her story in numbered chapters from her biography. */
+/** The founder's own page: her name, portrait and words, then her story in numbered chapters from her biography. */
 export default async function FounderPage() {
   const content = await getPublicSiteContent();
   const { founder } = content;
   const family = content.galleryImages.find((image) => image.orientation === "wide");
   return <>
-    <FounderFeature founder={founder} page />
+    <FounderIntro founder={founder} />
     <div id="page-content" className="founder-story section-shell">
       {founder.sections.filter((section) => section.title && (section.body || section.items.length)).map((section, index) => <section className="founder-chapter" key={section.id} aria-labelledby={`founder-${section.id}`}>
         <div className="founder-chapter-head">

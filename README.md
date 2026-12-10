@@ -80,13 +80,13 @@ academy photographs:
    (`app/components/globe-stage.tsx`, `app/components/photo-preview.tsx`).
 5. **Watch.** A video screen for the academy's YouTube channel
    (`app/components/watch-stage.tsx`), described under YouTube below.
-6. **Founder.** Dr. Nalla Rama Devi on a dark stage: her portrait in a temple
-   arch that opens as the section arrives, her words in English and Telugu, a
-   short story, figures that count up and a link to her own page, `/founder`,
-   which tells her whole story in numbered chapters from her biography
-   (`app/components/founder-feature.tsx`, `app/founder/page.tsx`). Edit both in
-   **Learning → Founder**; the quote there is a placeholder until she sends her
-   exact words.
+6. **Founder.** On the jasmine paper after Watch: Dr. Nalla Rama Devi's words
+   set large in English with the Telugu beneath, signed with her name and role,
+   a short story and a link to her own page, `/founder`. That page opens with
+   her name, story and portrait, then her words, then her whole story in
+   numbered chapters from her biography (`app/components/founder-feature.tsx`,
+   `app/founder/page.tsx`). Edit both in **Learning → Founder**; the quote there
+   is a placeholder until she sends her exact words.
 7. **Our Gurus.** Arched portrait cards form a deck; scrolling swings each card
    away to bring the next guru forward with their details. All three are shown,
    with the founder's Faculty entry always first.

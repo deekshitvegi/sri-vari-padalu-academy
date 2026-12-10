@@ -39,7 +39,7 @@ const CARDS = [
   ".program-detail-copy", ".faculty-profile > div:last-child", ".story-chapter-copy", ".steps-list > li", ".steps-action",
   ".option-grid article", ".faq-list > *", ".event-card", ".forms-list article", ".about-note > p", ".contact-card", ".social-card",
   ".watch-eyebrow", ".watch-copy", ".watch-now", ".watch-list > li", ".builder-block", ".gallery-filters", ".gallery-status",
-  ".founder-chapter-body > p", ".founder-ledger > li", ".founder-family",
+  ".founder-words-story", ".founder-chapter-body > p", ".founder-ledger > li", ".founder-family",
 ].join(", ");
 const IMAGE_BOXES = ".schedule-visual, .program-detail-image, .faculty-profile-image, .story-chapter-image";
 
@@ -271,40 +271,11 @@ function build({ gsap, ScrollTrigger, Lenis }: Engine, main: HTMLElement, landOn
       cleanups.push(() => { delete globe.dataset.live; delete globe.dataset.flat; scenes.globe = 0; globeTiles.forEach((tile) => { tile.style.removeProperty("transform"); tile.style.removeProperty("width"); tile.style.removeProperty("height"); }); });
     }
 
-    // The founder: her arch opens from the floor like a lit doorway and the light behind her swells; her
-    // words follow, and the figures count up once. On the home page this happens as the section scrolls
-    // in; her own page (.founder-intro) opens with it, her name assembling letter by letter. The count is
-    // drawn by CSS from --count (home.css), so the numbers React rendered are never rewritten.
-    const founderSection = one(".founder");
-    if (founderSection) {
-      const arch = one(".founder-arch", founderSection);
-      const portrait = arch ? q("img", arch) : [];
-      const halo = q(".founder-halo", founderSection);
-      const closed = { clipPath: "inset(100% 0% 0% 0% round 999px 999px 20px 20px)" };
-      const open = { clipPath: "inset(0% 0% 0% 0% round 999px 999px 20px 20px)" };
-      const opening = founderSection.classList.contains("founder-intro");
-      if (opening) {
-        intro.fromTo(q("h1 .char", founderSection), SCATTERED, { ...ASSEMBLED, duration: 1.6, ease: "power3.out", stagger: { each: .02, from: "random" } }, .1)
-          .fromTo(arch, closed, { ...open, duration: 1.6, ease: "expo.inOut" }, .2)
-          .fromTo(portrait, { scale: 1.3 }, { scale: 1, duration: 2.4 }, .2)
-          .fromTo(halo, { opacity: 0, scale: .5 }, { opacity: 1, scale: 1, duration: 1.8 }, .6)
-          .from(q(".founder-kicker, .founder-role, .founder-quote, .founder-summary, .founder-figures", founderSection), { y: 40, opacity: 0, duration: 1, stagger: .1 }, .9);
-      } else {
-        gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: founderSection, start: "top 85%", end: "center 60%", scrub: .6 } })
-          .fromTo(arch, closed, { ...open, ease: "power2.out" }, 0)
-          .fromTo(portrait, { scale: 1.3 }, { scale: 1 }, 0)
-          .fromTo(halo, { opacity: 0, scale: .5 }, { opacity: 1, scale: 1 }, .1);
-        gsap.from(q(".founder-role, .founder-quote, .founder-summary, .founder-figures, .founder-link", founderSection), { y: 40, opacity: 0, duration: 1, stagger: .1, ease: EASE, scrollTrigger: { trigger: founderSection, start: "top 45%", once: true } });
-      }
-      q("dd[data-count]", founderSection).forEach((figure) => {
-        const counter = { value: 0 };
-        const show = () => figure.style.setProperty("--count", String(Math.round(counter.value)));
-        // Until it starts, the figure shows its real number; it counts from 0 as it comes into view.
-        const count: Vars = { value: Number(figure.dataset.count), duration: 1.6, ease: "power2.out", onStart: () => { show(); figure.dataset.counting = ""; }, onUpdate: show, onComplete: () => { delete figure.dataset.counting; } };
-        if (opening) intro.to(counter, count, 1.3);
-        else gsap.to(counter, { ...count, scrollTrigger: { trigger: figure, start: "top bottom", once: true } });
-        cleanups.push(() => { delete figure.dataset.counting; figure.style.removeProperty("--count"); });
-      });
+    // Her own page opens like the other pages: her name rises word by word, then the rest follows.
+    const founderTop = one(".founder-top");
+    if (founderTop) {
+      intro.from(words(one("h1", founderTop)), WORD_RISE, .2)
+        .from(q(".founder-top-copy > :not(h1), .founder-top-portrait, .founder-top .founder-quote", founderTop), { y: 30, opacity: 0, duration: 1, stagger: .08 }, .5);
     }
 
     // Homepage teachers: a deck of arched portraits. Scrolling swings each card away, the next one

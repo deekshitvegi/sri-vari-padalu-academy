@@ -36,9 +36,9 @@ export type FacultyMember = {
 /** One part of the founder's story. Each list item reads "Name: detail" (the name is shown in bold). */
 export type FounderSection = { id: string; title: string; body: string; items: string[] };
 
-/** The founder, featured on the home page and on her own page (/founder). */
+/** The founder: her words open the home page Gurus section, and her own page (/founder) tells her story. */
 export type FounderContent = {
-  /** Her entry in the faculty list, which the home page Gurus deck leaves out. */
+  /** Her entry in the faculty list, shown first in the home page Gurus deck. */
   facultyId: string;
   name: string;
   role: string;
@@ -47,8 +47,6 @@ export type FounderContent = {
   quote: string;
   quoteTelugu: string;
   summary: string;
-  /** Short facts shown large on the home page: "number|label". */
-  figures: string[];
   sections: FounderSection[];
 };
 
@@ -227,7 +225,6 @@ export const founder: FounderContent = {
   quote: "Dance is not only for children and young people. Anyone can learn it, at any age.",
   quoteTelugu: "నాట్యం పిల్లలకు, యువతకు మాత్రమే కాదు. ఏ వయసు వారైనా నేర్చుకోవచ్చు.",
   summary: "She began Bharatanatyam at four in a village in Khammam District, walking long distances to her lessons, and gave her first solo performance at ten. She went on to master Kuchipudi, earned a Doctorate in Bharatanatyam, and left a corporate career to found Sri Vari Padalu Academy, where she teaches children and adults.",
-  figures: ["4|Her age when she began Bharatanatyam", "10|Her age at her first solo performance", "2|Classical dance forms she performs", "8|Countries abroad where she has performed"],
   sections: [
     { id: "early-life", title: "Early life and training", body: "Rama Devi was born in a small village in Khammam District, Telangana, and began learning Bharatanatyam at the age of four from Smt. Girija Devi. Her parents, Smt. Mallikamba and Shri Srinivas Garu, encouraged her from the start. Seeing her dedication and her family's circumstances, her guru taught her free of charge, and she walked long distances every day to reach her lessons.\n\nShe gave her first solo performance at the age of ten. She went on to train under Smt. Sithamahalakshmi Garu, Smt. Anuja Garu and Smt. Rajeshwari Sainath Garu, and later shared the stage with them in Bharatanatyam recitals. She learned Kuchipudi from Smt. Dr. P. Rama Devi Garu and performs both dance forms.\n\nShe passed the Bharatanatyam certification exam of Potti Sriramulu Telugu University, Hyderabad, as the top ranker, under Guru Smt. Dr. Hema Garu. The Universal Development Council (registered under NITI Aayog, Government of India) conferred on her a Doctorate in Bharatanatyam for her contribution to classical dance.", items: [] },
     { id: "gurus", title: "Her gurus", body: "", items: ["Smt. Girija Devi: her first guru, from the age of four", "Smt. Sithamahalakshmi Garu: Bharatanatyam", "Smt. Anuja Garu: Bharatanatyam", "Smt. Rajeshwari Sainath Garu: Bharatanatyam", "Smt. Dr. P. Rama Devi Garu: Kuchipudi", "Guru Smt. Dr. Hema Garu: Bharatanatyam certification, Potti Sriramulu Telugu University"] },
