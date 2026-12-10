@@ -88,8 +88,8 @@ academy photographs:
    **Learning → Founder**; the quote there is a placeholder until she sends her
    exact words.
 7. **Our Gurus.** Arched portrait cards form a deck; scrolling swings each card
-   away to bring the next guru forward with their details. The founder's Faculty
-   entry is left out here (she has her own section) but stays on `/faculty`.
+   away to bring the next guru forward with their details. All three are shown,
+   with the founder's Faculty entry always first.
 8. **Class times and the closing invitation.**
 
 On a first visit, a loader counts to 100 in a ring and the dancer forms out of

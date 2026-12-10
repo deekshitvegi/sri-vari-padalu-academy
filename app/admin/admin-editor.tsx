@@ -184,7 +184,7 @@ export function AdminEditor({ adminName, local }: { adminName: string; local: bo
         </Collection>}
 
         {section === "founder" && <>
-          <AdminSection title="Founder" copy="Shown on the home page before the Gurus and on her own page (/founder). Her Faculty entry stays on the Faculty page and is left out of the home page Gurus."><FieldGrid>
+          <AdminSection title="Founder" copy="Shown on the home page before the Gurus and on her own page (/founder). Her Faculty entry is shown first among the home page Gurus."><FieldGrid>
             <Field label="Name" value={content.founder.name} onChange={(v) => update((d) => { d.founder.name = v; })} /><Field label="Role" value={content.founder.role} onChange={(v) => update((d) => { d.founder.role = v; })} />
             <Field label="Art forms" value={content.founder.arts} onChange={(v) => update((d) => { d.founder.arts = v; })} /><SelectField label="Her Faculty entry" value={content.founder.facultyId} options={["", ...content.faculty.map((member) => member.id)]} onChange={(v) => update((d) => { d.founder.facultyId = v; })} />
             <ImageField label="Portrait" value={content.founder.image} onChange={(v) => update((d) => { d.founder.image = v; })} upload={upload} />

@@ -23,8 +23,8 @@ export default async function Home() {
   if (managed?.layout === "builder") return <BuilderPage page={managed} content={content} />;
   const { classTimings, faculty, founder, programs, home, galleryImages, pageHeroes } = content;
   const gallery = pageHeroes.gallery;
-  // The founder has her own section, so the Gurus deck shows the other instructors.
-  const gurus = faculty.filter((member) => member.id !== founder.facultyId);
+  // All the academy's Gurus, with the founder always first.
+  const gurus = [...faculty].sort((a, b) => Number(b.id === founder.facultyId) - Number(a.id === founder.facultyId));
 
   return <>
     <DisciplineStage programs={programs} brand={content.header.brandTitle} eyebrow={home.heroEyebrow} title={home.heroTitle} accent={home.heroAccent} copy={home.heroCopy} cutout={home.sculptureImage || home.realDancerImage} />
