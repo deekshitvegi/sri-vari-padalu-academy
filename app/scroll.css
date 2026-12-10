@@ -40,8 +40,9 @@ html[data-cursor="on"] .button-link { transition: background-color 180ms var(--e
 .split-chars .word { display: inline-block; white-space: nowrap; }
 .split-chars .char { display: inline-block; }
 
-/* Fast scrolling splits display type into red and cyan fringes (site-motion.tsx sets --scroll-shift). */
-html[data-scroll-shift] :is(main h1, main h2, .site-footer h2, .big-quote, .chapter-copy h3) {
+/* Fast scrolling splits display type into red and cyan fringes (site-motion.tsx sets --scroll-shift).
+   Not in the What we teach chapters, where the names sit over moving 3D objects and looked broken. */
+html[data-scroll-shift] :is(main h1, main h2, .site-footer h2, .big-quote):not(.chapters *) {
   --shift: var(--scroll-shift, 0);
   --strength: max(var(--shift), calc(var(--shift) * -1));
   text-shadow: calc(var(--shift) * 12px) 0 0 rgb(255 40 90 / calc(var(--strength) * .75)), calc(var(--shift) * -12px) 0 0 rgb(40 210 255 / calc(var(--strength) * .7));

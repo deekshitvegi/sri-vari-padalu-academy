@@ -176,18 +176,21 @@ function build({ gsap, ScrollTrigger, Lenis }: Engine, main: HTMLElement, landOn
       gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: chapters, start: "top bottom", end: "top top", scrub: .6, onUpdate: (self) => { scenes.enter = self.progress; } } })
         .fromTo(q(".chapters-glow", chapters), { opacity: 0, scale: .6 }, { opacity: 1, scale: 1 }, 0)
         .fromTo(stills[0], { yPercent: -80, opacity: 0, rotate: -16, scale: .8 }, { yPercent: 0, opacity: 1, rotate: 5, scale: 1, ease: "power3.out" }, 0)
-        .fromTo(q(".chapter-word", chapterList[0]), { xPercent: 30, opacity: 0 }, { xPercent: 12, opacity: 1 }, .2)
+        .fromTo(q(".chapter-word", chapterList[0]), { xPercent: 16, opacity: 0 }, { xPercent: 6, opacity: 1 }, .2)
         .from(q(".chapter-copy > *", chapterList[0]), { y: 50, opacity: 0, stagger: .05, ease: "power2.out" }, .45);
       gsap.set(chapterList.slice(1), { autoAlpha: 0 });
-      const scene = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: chapters, start: "top top", end: "+=" + count * 100 + "%", pin: true, scrub: .6, anticipatePin: 1, onUpdate: (self) => { scenes.chapters = self.progress; } } });
+      // The 3D objects follow the eased timeline rather than the raw scroll position, so on a fast
+      // scroll an object never changes before its copy does (the timeline lasts one unit per chapter).
+      const scene = gsap.timeline({ defaults: { ease: "none" }, onUpdate: () => { scenes.chapters = scene.progress(); }, scrollTrigger: { trigger: chapters, start: "top top", end: "+=" + count * 100 + "%", pin: true, scrub: .6, anticipatePin: 1 } });
       chapterList.forEach((chapter, index) => {
         if (index) {
-          // One discipline's copy leaves before the next arrives, so the two never overlap.
-          scene.to(chapterList[index - 1], { autoAlpha: 0, y: -40, duration: .1 }, index - .2)
-            .fromTo(chapter, { autoAlpha: 0, y: 50 }, { autoAlpha: 1, y: 0, duration: .14 }, index - .06)
+          // One discipline's copy leaves just as the next arrives: they never overlap, and there is no
+          // empty beat between them.
+          scene.to(chapterList[index - 1], { autoAlpha: 0, y: -30, duration: .08 }, index - .16)
+            .fromTo(chapter, { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: .12 }, index - .08)
             .fromTo(stills[index], { yPercent: -70, rotate: -14, scale: .85 }, { yPercent: 0, rotate: 5, scale: 1, duration: .2, ease: "power3.out" }, index - .06);
         }
-        scene.fromTo(q(".chapter-word", chapter), { xPercent: 12 }, { xPercent: -12, duration: 1 }, index)
+        scene.fromTo(q(".chapter-word", chapter), { xPercent: 6 }, { xPercent: -6, duration: 1 }, index)
           .to(stills[index], { rotate: -4, duration: .6 }, index + .25);
         if (steps[index]) scene.fromTo(steps[index], { scaleX: 0 }, { scaleX: 1, duration: 1 }, index);
       });

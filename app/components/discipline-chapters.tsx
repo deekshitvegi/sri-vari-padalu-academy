@@ -95,9 +95,10 @@ async function createScene(THREE: Three, loaders: Loaders, holder: HTMLElement, 
       if (!turn) return;
       const local = at - index;
       // It drops in from above (the first one while the section scrolls into view), swings to rest,
-      // then spins away into the distance just before the next discipline's object drops in.
-      const arrive = index === 0 ? scenes.enter : clamp((local + .06) / .3);
-      const depart = index === models.length - 1 ? 0 : clamp((local - .8) / .2);
+      // then falls away below the screen as the next discipline's object drops in. (It used to shrink
+      // into the distance, which left a small object alone in an empty scene between disciplines.)
+      const arrive = index === 0 ? scenes.enter : clamp((local + .08) / .3);
+      const depart = index === models.length - 1 ? 0 : clamp((local - .84) / .16);
       turn.group.visible = arrive > 0 && depart < 1;
       if (!turn.group.visible) return;
       const show = 1 - Math.pow(1 - arrive, 3);
@@ -113,10 +114,10 @@ async function createScene(THREE: Three, loaders: Loaders, holder: HTMLElement, 
       const availW = viewW * (wide ? .36 : .84), availH = viewH * (wide ? .6 : .32);
       const tall = kind === "plate" ? 1.55 : turn.size.y;
       const fit = Math.min(availW / Math.max(turn.size.x, turn.size.z, .4), availH / Math.max(tall, .4));
-      turn.group.scale.setScalar(fit * (.62 + .38 * show) * (1 - .85 * fall));
-      turn.group.rotation.y += fall * 2.4;
+      turn.group.scale.setScalar(fit * (.62 + .38 * show) * (1 - .2 * fall));
+      turn.group.rotation.y += fall * 1.2;
       const baseX = wide ? viewW * .2 : 0, baseY = wide ? -viewH * .02 : viewH * .19;
-      turn.group.position.set(baseX, baseY + Math.sin(t * 1.1) * .04 * show + (1 - show) * viewH * .9 + fall * viewH * .08, -fall * 2);
+      turn.group.position.set(baseX, baseY + Math.sin(t * 1.1) * .04 * show + (1 - show) * viewH * .9 - fall * viewH, -fall * .5);
     });
     key.intensity = 2.6 * (.25 + .75 * lit);
     rim.intensity = 1.6 * lit;
