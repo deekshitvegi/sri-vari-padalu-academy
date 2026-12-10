@@ -47,7 +47,7 @@ export default async function Home() {
     <div className="home-paper">
       <section className="teachers" aria-labelledby="teachers-title">
         <div className="teachers-pin">
-          <div className="teachers-head"><h2 id="teachers-title"><SplitWords text="Our teachers" chars /></h2><Link className="text-link" href="/faculty">About our teachers<ArrowRight aria-hidden="true" /></Link></div>
+          <div className="teachers-head"><h2 id="teachers-title"><SplitWords text="Our Gurus" chars /></h2><Link className="text-link" href="/faculty">About our Gurus<ArrowRight aria-hidden="true" /></Link></div>
           <ol className="teacher-list">{faculty.map((member, index) => <li className="teacher" key={member.id}>
             <span className="teacher-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
             <figure className="teacher-photo"><Image src={member.image} alt={member.name} fill sizes="(max-width: 900px) 70vw, 380px" unoptimized /></figure>
