@@ -40,7 +40,7 @@ export default async function Home() {
       </div>
     </section>
 
-    {galleryImages.length > 0 && <GlobeStage images={galleryImages.slice(0, 25)} title={gallery?.title || "Gallery"} copy={gallery?.copy} />}
+    {galleryImages.length > 0 && <GlobeStage images={galleryImages.filter((image) => image.orientation !== "wide").slice(0, 25)} title={gallery?.title || "Gallery"} copy={gallery?.copy} />}
 
     <WatchStage id="watch" eyebrow={home.watchEyebrow} title={home.watchTitle || "Watch"} copy={home.watchCopy} channelId={content.youtubeChannelId} videos={content.videos} hidden={content.hiddenChannelVideos} />
 

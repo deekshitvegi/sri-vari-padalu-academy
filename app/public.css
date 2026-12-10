@@ -137,6 +137,10 @@ h1, h2, h3 { text-wrap: balance; }
 .masonry { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 180px; grid-auto-flow: dense; gap: 16px; }
 .gallery-tile { position: relative; grid-row: span 2; padding: 0; border: 0; overflow: hidden; cursor: zoom-in; background: var(--surface); }
 .gallery-tile.portrait { grid-row: span 3; }
+/* Panoramic group photographs: full width at close to their own shape, above the grid. */
+.gallery-wide { display: grid; gap: 16px; margin-bottom: 16px; }
+.gallery-tile.wide { grid-row: auto; aspect-ratio: 8 / 3; }
+.gallery-tile.wide img { object-position: 50% 45%; }
 .gallery-tile img { object-fit: cover; transition: transform 450ms var(--ease); }
 .gallery-tile:hover img { transform: scale(1.02); }
 .gallery-overlay { position: absolute; right: 12px; bottom: 12px; width: 40px; height: 40px; display: grid; place-items: center; color: white; background: rgb(0 0 0 / .45); border-radius: 50%; opacity: 0; transition: opacity 200ms var(--ease); }
@@ -315,6 +319,7 @@ h1, h2, h3 { text-wrap: balance; }
   .faculty-intro { padding-block: 72px 48px; }
   .faculty-profiles { padding-bottom: 72px; }
   .masonry { grid-template-columns: repeat(2,minmax(0,1fr)); grid-auto-rows: 110px; gap: 12px; }
+  .gallery-wide { gap: 12px; margin-bottom: 12px; }
   .gallery-filters { gap: 8px; margin-top: 32px; }
   .gallery-filters button { padding-inline: 16px; font-size: .8rem; }
   .lightbox-image { width: 100%; height: 76dvh; }

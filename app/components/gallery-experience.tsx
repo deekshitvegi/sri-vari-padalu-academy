@@ -13,7 +13,11 @@ export function GalleryExperience({ compact = false, galleryImages }: { compact?
   const [filter, setFilter] = useState<(typeof filters)[number]>("all");
   const [active, setActive] = useState<number | null>(null);
   const gridRef = useRef<HTMLDivElement>(null);
-  const images = galleryImages.filter((image) => filter === "all" || image.orientation === filter).slice(0, compact ? 6 : undefined);
+  const matching = galleryImages.filter((image) => filter === "all" || image.orientation === filter || (filter === "landscape" && image.orientation === "wide")).slice(0, compact ? 6 : undefined);
+  // Panoramic group photographs lose people in the grid's tiles, so they sit uncropped above it.
+  const wide = matching.filter((image) => image.orientation === "wide");
+  const tiles = matching.filter((image) => image.orientation !== "wide");
+  const images = [...wide, ...tiles];
 
   useEffect(() => {
     if (prefersReducedMotion()) return;
@@ -27,7 +31,11 @@ export function GalleryExperience({ compact = false, galleryImages }: { compact?
       <p className="gallery-status" role="status">{images.length} {images.length === 1 ? "photograph" : "photographs"}</p>
     </>}
     {images.length === 0 && <p className="empty-state">No photographs match this filter.</p>}
-    <div className={`masonry ${compact ? "compact" : ""}`} ref={gridRef}>{images.map((image, index) => <button className={`gallery-tile ${image.orientation}`} key={image.id} onClick={() => setActive(index)} aria-label={`Open ${image.alt}`}>
+    {wide.length > 0 && <div className="gallery-wide">{wide.map((image, index) => <button className="gallery-tile wide" key={image.id} onClick={() => setActive(index)} aria-label={`Open ${image.alt}`}>
+      <Image src={image.src} alt={image.alt} fill sizes="(max-width: 1240px) 100vw, 1200px" unoptimized />
+      <span className="gallery-overlay" aria-hidden="true"><ZoomIn /></span>
+    </button>)}</div>}
+    <div className={`masonry ${compact ? "compact" : ""}`} ref={gridRef}>{tiles.map((image, index) => <button className={`gallery-tile ${image.orientation}`} key={image.id} onClick={() => setActive(wide.length + index)} aria-label={`Open ${image.alt}`}>
       <Image src={image.src} alt={image.alt} fill sizes="(max-width: 620px) 50vw, 33vw" unoptimized />
       <span className="gallery-overlay" aria-hidden="true"><ZoomIn /></span>
     </button>)}</div>

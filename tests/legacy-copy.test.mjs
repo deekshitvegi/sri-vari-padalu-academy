@@ -33,3 +33,15 @@ test("the owner's own wording, images and missing items are left alone", () => {
   assert.equal(upgraded.programs.length, 2);
   assert.equal(saved.academy.tagline, "Grace. Rhythm. Devotion.", "input is not mutated");
 });
+
+test("a gallery never edited gains the anniversary group photographs; an edited one is kept", () => {
+  const old = defaultSiteContent.galleryImages.filter((image) => image.orientation !== "wide");
+  assert.equal(old.length, 25);
+  const saved = structuredClone(defaultSiteContent);
+  saved.galleryImages = structuredClone(old);
+  const upgraded = upgradeDefaultCopy(saved, defaultSiteContent);
+  assert.deepEqual(upgraded.galleryImages.map((image) => image.id).slice(0, 3), ["gallery-27", "gallery-28", "gallery-26"]);
+  assert.equal(upgraded.galleryImages.length, 28);
+  saved.galleryImages = old.slice(1);
+  assert.equal(upgradeDefaultCopy(saved, defaultSiteContent).galleryImages.length, 24);
+});

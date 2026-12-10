@@ -62,7 +62,8 @@ export type GalleryImage = {
   id: string;
   src: string;
   alt: string;
-  orientation: "landscape" | "portrait" | "square";
+  /** "wide" is a panoramic group photograph: shown uncropped across the gallery, never on the globe. */
+  orientation: "landscape" | "portrait" | "square" | "wide";
 };
 
 export type StoryChapter = {
@@ -208,7 +209,15 @@ export const events: AcademyEvent[] = [
 ];
 
 const orientations: GalleryImage["orientation"][] = ["landscape", "landscape", "landscape", "square", "landscape", "landscape", "landscape", "landscape", "landscape", "landscape", "landscape", "landscape", "landscape", "landscape", "landscape", "landscape", "portrait", "portrait", "landscape", "portrait", "portrait", "portrait", "landscape", "landscape", "landscape"];
-export const galleryImages: GalleryImage[] = orientations.map((orientation, index) => ({ id: `gallery-${index + 1}`, src: `/academy/gallery/gallery-${String(index + 1).padStart(2, "0")}.webp`, alt: `Sri Vari Padalu Academy performance photograph ${String(index + 1).padStart(2, "0")}`, orientation }));
+const performancePhotographs: GalleryImage[] = orientations.map((orientation, index) => ({ id: `gallery-${index + 1}`, src: `/academy/gallery/gallery-${String(index + 1).padStart(2, "0")}.webp`, alt: `Sri Vari Padalu Academy performance photograph ${String(index + 1).padStart(2, "0")}`, orientation }));
+/* Group photographs sent by the owner as phone-sized copies (1280 px wide); replace them with the
+   photographer's originals when they arrive. 27 and 28 were one image with two photos stacked. */
+export const galleryImages: GalleryImage[] = [
+  { id: "gallery-27", src: "/academy/gallery/gallery-27.webp", alt: "Academy students with their gurus at the 11th anniversary celebrations", orientation: "wide" },
+  { id: "gallery-28", src: "/academy/gallery/gallery-28.webp", alt: "Academy students, gurus and families at the 11th anniversary celebrations", orientation: "wide" },
+  { id: "gallery-26", src: "/academy/gallery/gallery-26.webp", alt: "Academy students on stage together in a group photograph", orientation: "wide" },
+  ...performancePhotographs,
+];
 
 export const navItems = [["Home", "/"], ["About", "/about"], ["Programs", "/programs"], ["Faculty", "/faculty"], ["Gallery", "/gallery"], ["Events", "/events"], ["How we teach", "/testimonials"], ["Contact", "/contact"]] as const;
 

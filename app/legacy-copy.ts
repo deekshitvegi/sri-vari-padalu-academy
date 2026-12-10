@@ -1,4 +1,4 @@
-import type { SiteContent } from "./data";
+import type { GalleryImage, SiteContent } from "./data";
 
 /**
  * Wording that earlier versions of the site used as defaults, by content path.
@@ -8,6 +8,10 @@ import type { SiteContent } from "./data";
  * wrote is kept. Image fields are deliberately absent, except the opening
  * cut-out, whose old default was a stock photo that the site no longer shows.
  */
+/** The default gallery before the 11th anniversary group photographs were added: 25 performance photographs. */
+const galleryBeforeAnniversary: GalleryImage[] = (["landscape", "landscape", "landscape", "square", "landscape", "landscape", "landscape", "landscape", "landscape", "landscape", "landscape", "landscape", "landscape", "landscape", "landscape", "landscape", "portrait", "portrait", "landscape", "portrait", "portrait", "portrait", "landscape", "landscape", "landscape"] as const)
+  .map((orientation, index) => ({ id: `gallery-${index + 1}`, src: `/academy/gallery/gallery-${String(index + 1).padStart(2, "0")}.webp`, alt: `Sri Vari Padalu Academy performance photograph ${String(index + 1).padStart(2, "0")}`, orientation }));
+
 const previousDefaults: [path: string, previous: unknown[]][] = [
   ["academy.tagline", ["Grace. Rhythm. Devotion."]],
   ["academy.subtitle", ["Preserving the Classical Tradition of Bharatanatyam & Kuchipudi"]],
@@ -97,7 +101,9 @@ const previousDefaults: [path: string, previous: unknown[]][] = [
   ["academy.description", ["Experience the grace, rhythm, and devotion of India’s most celebrated classical dance forms."]],
   ["header.brandSubtitle", ["Dance Academy"]],
   ["header.ctaLabel", ["Join"]],
-  ["youtubeChannelId", [""]]
+  ["youtubeChannelId", [""]],
+  // A gallery never edited in the admin gains the anniversary group photographs.
+  ["galleryImages", [galleryBeforeAnniversary]]
 ];
 
 type Slot = { parent: Record<string, unknown>; key: string };
