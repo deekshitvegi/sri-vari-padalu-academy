@@ -2,6 +2,7 @@ import { VideoGallery } from "../components/video-gallery";
 import type { Metadata } from "next";
 import { getPublicSiteContent } from "../content-store";
 import { GalleryExperience } from "../components/gallery-experience";
+import { InternationalSection } from "../components/international-list";
 import { BuilderPage, managedPageFor } from "../components/page-builder-renderer";
 import { PageHero, SectionHeading } from "../components/ui";
 
@@ -15,6 +16,7 @@ export default async function GalleryPage() {
   return <>
     <PageHero {...content.pageHeroes.gallery} />
     <section id="page-content" className="gallery-page-section section-shell"><SectionHeading title="Photographs" /><GalleryExperience galleryImages={content.galleryImages} /></section>
+    <InternationalSection international={content.international} galleryImages={content.galleryImages} />
     <VideoGallery channelId={content.youtubeChannelId} videos={content.videos} hidden={content.hiddenChannelVideos} />
   </>;
 }

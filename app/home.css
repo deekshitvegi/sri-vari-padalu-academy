@@ -209,7 +209,7 @@
   .teachers[data-live] .teacher-copy { top: calc(var(--header-clear) + 64px); width: 46vw; translate: none; }
   .teachers[data-live] .teacher-copy h3 { font-size: 1.8rem; }
 }
-.home-paper .schedule-preview .section-heading h2 { font: 300 clamp(2.6rem, 5vw, 5.2rem)/1 var(--display); letter-spacing: -.035em; }
+.home-paper :is(.schedule-preview, .abroad) .section-heading h2 { font: 300 clamp(2.6rem, 5vw, 5.2rem)/1 var(--display); letter-spacing: -.035em; }
 .home-paper .schedule-visual { border-radius: 50% 50% 0 0 / 30% 30% 0 0; }
 
 /* The closing invitation on kumkum red. */

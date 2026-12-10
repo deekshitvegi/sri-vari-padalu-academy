@@ -7,13 +7,16 @@ import type { GalleryImage } from "../data";
 import { prefersReducedMotion } from "../motion";
 import { PhotoPreview } from "./photo-preview";
 
-const filters = ["all", "landscape", "portrait", "square"] as const;
+const filters = ["all", "international", "landscape", "portrait", "square"] as const;
+const filterLabels: Record<(typeof filters)[number], string> = { all: "All photographs", international: "International", landscape: "Landscape", portrait: "Portrait", square: "Square" };
 
 export function GalleryExperience({ compact = false, galleryImages }: { compact?: boolean; galleryImages: GalleryImage[] }) {
   const [filter, setFilter] = useState<(typeof filters)[number]>("all");
   const [active, setActive] = useState<number | null>(null);
   const gridRef = useRef<HTMLDivElement>(null);
-  const matching = galleryImages.filter((image) => filter === "all" || image.orientation === filter || (filter === "landscape" && image.orientation === "wide")).slice(0, compact ? 6 : undefined);
+  // Photographs tagged with an international performance in the admin; the filter only shows once there are some.
+  const shown = filters.filter((item) => item !== "international" || galleryImages.some((image) => image.event));
+  const matching = galleryImages.filter((image) => filter === "all" || (filter === "international" ? Boolean(image.event) : image.orientation === filter || (filter === "landscape" && image.orientation === "wide"))).slice(0, compact ? 6 : undefined);
   // Panoramic group photographs lose people in the grid's tiles, so they sit uncropped above it.
   const wide = matching.filter((image) => image.orientation === "wide");
   const tiles = matching.filter((image) => image.orientation !== "wide");
@@ -27,7 +30,7 @@ export function GalleryExperience({ compact = false, galleryImages }: { compact?
 
   return <>
     {!compact && <>
-      <div className="gallery-filters" role="group" aria-label="Filter gallery by orientation">{filters.map((item) => <button key={item} className={filter === item ? "active" : ""} aria-pressed={filter === item} onClick={() => { setFilter(item); setActive(null); }}>{item === "all" ? "All photographs" : item}</button>)}</div>
+      <div className="gallery-filters" role="group" aria-label="Filter gallery photographs">{shown.map((item) => <button key={item} className={filter === item ? "active" : ""} aria-pressed={filter === item} onClick={() => { setFilter(item); setActive(null); }}>{filterLabels[item]}</button>)}</div>
       <p className="gallery-status" role="status">{images.length} {images.length === 1 ? "photograph" : "photographs"}</p>
     </>}
     {images.length === 0 && <p className="empty-state">No photographs match this filter.</p>}

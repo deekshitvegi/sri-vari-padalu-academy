@@ -87,6 +87,11 @@ academy photographs:
    numbered chapters from her biography (`app/components/founder-feature.tsx`,
    `app/founder/page.tsx`). Edit both in **Learning → Founder**; the quote there
    is a placeholder until she sends her exact words.
+   **International performances** follow: an index of the places she has
+   performed abroad and the international festivals in India that honoured
+   her, each with its event and honour (`app/components/international-list.tsx`).
+   The same list ends her page and appears on the Gallery page. Edit it under
+   **Learning → Founder**.
 7. **Our Gurus.** Arched portrait cards form a deck; scrolling swings each card
    away to bring the next guru forward with their details. All three are shown,
    with the founder's Faculty entry always first.
@@ -130,7 +135,10 @@ The photo gallery has animated orientation filters, result counts and a native
 lightbox with focus containment, arrow-key navigation, Escape and focus return.
 Group photographs marked **wide** in the admin are shown uncropped in a strip
 above the grid (they count as landscape in the filters) and are left off the
-homepage globe.
+homepage globe. Each photograph can be tagged with one of the founder's
+international performances (**International performance** on its gallery card):
+it then appears as a thumbnail beside that performance, and an **International**
+filter appears in the gallery.
 
 Public copy avoids em-dashes. Public pages rewrite any dashes found in saved
 content (`app/plain-dashes.ts`), so time ranges read "4:30 to 5:30 PM". Saved

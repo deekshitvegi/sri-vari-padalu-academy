@@ -50,6 +50,12 @@ export type FounderContent = {
   sections: FounderSection[];
 };
 
+/** A performance abroad, or an international festival in India, from the founder's biography. */
+export type InternationalEvent = { id: string; place: string; event: string; honour: string };
+
+/** Her international performances: on the home page, her own page and the gallery, each with the gallery photographs tagged with it. */
+export type InternationalContent = { title: string; intro: string; events: InternationalEvent[] };
+
 export type ClassTiming = {
   id: string;
   days: string;
@@ -81,6 +87,8 @@ export type GalleryImage = {
   alt: string;
   /** "wide" is a panoramic group photograph: shown uncropped across the gallery, never on the globe. */
   orientation: "landscape" | "portrait" | "square" | "wide";
+  /** The international performance it was taken at (an InternationalEvent id), if any. */
+  event?: string;
 };
 
 export type StoryChapter = {
@@ -178,6 +186,7 @@ export type SiteContent = {
   programs: Program[];
   faculty: FacultyMember[];
   founder: FounderContent;
+  international: InternationalContent;
   classTimings: ClassTiming[];
   events: AcademyEvent[];
   galleryImages: GalleryImage[];
@@ -231,8 +240,25 @@ export const founder: FounderContent = {
     { id: "academy", title: "Sri Vari Padalu Academy", body: "After graduating, she worked in a corporate job while continuing to dance. With the support of her husband, Shri Anand Ganesh Garu, and her children, she left the corporate world to found Sri Vari Padalu Academy, where she teaches classical dance to children and adults.", items: [] },
     { id: "platforms", title: "Where she and her students have performed", body: "", items: ["Television and live broadcasts: SVBC Live (Nadanerajanam), Kashi Temple Live Channel, Doordarshan live programmes, and Kotideepotsavam (Bhakti TV and TV5)", "Cultural venues and festivals: Ravindra Bharathi, Tyagaraya Gana Sabha, Shilparamam, Gudi Sambaralu (Government of Telangana), Kalinga Nrityotsav (Jagannath Temple, Hyderabad) and Natyaswara (Cultural Centre of Vijayawada and Amaravati, March 2017)", "Temples: Sri Sitarama Temple (Bhadrachalam), Srikalahasti Temple, Srisailam Devasthanam, Papikondalu Shiva Temple, Tirupati, and major temples across Hyderabad"] },
     { id: "performances", title: "Notable performances", body: "", items: ["Art of Living Ashram: performed in the presence of Sri Sri Ravi Shankar Garu during Dussehra celebrations", "Srisailam Devasthanam: a special performance on Karthika Pournami (22 November)", "Doordarshan: a performance for the channel's 23rd anniversary celebrations (23 October 2018)", "SVBC: featured in Nadanerajanam (3 April 2018)", "Kotideepotsavam 2019: performed live in Hyderabad for Bhakti TV and TV5"] },
-    { id: "awards", title: "Awards and honours", body: "", items: ["Doctorate in Bharatanatyam: Universal Development Council (registered under NITI Aayog, Government of India)", "Keerthi Ratna Award (2018): Potti Sriramulu Telugu University, Jawaharlal Nehru birthday celebrations", "International Nrithya Bibhushan Award (2018): 26th International Dance Festival, Bhubaneswar-Cuttack", "Nritya Kalasree Award (2018): International Bharatanatyam and Odissi Dance Festival, Kolkata", "Nrithya Nalin Samman (2018): National Dance Festival, Bengaluru", "Natya Kalaratna Award (2017): 44th National Dance and Drama Competition, Tirupati", "Dhyana Annamayya Trust Award and Bharateeya Naatya Acharya Award: Bharateeya Sangeetha Nrityotsav, Tirupati", "Nrithya Kala Surabhi Award: Kodungallur Temple, Kochi, Kerala", "Natya Kala Ravali Award: Rishikesh, Badrinath and Kedarnath"] },
-    { id: "abroad", title: "Performances abroad", body: "", items: ["Malaysia: Bathukamma Festival celebrations at the Temple of Fine Arts, Brickfields, Kuala Lumpur; honoured with the Natyamayuri Award", "Dubai: Global Village Festival (6 February); received the Natya Ravali Award", "Vietnam: Vietnam Central University; honoured with the Nrithya Kala Surabhi Award", "Sri Lanka: Sri Sankari Shakti Peetham; honoured with the Nritya Shiromani Award", "Indonesia: Bali Spiritual Science Festival, Bali", "USA, UK and Singapore: classical recitals"] },
+    { id: "awards", title: "Awards and honours", body: "", items: ["Doctorate in Bharatanatyam: Universal Development Council (registered under NITI Aayog, Government of India)", "Keerthi Ratna Award (2018): Potti Sriramulu Telugu University, Jawaharlal Nehru birthday celebrations", "Nrithya Nalin Samman (2018): National Dance Festival, Bengaluru", "Natya Kalaratna Award (2017): 44th National Dance and Drama Competition, Tirupati", "Dhyana Annamayya Trust Award and Bharateeya Naatya Acharya Award: Bharateeya Sangeetha Nrityotsav, Tirupati", "Nrithya Kala Surabhi Award: Kodungallur Temple, Kochi, Kerala", "Natya Kala Ravali Award: Rishikesh, Badrinath and Kedarnath"] },
+  ],
+};
+
+/* From the "International Performances & Recognition" and awards parts of her biography. Photographs
+   of these performances are on the academy's Facebook page; tag each one in the admin gallery once
+   it is uploaded, and it appears beside its performance. */
+export const international: InternationalContent = {
+  title: "International performances",
+  intro: "Dr. Nalla Rama Devi has performed in Malaysia, Dubai, Vietnam, Sri Lanka and Indonesia, given classical recitals in the USA, the UK and Singapore, and been honoured at international dance festivals in India.",
+  events: [
+    { id: "malaysia", place: "Malaysia", event: "Bathukamma Festival celebrations at the Temple of Fine Arts, Brickfields, Kuala Lumpur", honour: "Natyamayuri Award" },
+    { id: "dubai", place: "Dubai", event: "Global Village Festival (6 February)", honour: "Natya Ravali Award" },
+    { id: "vietnam", place: "Vietnam", event: "Vietnam Central University", honour: "Nrithya Kala Surabhi Award" },
+    { id: "sri-lanka", place: "Sri Lanka", event: "Sri Sankari Shakti Peetham", honour: "Nritya Shiromani Award" },
+    { id: "indonesia", place: "Indonesia", event: "Bali Spiritual Science Festival, Bali", honour: "" },
+    { id: "usa-uk-singapore", place: "USA, UK and Singapore", event: "Classical recitals", honour: "" },
+    { id: "bhubaneswar-cuttack", place: "Bhubaneswar and Cuttack, India", event: "26th International Dance Festival (2018)", honour: "International Nrithya Bibhushan Award" },
+    { id: "kolkata", place: "Kolkata, India", event: "International Bharatanatyam and Odissi Dance Festival (2018)", honour: "Nritya Kalasree Award" },
   ],
 };
 
@@ -298,7 +324,7 @@ export const defaultSiteContent: SiteContent = {
   ] },
   contact: { introTitle: "Send an enquiry", introCopy: "Ask about classes, trial sessions or timings. The form opens a draft in your email app, which you then send." },
   cta: { eyebrow: "", title: "Book a trial class", copy: "Tell the academy what you would like to learn, and it will suggest a batch for your level and schedule.", label: "Send an enquiry", href: "/contact" },
-  programs, faculty, founder, classTimings, events, galleryImages, videos: [],
+  programs, faculty, founder, international, classTimings, events, galleryImages, videos: [],
   /* The academy's own channel (youtube.com/@nallaramadevissrivaripadal418). */
   youtubeChannelId: "UCBgI1D0nn4HRUgV7CIjFOqQ",
   /* A silk shop's commercial on the channel ("Kanchipuram Mangala gowri silks commercial ad"), hidden at the owner's request. */

@@ -95,12 +95,30 @@ function founderContent(saved: unknown): SiteContent["founder"] {
   };
 }
 
+/** The saved international performances, with malformed entries dropped and the defaults used if there are none saved. */
+function internationalContent(saved: unknown): SiteContent["international"] {
+  const base = defaultSiteContent.international;
+  if (!saved || typeof saved !== "object") return structuredClone(base);
+  const value = saved as Record<string, unknown>;
+  const text = (item: Record<string, unknown>, key: string) => (typeof item[key] === "string" ? (item[key] as string).trim() : "");
+  return {
+    title: typeof value.title === "string" ? value.title : base.title,
+    intro: typeof value.intro === "string" ? value.intro : base.intro,
+    events: Array.isArray(value.events)
+      ? value.events.filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === "object").map((item, index) => ({
+        id: text(item, "id") || `abroad-${index + 1}`, place: text(item, "place"), event: text(item, "event"), honour: text(item, "honour"),
+      }))
+      : structuredClone(base.events),
+  };
+}
+
 function mergeContent(saved: Partial<SiteContent>): SiteContent {
   return {
     ...defaultSiteContent,
     ...saved,
     academy: { ...defaultSiteContent.academy, ...saved.academy },
     founder: founderContent(saved.founder),
+    international: internationalContent(saved.international),
     youtubeChannelId: typeof saved.youtubeChannelId === "string" ? saved.youtubeChannelId : "",
     videos: Array.isArray(saved.videos) ? saved.videos : [],
     hiddenChannelVideos: Array.isArray(saved.hiddenChannelVideos) ? hiddenVideoIds(saved.hiddenChannelVideos) : [...defaultSiteContent.hiddenChannelVideos],

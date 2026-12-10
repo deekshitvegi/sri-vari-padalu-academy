@@ -42,6 +42,28 @@
 .founder-family-image img { object-fit: cover; }
 .founder-family figcaption { margin-top: 14px; color: var(--muted); font-size: .92rem; }
 @media (min-width: 700px) { .founder-ledger li { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
+
+/* International performances (international-list.tsx): an index of places, each with its event, its
+   honour and any gallery photographs tagged with it. On the home page, the gallery and, narrower, as
+   the last chapter of the founder's page. */
+.abroad { padding-block: clamp(72px, 11vh, 128px) 0; }
+.gallery-page-section + .abroad { padding-block: 0 clamp(72px, 10vh, 120px); }
+.abroad-list { margin: clamp(36px, 5vw, 56px) 0 0; padding: 0; list-style: none; border-top: 1px solid rgb(42 26 28 / .16); }
+.abroad-row { display: grid; gap: 8px 32px; padding: clamp(18px, 2.4vw, 28px) 0; border-bottom: 1px solid rgb(42 26 28 / .16); }
+.abroad-row h3 { margin: 0; color: var(--ink); font: 300 clamp(1.7rem, 3.2vw, 3rem)/1.05 var(--display); letter-spacing: -.025em; }
+.abroad-row .abroad-detail p { max-width: 52ch; margin: 0; color: var(--ink-2); font-size: 1rem; line-height: 1.6; }
+.abroad-row .abroad-detail .abroad-honour { margin-top: 4px; color: var(--accent); font-size: .92rem; font-weight: 600; }
+.abroad-photos { display: flex; flex-wrap: wrap; gap: 8px; }
+.abroad-photos figure { position: relative; width: 96px; aspect-ratio: 4 / 3; margin: 0; overflow: hidden; border-radius: 3px; background: var(--surface); }
+.abroad-photos img { object-fit: cover; }
+@media (min-width: 900px) {
+  .abroad-row { grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 3fr); align-items: baseline; }
+  .abroad-photos { align-self: center; justify-content: end; }
+  .founder-chapter-body .abroad-row { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .founder-chapter-body .abroad-photos { grid-column: 2; justify-content: start; }
+}
+.founder-chapter-body p + .abroad-list { margin-top: 28px; }
+.founder-chapter-body .abroad-row h3 { font-size: clamp(1.5rem, 2.4vw, 2.1rem); }
 @media (min-width: 900px) {
   .founder-chapter { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
   .founder-chapter-head { position: sticky; top: calc(var(--header-clear) + 24px); align-self: start; }

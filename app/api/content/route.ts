@@ -33,6 +33,7 @@ export async function PUT(request: Request) {
       videos: payload.content.videos ?? current.videos,
       hiddenChannelVideos: payload.content.hiddenChannelVideos === undefined ? current.hiddenChannelVideos : hiddenVideoIds(payload.content.hiddenChannelVideos),
       founder: payload.content.founder ?? current.founder,
+      international: payload.content.international ?? current.international,
       navigation: current.navigation,
       header: current.header,
       footer: current.footer,

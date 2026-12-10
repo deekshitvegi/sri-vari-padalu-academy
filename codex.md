@@ -756,6 +756,16 @@ and for the academy's group photographs. Done:
   name, role and story beneath, and her portrait is left to the Gurus deck
   right after it. Her page opens the same quiet way. The figures were removed
   from the content model and the admin.
+- The owner asked for her international performances to be easy to find, with
+  the photographs (on the academy's Facebook) in the gallery. `international`
+  content (`app/data.ts`, sanitised in `app/content-store.ts`) lists the eight
+  places and festivals from her biography. It shows on the home page after her
+  quote, as the last chapter of her page (replacing the "Performances abroad"
+  chapter) and on the Gallery page. The two international festival awards in
+  India moved there from the awards chapter so her page does not repeat them.
+- No photographs are tagged yet: none from these performances were supplied.
+  Once uploaded in the admin gallery, choosing the performance on each one shows
+  it beside that performance and under the gallery's International filter.
 
 ## Verification so far
 

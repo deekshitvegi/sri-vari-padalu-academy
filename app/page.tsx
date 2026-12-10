@@ -11,6 +11,7 @@ import { SplitWords } from "./components/split-words";
 import { BuilderPage, managedPageFor } from "./components/page-builder-renderer";
 import { ArchivePreview, HomeClassSchedule } from "./components/home-experiences";
 import { FounderWords } from "./components/founder-feature";
+import { InternationalSection } from "./components/international-list";
 
 export const dynamic = "force-dynamic";
 
@@ -49,6 +50,7 @@ export default async function Home() {
 
     <div className="home-paper">
       <FounderWords founder={founder} />
+      <InternationalSection international={content.international} galleryImages={galleryImages} />
 
       {gurus.length > 0 && <section className="teachers" aria-labelledby="teachers-title">
         <div className="teachers-pin">

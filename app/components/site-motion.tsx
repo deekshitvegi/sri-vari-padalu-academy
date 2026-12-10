@@ -39,7 +39,7 @@ const CARDS = [
   ".program-detail-copy", ".faculty-profile > div:last-child", ".story-chapter-copy", ".steps-list > li", ".steps-action",
   ".option-grid article", ".faq-list > *", ".event-card", ".forms-list article", ".about-note > p", ".contact-card", ".social-card",
   ".watch-eyebrow", ".watch-copy", ".watch-now", ".watch-list > li", ".builder-block", ".gallery-filters", ".gallery-status",
-  ".founder-words-story", ".founder-chapter-body > p", ".founder-ledger > li", ".founder-family",
+  ".founder-words-story", ".founder-chapter-body > p", ".founder-ledger > li", ".founder-family", ".abroad-row",
 ].join(", ");
 const IMAGE_BOXES = ".schedule-visual, .program-detail-image, .faculty-profile-image, .story-chapter-image";
 
