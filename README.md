@@ -36,7 +36,7 @@ Do not leave this empty for a public production site: an empty allowlist permits
 
 ## Editing model
 
-- `/admin` is the safe day-to-day content editor. Its five areas cover academy details, home and page copy, programs, faculty, class schedules, events, stories, gallery images, admissions FAQs, contact text, calls to action, and uploaded media.
+- `/admin` is the safe day-to-day content editor. Its five areas cover academy details, home and page copy, programs, faculty, the founder, class schedules, events, stories, gallery images, admissions FAQs, contact text, calls to action, and uploaded media.
 - `/fullyeditmode` is owner-only and is not linked anywhere in `/admin`. It can create/delete pages, publish/draft pages, switch built-in pages to a builder layout, add/reorder/hide/duplicate/delete sections, manage card and button collections, and add/reorder/hide/delete header links. Signed-in non-owners who manually enter this URL are returned to `/admin`.
 - Use the standard layout for the handcrafted academy pages. Switch a built-in page to the builder layout only when you want to redesign it.
 - Changes are drafts in the browser until **Save changes** or **Publish changes** is pressed.
@@ -80,9 +80,17 @@ academy photographs:
    (`app/components/globe-stage.tsx`, `app/components/photo-preview.tsx`).
 5. **Watch.** A video screen for the academy's YouTube channel
    (`app/components/watch-stage.tsx`), described under YouTube below.
-6. **Teachers.** Arched portrait cards form a deck; scrolling swings each card
-   away to bring the next teacher forward with their details.
-7. **Class times and the closing invitation.**
+6. **Founder.** Dr. Nalla Rama Devi on a dark stage: her portrait in a temple
+   arch that opens as the section arrives, her words in English and Telugu, a
+   short story, figures that count up and a link to her own page, `/founder`,
+   which tells her whole story in numbered chapters from her biography
+   (`app/components/founder-feature.tsx`, `app/founder/page.tsx`). Edit both in
+   **Learning → Founder**; the quote there is a placeholder until she sends her
+   exact words.
+7. **Our Gurus.** Arched portrait cards form a deck; scrolling swings each card
+   away to bring the next guru forward with their details. The founder's Faculty
+   entry is left out here (she has her own section) but stays on `/faculty`.
+8. **Class times and the closing invitation.**
 
 On a first visit, a loader counts to 100 in a ring and the dancer forms out of
 tens of thousands of light particles (`app/hologram.ts`) before the curtain lifts. The
@@ -120,6 +128,9 @@ through its query string. It also prepares an email draft.
 
 The photo gallery has animated orientation filters, result counts and a native
 lightbox with focus containment, arrow-key navigation, Escape and focus return.
+Group photographs marked **wide** in the admin are shown uncropped in a strip
+above the grid (they count as landscape in the filters) and are left off the
+homepage globe.
 
 Public copy avoids em-dashes. Public pages rewrite any dashes found in saved
 content (`app/plain-dashes.ts`), so time ranges read "4:30 to 5:30 PM". Saved

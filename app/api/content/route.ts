@@ -32,6 +32,7 @@ export async function PUT(request: Request) {
       youtubeChannelId: payload.content.youtubeChannelId === undefined ? current.youtubeChannelId : youtubeChannelId(payload.content.youtubeChannelId) ?? "",
       videos: payload.content.videos ?? current.videos,
       hiddenChannelVideos: payload.content.hiddenChannelVideos === undefined ? current.hiddenChannelVideos : hiddenVideoIds(payload.content.hiddenChannelVideos),
+      founder: payload.content.founder ?? current.founder,
       navigation: current.navigation,
       header: current.header,
       footer: current.footer,

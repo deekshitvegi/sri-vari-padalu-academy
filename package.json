@@ -16,6 +16,7 @@
   "dependencies": {
     "@fontsource/anton": "^5.3.0",
     "@fontsource/hind": "^5.3.0",
+    "@fontsource/noto-serif-telugu": "^5.3.1",
     "@fontsource/spectral": "^5.3.0",
     "drizzle-orm": "0.45.2",
     "gsap": "^3.15.0",

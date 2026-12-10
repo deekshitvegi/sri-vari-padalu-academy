@@ -10,3 +10,27 @@
   .page-hero-content h1 { font-size: clamp(2.8rem,13vw,4rem); }
 }
 @media (max-height: 560px) and (min-width: 560px) { .page-hero { min-height: 0; } .page-hero-content h1 { font-size: clamp(2.4rem,5.4vw,3.6rem); } }
+
+/* The founder's page (founder/page.tsx): after her stage, her story in numbered chapters on paper.
+   On wide screens each chapter's title stays in view beside its text. */
+.founder-story { padding-block: clamp(72px, 11vh, 140px) clamp(40px, 7vh, 88px); }
+.founder-chapter { display: grid; gap: 18px 56px; padding-block: clamp(40px, 6vh, 64px); border-top: 1px solid var(--line); }
+.founder-chapter:first-child { padding-top: 0; border-top: 0; }
+.founder-chapter-number { display: block; margin-bottom: 10px; color: var(--accent); font-size: .78rem; font-weight: 600; letter-spacing: .22em; }
+.founder-chapter-head h2 { margin: 0; color: var(--ink); font: 500 clamp(2rem, 3.4vw, 3rem)/1.12 var(--display); letter-spacing: -.01em; }
+.founder-chapter-body p { max-width: 64ch; margin: 0 0 1.1em; color: var(--ink-2); font-size: 1.05rem; line-height: 1.8; }
+.founder-chapter-body p:last-child { margin-bottom: 0; }
+.founder-ledger { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.founder-chapter-body p + .founder-ledger { margin-top: 28px; }
+.founder-ledger li { display: grid; gap: 4px 28px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.founder-ledger strong { color: var(--ink); font-family: var(--display); font-size: 1.15rem; font-weight: 500; line-height: 1.35; }
+.founder-ledger span { color: var(--muted); line-height: 1.65; }
+.founder-family { margin: 0 auto clamp(72px, 10vh, 120px); }
+.founder-family-image { position: relative; aspect-ratio: 8 / 3; overflow: hidden; border-radius: 4px; background: var(--surface); }
+.founder-family-image img { object-fit: cover; }
+.founder-family figcaption { margin-top: 14px; color: var(--muted); font-size: .92rem; }
+@media (min-width: 700px) { .founder-ledger li { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
+@media (min-width: 900px) {
+  .founder-chapter { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+  .founder-chapter-head { position: sticky; top: calc(var(--header-clear) + 24px); align-self: start; }
+}

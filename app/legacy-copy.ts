@@ -26,7 +26,7 @@ const previousDefaults: [path: string, previous: unknown[]][] = [
   ["home.heroEyebrow", ["West Marredpally · Secunderabad", "Classical arts · Secunderabad"]],
   ["home.heroTitle", ["A school for", "Rhythm,"]],
   ["home.heroAccent", ["classical arts", "revealed."]],
-  ["home.heroCopy", ["Weekly classes taught by Guru Smt. Nalla Rama Devi and the academy’s senior instructors. Choose a discipline, then use Find a class to see its batch times and send an enquiry.", "Learn Bharatanatyam, Kuchipudi and Carnatic music with the guidance of experienced teachers. Find a class, build your practice and make the tradition your own.", "Bharatanatyam, Kuchipudi, and Carnatic music taught with patience, precision, and respect for the traditions that shape them."]],
+  ["home.heroCopy", ["Weekly classes taught by Guru Smt. Nalla Rama Devi and the academy’s senior instructors. Choose a discipline, then use Find a class to see its batch times and send an enquiry.", "Learn Bharatanatyam, Kuchipudi and Carnatic music with the guidance of experienced teachers. Find a class, build your practice and make the tradition your own.", "Bharatanatyam, Kuchipudi, and Carnatic music taught with patience, precision, and respect for the traditions that shape them.", "Weekly classes taught by Guru Smt. Nalla Rama Devi and the academy’s senior instructors. Choose a discipline to see what students learn, or use Find a class to see batch times and send an enquiry."]],
   ["home.manifestoEyebrow", ["Inside the academy", "A living tradition"]],
   ["home.manifestoTitle", ["Learning begins", "Ancient form."]],
   ["home.manifestoAccent", ["with practice", "Present tense."]],
@@ -63,7 +63,7 @@ const previousDefaults: [path: string, previous: unknown[]][] = [
   ["pageHeroes.admissions.eyebrow", ["Admissions"]],
   ["pageHeroes.admissions.title", ["Your first step can be simple."]],
   ["pageHeroes.admissions.copy", ["Choose a tradition, connect with the academy, and find the right class."]],
-  ["about.statement", ["We preserve the form by helping every student"]],
+  ["about.statement", ["We preserve the form by helping every student", "Guru Smt. Nalla Rama Devi founded the academy and teaches Bharatanatyam. Kuchipudi and Carnatic vocal music are taught by senior instructors Guru Smt. Padmavati and Guru Smt. Vellanki Sri Lakshmi."]],
   ["about.statementAccent", ["find expression within it."]],
   ["about.purpose", ["Training moves from foundational technique to expressive storytelling, supported by regular batches and space for independent practice."]],
   ["admissions.intro", ["A short conversation helps us understand your interests, experience, and the batch that fits your week."]],
@@ -102,6 +102,8 @@ const previousDefaults: [path: string, previous: unknown[]][] = [
   ["header.brandSubtitle", ["Dance Academy"]],
   ["header.ctaLabel", ["Join"]],
   ["youtubeChannelId", [""]],
+  // The founder is named as in her biography and the academy's posters.
+  ["faculty[rama-devi].name", ["Guru Smt. Nalla Rama Devi"]],
   // A gallery never edited in the admin gains the anniversary group photographs.
   ["galleryImages", [galleryBeforeAnniversary]]
 ];

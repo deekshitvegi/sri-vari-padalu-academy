@@ -10,6 +10,7 @@ import { WatchStage } from "./components/watch-stage";
 import { SplitWords } from "./components/split-words";
 import { BuilderPage, managedPageFor } from "./components/page-builder-renderer";
 import { ArchivePreview, HomeClassSchedule } from "./components/home-experiences";
+import { FounderFeature } from "./components/founder-feature";
 
 export const dynamic = "force-dynamic";
 
@@ -20,8 +21,10 @@ export default async function Home() {
   const content = await getPublicSiteContent();
   const managed = managedPageFor(content, "home");
   if (managed?.layout === "builder") return <BuilderPage page={managed} content={content} />;
-  const { classTimings, faculty, programs, home, galleryImages, pageHeroes } = content;
+  const { classTimings, faculty, founder, programs, home, galleryImages, pageHeroes } = content;
   const gallery = pageHeroes.gallery;
+  // The founder has her own section, so the Gurus deck shows the other instructors.
+  const gurus = faculty.filter((member) => member.id !== founder.facultyId);
 
   return <>
     <DisciplineStage programs={programs} brand={content.header.brandTitle} eyebrow={home.heroEyebrow} title={home.heroTitle} accent={home.heroAccent} copy={home.heroCopy} cutout={home.sculptureImage || home.realDancerImage} />
@@ -44,15 +47,17 @@ export default async function Home() {
 
     <WatchStage id="watch" eyebrow={home.watchEyebrow} title={home.watchTitle || "Watch"} copy={home.watchCopy} channelId={content.youtubeChannelId} videos={content.videos} hidden={content.hiddenChannelVideos} />
 
+    <FounderFeature founder={founder} />
+
     <div className="home-paper">
-      <section className="teachers" aria-labelledby="teachers-title">
+      {gurus.length > 0 && <section className="teachers" aria-labelledby="teachers-title">
         <div className="teachers-pin">
           <div className="teachers-head"><h2 id="teachers-title"><SplitWords text="Our Gurus" chars /></h2><Link className="text-link" href="/faculty">About our Gurus<ArrowRight aria-hidden="true" /></Link></div>
-          <ol className="teacher-list">{faculty.map((member, index) => <li className="teacher" key={member.id}>
+          <ol className="teacher-list">{gurus.map((member, index) => <li className="teacher" key={member.id}>
             <span className="teacher-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
             <figure className="teacher-photo"><Image src={member.image} alt={member.name} fill sizes="(max-width: 900px) 70vw, 380px" unoptimized /></figure>
             <div className="teacher-copy">
-              <p className="teacher-count"><b>{String(index + 1).padStart(2, "0")}</b> / {String(faculty.length).padStart(2, "0")}</p>
+              <p className="teacher-count"><b>{String(index + 1).padStart(2, "0")}</b> / {String(gurus.length).padStart(2, "0")}</p>
               <h3>{member.name}</h3>
               {member.role && <p className="teacher-role">{member.role}</p>}
               <ul className="teacher-facts">{[member.specialty, member.experience].filter(Boolean).map((fact) => <li key={fact}>{fact}</li>)}</ul>
@@ -60,7 +65,7 @@ export default async function Home() {
             </div>
           </li>)}</ol>
         </div>
-      </section>
+      </section>}
 
       <section className="schedule-preview section-shell" id="home-schedule">
         <div className="schedule-visual"><Image src={home.scheduleImage} alt="Classical dancer in performance" fill sizes="(max-width: 620px) 100vw, 45vw" unoptimized /></div>

@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, ChevronDown, CalendarDays, Images, Mail, Users, BookOpen, Home, X } from "lucide-react";
+import { Award, ArrowUpRight, ChevronDown, CalendarDays, Images, Mail, Users, BookOpen, Home, X } from "lucide-react";
 import type { NavigationItem, SiteContent } from "../data";
 import { EnquiryLink } from "./enquiry-panel";
 
@@ -13,6 +13,7 @@ type Panel = "classes" | "academy" | "explore";
 const descriptions: Record<string, string> = {
   "/": "Home page",
   "/about": "Who we are and how classes run",
+  "/founder": "Dr. Nalla Rama Devi’s story",
   "/faculty": "The academy’s three teachers",
   "/testimonials": "From first classes to the stage",
   "/gallery": "Photos and videos",
@@ -22,7 +23,7 @@ const descriptions: Record<string, string> = {
 
 function Row({ item, close }: { item: NavigationItem; close: () => void }) {
   const pathname = usePathname();
-  const Icon = item.href === "/" ? Home : item.href === "/faculty" ? Users : item.href === "/gallery" ? Images : item.href === "/events" ? CalendarDays : item.href === "/contact" ? Mail : BookOpen;
+  const Icon = item.href === "/" ? Home : item.href === "/faculty" ? Users : item.href === "/founder" ? Award : item.href === "/gallery" ? Images : item.href === "/events" ? CalendarDays : item.href === "/contact" ? Mail : BookOpen;
   return <Link className="morph-row" href={item.href} target={item.external ? "_blank" : undefined} rel={item.external ? "noreferrer" : undefined} onClick={close} aria-current={!item.external && pathname === item.href ? "page" : undefined}>
     <span className="morph-row-icon"><Icon aria-hidden="true" /></span><span><strong>{item.label}</strong>{descriptions[item.href] && <small>{descriptions[item.href]}</small>}</span><ArrowUpRight className="morph-row-arrow" aria-hidden="true" />
   </Link>;
@@ -38,7 +39,7 @@ export function MorphingNavigation({ content }: { content: Pick<SiteContent, "he
   const close = useCallback(() => setSelection((previous) => ({ ...previous, active: null })), []);
   const visible = content.navigation.filter((item) => item.visible);
   const programsLink = visible.find((item) => item.href === "/programs");
-  const academy = visible.filter((item) => ["/", "/about", "/faculty", "/testimonials"].includes(item.href));
+  const academy = visible.filter((item) => ["/", "/about", "/founder", "/faculty", "/testimonials"].includes(item.href));
   const explore = visible.filter((item) => item !== programsLink && !academy.includes(item));
   const panels: { id: Panel; label: string; available: boolean; current: boolean }[] = [
     { id: "classes", label: programsLink?.label ?? "Classes", available: Boolean(programsLink), current: pathname.startsWith("/programs") },

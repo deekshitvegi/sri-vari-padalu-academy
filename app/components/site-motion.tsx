@@ -28,11 +28,18 @@ function loadEngine() {
 const EASE = "expo.out";
 /** Words rise out of their masks and flip up from below the line. */
 const WORD_RISE: Vars = { yPercent: 118, rotateX: -80, opacity: 0, transformPerspective: 800, transformOrigin: "50% 100%", duration: 1.2, ease: EASE, stagger: .045 };
+/** Letters of a display heading thrown about in 3D, and back in place. */
+const SCATTERED: Vars = {
+  x: "random(-280, 280)", y: "random(-200, 200)", z: "random(-900, 450)",
+  rotateX: "random(-200, 200)", rotateY: "random(-200, 200)", rotateZ: "random(-90, 90)", opacity: 0, transformPerspective: 900,
+};
+const ASSEMBLED: Vars = { x: 0, y: 0, z: 0, rotateX: 0, rotateY: 0, rotateZ: 0, opacity: 1 };
 const CARDS = [
   ".section-copy", ".home-class-schedule",
   ".program-detail-copy", ".faculty-profile > div:last-child", ".story-chapter-copy", ".steps-list > li", ".steps-action",
   ".option-grid article", ".faq-list > *", ".event-card", ".forms-list article", ".about-note > p", ".contact-card", ".social-card",
   ".watch-eyebrow", ".watch-copy", ".watch-now", ".watch-list > li", ".builder-block", ".gallery-filters", ".gallery-status",
+  ".founder-chapter-body > p", ".founder-ledger > li", ".founder-family",
 ].join(", ");
 const IMAGE_BOXES = ".schedule-visual, .program-detail-image, .faculty-profile-image, .story-chapter-image";
 
@@ -134,11 +141,8 @@ function build({ gsap, ScrollTrigger, Lenis }: Engine, main: HTMLElement, landOn
 
     // Display headings assemble letter by letter out of a 3D scatter, and scatter again scrolling back.
     [...q("h2"), ...(footer ? q("h2", footer) : [])].filter((heading) => heading.querySelector(".char")).forEach((heading) => {
-      gsap.fromTo(q(".char", heading), {
-        x: "random(-280, 280)", y: "random(-200, 200)", z: "random(-900, 450)",
-        rotateX: "random(-200, 200)", rotateY: "random(-200, 200)", rotateZ: "random(-90, 90)", opacity: 0, transformPerspective: 900,
-      }, {
-        x: 0, y: 0, z: 0, rotateX: 0, rotateY: 0, rotateZ: 0, opacity: 1, ease: "power3.out", stagger: { each: .012, from: "random" },
+      gsap.fromTo(q(".char", heading), SCATTERED, {
+        ...ASSEMBLED, ease: "power3.out", stagger: { each: .012, from: "random" },
         scrollTrigger: { trigger: heading, start: "top 98%", end: "clamp(top 50%)", scrub: .8 },
       });
     });
@@ -262,6 +266,42 @@ function build({ gsap, ScrollTrigger, Lenis }: Engine, main: HTMLElement, landOn
       place(0);
       ScrollTrigger.create({ trigger: globe, start: "top top", end: "+=180%", pin: true, anticipatePin: 1, onUpdate: (self) => place(self.progress) });
       cleanups.push(() => { delete globe.dataset.live; delete globe.dataset.flat; scenes.globe = 0; globeTiles.forEach((tile) => { tile.style.removeProperty("transform"); tile.style.removeProperty("width"); tile.style.removeProperty("height"); }); });
+    }
+
+    // The founder: her arch opens from the floor like a lit doorway and the light behind her swells; her
+    // words follow, and the figures count up once. On the home page this happens as the section scrolls
+    // in; her own page (.founder-intro) opens with it, her name assembling letter by letter. The count is
+    // drawn by CSS from --count (home.css), so the numbers React rendered are never rewritten.
+    const founderSection = one(".founder");
+    if (founderSection) {
+      const arch = one(".founder-arch", founderSection);
+      const portrait = arch ? q("img", arch) : [];
+      const halo = q(".founder-halo", founderSection);
+      const closed = { clipPath: "inset(100% 0% 0% 0% round 999px 999px 20px 20px)" };
+      const open = { clipPath: "inset(0% 0% 0% 0% round 999px 999px 20px 20px)" };
+      const opening = founderSection.classList.contains("founder-intro");
+      if (opening) {
+        intro.fromTo(q("h1 .char", founderSection), SCATTERED, { ...ASSEMBLED, duration: 1.6, ease: "power3.out", stagger: { each: .02, from: "random" } }, .1)
+          .fromTo(arch, closed, { ...open, duration: 1.6, ease: "expo.inOut" }, .2)
+          .fromTo(portrait, { scale: 1.3 }, { scale: 1, duration: 2.4 }, .2)
+          .fromTo(halo, { opacity: 0, scale: .5 }, { opacity: 1, scale: 1, duration: 1.8 }, .6)
+          .from(q(".founder-kicker, .founder-role, .founder-quote, .founder-summary, .founder-figures", founderSection), { y: 40, opacity: 0, duration: 1, stagger: .1 }, .9);
+      } else {
+        gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: founderSection, start: "top 85%", end: "center 60%", scrub: .6 } })
+          .fromTo(arch, closed, { ...open, ease: "power2.out" }, 0)
+          .fromTo(portrait, { scale: 1.3 }, { scale: 1 }, 0)
+          .fromTo(halo, { opacity: 0, scale: .5 }, { opacity: 1, scale: 1 }, .1);
+        gsap.from(q(".founder-role, .founder-quote, .founder-summary, .founder-figures, .founder-link", founderSection), { y: 40, opacity: 0, duration: 1, stagger: .1, ease: EASE, scrollTrigger: { trigger: founderSection, start: "top 45%", once: true } });
+      }
+      q("dd[data-count]", founderSection).forEach((figure) => {
+        const counter = { value: 0 };
+        const show = () => figure.style.setProperty("--count", String(Math.round(counter.value)));
+        // Until it starts, the figure shows its real number; it counts from 0 as it comes into view.
+        const count: Vars = { value: Number(figure.dataset.count), duration: 1.6, ease: "power2.out", onStart: () => { show(); figure.dataset.counting = ""; }, onUpdate: show, onComplete: () => { delete figure.dataset.counting; } };
+        if (opening) intro.to(counter, count, 1.3);
+        else gsap.to(counter, { ...count, scrollTrigger: { trigger: figure, start: "top bottom", once: true } });
+        cleanups.push(() => { delete figure.dataset.counting; figure.style.removeProperty("--count"); });
+      });
     }
 
     // Homepage teachers: a deck of arched portraits. Scrolling swings each card away, the next one

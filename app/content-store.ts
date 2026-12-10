@@ -72,11 +72,35 @@ export async function saveSiteContent(content: SiteContent, updatedBy: string) {
     .bind(CONTENT_ID, JSON.stringify(content), updatedBy).run();
 }
 
+/** The founder's saved text with anything malformed replaced by the default, so her section always renders. */
+function founderContent(saved: unknown): SiteContent["founder"] {
+  const base = defaultSiteContent.founder;
+  if (!saved || typeof saved !== "object") return structuredClone(base);
+  const value = saved as Record<string, unknown>;
+  const text = (key: keyof typeof base) => (typeof value[key] === "string" ? value[key] as string : base[key] as string);
+  // Lists are typed one entry per line in the admin, so blank lines are dropped here.
+  const strings = (list: unknown) => (Array.isArray(list) ? list.filter((item): item is string => typeof item === "string").map((item) => item.trim()).filter(Boolean) : null);
+  const sections = Array.isArray(value.sections)
+    ? value.sections.filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === "object").map((item, index) => ({
+      id: typeof item.id === "string" && item.id ? item.id : `section-${index + 1}`,
+      title: typeof item.title === "string" ? item.title : "",
+      body: typeof item.body === "string" ? item.body : "",
+      items: strings(item.items) ?? [],
+    }))
+    : structuredClone(base.sections);
+  return {
+    facultyId: text("facultyId"), name: text("name"), role: text("role"), arts: text("arts"), image: text("image"),
+    quote: text("quote"), quoteTelugu: text("quoteTelugu"), summary: text("summary"),
+    figures: strings(value.figures) ?? [...base.figures], sections,
+  };
+}
+
 function mergeContent(saved: Partial<SiteContent>): SiteContent {
   return {
     ...defaultSiteContent,
     ...saved,
     academy: { ...defaultSiteContent.academy, ...saved.academy },
+    founder: founderContent(saved.founder),
     youtubeChannelId: typeof saved.youtubeChannelId === "string" ? saved.youtubeChannelId : "",
     videos: Array.isArray(saved.videos) ? saved.videos : [],
     hiddenChannelVideos: Array.isArray(saved.hiddenChannelVideos) ? hiddenVideoIds(saved.hiddenChannelVideos) : [...defaultSiteContent.hiddenChannelVideos],

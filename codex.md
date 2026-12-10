@@ -727,6 +727,30 @@ to 2x) is kept. With it the particle phase ran at about 28 fps on desktop and
 worst frame near 67 ms (from 1.6 s). Change only what the owner names: a
 request about one element is not permission to restyle its neighbours.
 
+## Founder, Gurus and group photographs, 2026-12-10
+
+The owner's clients asked for the founder to be highlighted rather than shown
+as one of the teachers, for "Gurus" instead of "teachers" on the home page,
+and for the academy's group photographs. Done:
+
+- `founder` content (`app/data.ts`, sanitised in `app/content-store.ts`,
+  edited in Learning → Founder) drives a home section before the Gurus and her
+  page at `/founder`, linked from the Academy menu. Every fact comes from her
+  biography; her date of birth and her children's names are left out.
+- Her name is "Dr. Nalla Rama Devi" everywhere; saved copy that still had the
+  old "Guru Smt. Nalla Rama Devi" defaults is upgraded by `app/legacy-copy.ts`.
+- The quote (English and Telugu) is a placeholder written from what the owner
+  remembered ("dance is not only for kids and young adults; any age can do
+  it"). Replace it with her exact words when they arrive.
+- Telugu uses Noto Serif Telugu (Telugu subset only, `app/layout.tsx`).
+- The home section heading and link say "Our Gurus". The menu description of
+  `/faculty` ("The academy's three teachers") was not changed: the request was
+  for the home page only.
+- The 11th anniversary group photographs (`gallery-26` to `gallery-28`) are
+  screenshots the owner sent, at about 1250 pixels wide. Replace them with the
+  originals when the academy sends them. Her portrait (`rama-devi.webp`,
+  714×578) is also soft at the size the founder section shows it.
+
 ## Verification so far
 
 - The initial local site and all nine public routes responded with HTTP 200.

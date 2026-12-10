@@ -33,6 +33,25 @@ export type FacultyMember = {
   image: string;
 };
 
+/** One part of the founder's story. Each list item reads "Name: detail" (the name is shown in bold). */
+export type FounderSection = { id: string; title: string; body: string; items: string[] };
+
+/** The founder, featured on the home page and on her own page (/founder). */
+export type FounderContent = {
+  /** Her entry in the faculty list, which the home page Gurus deck leaves out. */
+  facultyId: string;
+  name: string;
+  role: string;
+  arts: string;
+  image: string;
+  quote: string;
+  quoteTelugu: string;
+  summary: string;
+  /** Short facts shown large on the home page: "number|label". */
+  figures: string[];
+  sections: FounderSection[];
+};
+
 export type ClassTiming = {
   id: string;
   days: string;
@@ -160,6 +179,7 @@ export type SiteContent = {
   cta: { eyebrow: string; title: string; copy: string; label: string; href: string };
   programs: Program[];
   faculty: FacultyMember[];
+  founder: FounderContent;
   classTimings: ClassTiming[];
   events: AcademyEvent[];
   galleryImages: GalleryImage[];
@@ -191,10 +211,33 @@ export const programs: Program[] = [
 ];
 
 export const faculty: FacultyMember[] = [
-  { id: "rama-devi", name: "Guru Smt. Nalla Rama Devi", role: "Founder & Senior Instructor", specialty: "Bharatanatyam", experience: "10+ years", description: "Specialized in teaching Bharatanatyam and creating new choreography.", image: "/academy/faculty/rama-devi.webp" },
+  { id: "rama-devi", name: "Dr. Nalla Rama Devi", role: "Founder & Senior Instructor", specialty: "Bharatanatyam", experience: "10+ years", description: "Specialized in teaching Bharatanatyam and creating new choreography.", image: "/academy/faculty/rama-devi.webp" },
   { id: "padmavati", name: "Guru Smt. Padmavati", role: "Senior Instructor", specialty: "Kuchipudi", experience: "10+ years", description: "Specialized in traditional Kuchipudi repertoire and tarangam.", image: "/academy/faculty/padmavati.webp" },
   { id: "sri-lakshmi", name: "Guru Smt. Vellanki Sri Lakshmi", role: "Senior Instructor", specialty: "Sangeetham", experience: "10+ years", description: "Expert in teaching young children and beginners.", image: "/academy/faculty/sri-lakshmi.webp" },
 ];
+
+/* From the founder's own biography. The quote is a placeholder written from what she said (dance is
+   not only for children and young people); replace both versions with her exact words when she sends them. */
+export const founder: FounderContent = {
+  facultyId: "rama-devi",
+  name: "Dr. Nalla Rama Devi",
+  role: "Founder, Sri Vari Padalu Academy",
+  arts: "Bharatanatyam and Kuchipudi artist",
+  image: "/academy/faculty/rama-devi.webp",
+  quote: "Dance is not only for children and young people. Anyone can learn it, at any age.",
+  quoteTelugu: "నాట్యం పిల్లలకు, యువతకు మాత్రమే కాదు. ఏ వయసు వారైనా నేర్చుకోవచ్చు.",
+  summary: "She began Bharatanatyam at four in a village in Khammam District, walking long distances to her lessons, and gave her first solo performance at ten. She went on to master Kuchipudi, earned a Doctorate in Bharatanatyam, and left a corporate career to found Sri Vari Padalu Academy, where she teaches children and adults.",
+  figures: ["4|Her age when she began Bharatanatyam", "10|Her age at her first solo performance", "2|Classical dance forms she performs", "8|Countries abroad where she has performed"],
+  sections: [
+    { id: "early-life", title: "Early life and training", body: "Rama Devi was born in a small village in Khammam District, Telangana, and began learning Bharatanatyam at the age of four from Smt. Girija Devi. Her parents, Smt. Mallikamba and Shri Srinivas Garu, encouraged her from the start. Seeing her dedication and her family's circumstances, her guru taught her free of charge, and she walked long distances every day to reach her lessons.\n\nShe gave her first solo performance at the age of ten. She went on to train under Smt. Sithamahalakshmi Garu, Smt. Anuja Garu and Smt. Rajeshwari Sainath Garu, and later shared the stage with them in Bharatanatyam recitals. She learned Kuchipudi from Smt. Dr. P. Rama Devi Garu and performs both dance forms.\n\nShe passed the Bharatanatyam certification exam of Potti Sriramulu Telugu University, Hyderabad, as the top ranker, under Guru Smt. Dr. Hema Garu. The Universal Development Council (registered under NITI Aayog, Government of India) conferred on her a Doctorate in Bharatanatyam for her contribution to classical dance.", items: [] },
+    { id: "gurus", title: "Her gurus", body: "", items: ["Smt. Girija Devi: her first guru, from the age of four", "Smt. Sithamahalakshmi Garu: Bharatanatyam", "Smt. Anuja Garu: Bharatanatyam", "Smt. Rajeshwari Sainath Garu: Bharatanatyam", "Smt. Dr. P. Rama Devi Garu: Kuchipudi", "Guru Smt. Dr. Hema Garu: Bharatanatyam certification, Potti Sriramulu Telugu University"] },
+    { id: "academy", title: "Sri Vari Padalu Academy", body: "After graduating, she worked in a corporate job while continuing to dance. With the support of her husband, Shri Anand Ganesh Garu, and her children, she left the corporate world to found Sri Vari Padalu Academy, where she teaches classical dance to children and adults.", items: [] },
+    { id: "platforms", title: "Where she and her students have performed", body: "", items: ["Television and live broadcasts: SVBC Live (Nadanerajanam), Kashi Temple Live Channel, Doordarshan live programmes, and Kotideepotsavam (Bhakti TV and TV5)", "Cultural venues and festivals: Ravindra Bharathi, Tyagaraya Gana Sabha, Shilparamam, Gudi Sambaralu (Government of Telangana), Kalinga Nrityotsav (Jagannath Temple, Hyderabad) and Natyaswara (Cultural Centre of Vijayawada and Amaravati, March 2017)", "Temples: Sri Sitarama Temple (Bhadrachalam), Srikalahasti Temple, Srisailam Devasthanam, Papikondalu Shiva Temple, Tirupati, and major temples across Hyderabad"] },
+    { id: "performances", title: "Notable performances", body: "", items: ["Art of Living Ashram: performed in the presence of Sri Sri Ravi Shankar Garu during Dussehra celebrations", "Srisailam Devasthanam: a special performance on Karthika Pournami (22 November)", "Doordarshan: a performance for the channel's 23rd anniversary celebrations (23 October 2018)", "SVBC: featured in Nadanerajanam (3 April 2018)", "Kotideepotsavam 2019: performed live in Hyderabad for Bhakti TV and TV5"] },
+    { id: "awards", title: "Awards and honours", body: "", items: ["Doctorate in Bharatanatyam: Universal Development Council (registered under NITI Aayog, Government of India)", "Keerthi Ratna Award (2018): Potti Sriramulu Telugu University, Jawaharlal Nehru birthday celebrations", "International Nrithya Bibhushan Award (2018): 26th International Dance Festival, Bhubaneswar-Cuttack", "Nritya Kalasree Award (2018): International Bharatanatyam and Odissi Dance Festival, Kolkata", "Nrithya Nalin Samman (2018): National Dance Festival, Bengaluru", "Natya Kalaratna Award (2017): 44th National Dance and Drama Competition, Tirupati", "Dhyana Annamayya Trust Award and Bharateeya Naatya Acharya Award: Bharateeya Sangeetha Nrityotsav, Tirupati", "Nrithya Kala Surabhi Award: Kodungallur Temple, Kochi, Kerala", "Natya Kala Ravali Award: Rishikesh, Badrinath and Kedarnath"] },
+    { id: "abroad", title: "Performances abroad", body: "", items: ["Malaysia: Bathukamma Festival celebrations at the Temple of Fine Arts, Brickfields, Kuala Lumpur; honoured with the Natyamayuri Award", "Dubai: Global Village Festival (6 February); received the Natya Ravali Award", "Vietnam: Vietnam Central University; honoured with the Nrithya Kala Surabhi Award", "Sri Lanka: Sri Sankari Shakti Peetham; honoured with the Nritya Shiromani Award", "Indonesia: Bali Spiritual Science Festival, Bali", "USA, UK and Singapore: classical recitals"] },
+  ],
+};
 
 export const classTimings: ClassTiming[] = [
   { id: "bharatanatyam-weekdays", days: "Saturday · Monday · Tuesday", sessions: [["Batch 1", "4:30 to 5:30 PM", "Bharatanatyam"], ["Batch 2", "5:30 to 6:30 PM", "Bharatanatyam"], ["Own Practice", "After class hours", "Bharatanatyam"]] },
@@ -219,7 +262,7 @@ export const galleryImages: GalleryImage[] = [
   ...performancePhotographs,
 ];
 
-export const navItems = [["Home", "/"], ["About", "/about"], ["Programs", "/programs"], ["Faculty", "/faculty"], ["Gallery", "/gallery"], ["Events", "/events"], ["How we teach", "/testimonials"], ["Contact", "/contact"]] as const;
+export const navItems = [["Home", "/"], ["About", "/about"], ["Our founder", "/founder"], ["Programs", "/programs"], ["Faculty", "/faculty"], ["Gallery", "/gallery"], ["Events", "/events"], ["How we teach", "/testimonials"], ["Contact", "/contact"]] as const;
 
 export const defaultNavigation: NavigationItem[] = navItems.map(([label, href]) => ({ id: `nav-${href === "/" ? "home" : href.slice(1)}`, label, href, visible: true }));
 const builtInPages = ["home", "about", "programs", "faculty", "gallery", "events", "testimonials", "contact", "admissions"];
@@ -232,7 +275,7 @@ export const defaultSiteContent: SiteContent = {
   footer: { eyebrow: "", title: "Trial classes are available", ctaLabel: "Send an enquiry", ctaHref: "/contact", exploreLabel: "Pages", visitLabel: "Visit", copyright: "Sri Vari Padalu Academy" },
   managedPages: defaultManagedPages,
   home: {
-    heroEyebrow: "West Marredpally, Secunderabad", heroTitle: "Bharatanatyam, Kuchipudi", heroAccent: "and Carnatic music", heroCopy: "Weekly classes taught by Guru Smt. Nalla Rama Devi and the academy’s senior instructors. Choose a discipline to see what students learn, or use Find a class to see batch times and send an enquiry.", realDancerImage: "/academy/hero/academy-maps-portrait.jpg", sculptureImage: "/academy/hero/portrait-cutout.webp",
+    heroEyebrow: "West Marredpally, Secunderabad", heroTitle: "Bharatanatyam, Kuchipudi", heroAccent: "and Carnatic music", heroCopy: "Weekly classes taught by Dr. Nalla Rama Devi and the academy’s senior instructors. Choose a discipline to see what students learn, or use Find a class to see batch times and send an enquiry.", realDancerImage: "/academy/hero/academy-maps-portrait.jpg", sculptureImage: "/academy/hero/portrait-cutout.webp",
     manifestoEyebrow: "", manifestoTitle: "About the academy", manifestoAccent: "", manifestoCopy: "Students learn posture, footwork, rhythm and expression in weekly batches, and can stay after class hours to practise on their own. Senior students perform on stage, including at the academy’s annual day.",
     programsEyebrow: "", programsTitle: "What we teach", programsCopy: "Choose a program to see what students learn and how many class times it has.",
     archiveEyebrow: "", archiveTitle: "Our students on stage", archiveImage: "/academy/gallery/gallery-13.webp",
@@ -249,7 +292,7 @@ export const defaultSiteContent: SiteContent = {
     contact: { eyebrow: "", title: "Contact", copy: "Call, email or visit the academy in West Marredpally, or send an enquiry from this page.", image: "/academy/gallery/gallery-21.webp", imageAlt: "Sri Vari Padalu Academy dancer" },
     admissions: { eyebrow: "", title: "Admissions", copy: "How to join a class, and answers to common questions.", image: "/academy/gallery/gallery-06.webp", imageAlt: "Academy dancers beginning a classical composition" },
   },
-  about: { statement: "Guru Smt. Nalla Rama Devi founded the academy and teaches Bharatanatyam. Kuchipudi and Carnatic vocal music are taught by senior instructors Guru Smt. Padmavati and Guru Smt. Vellanki Sri Lakshmi.", statementAccent: "", purpose: "Students start with posture, footwork and rhythm, then learn expression and full compositions. Batches meet every week, and students can stay after class hours to practise.", image: "/academy/gallery/gallery-23.webp", imageLabel: "Academy students on stage" },
+  about: { statement: "Dr. Nalla Rama Devi founded the academy and teaches Bharatanatyam. Kuchipudi and Carnatic vocal music are taught by senior instructors Guru Smt. Padmavati and Guru Smt. Vellanki Sri Lakshmi.", statementAccent: "", purpose: "Students start with posture, footwork and rhythm, then learn expression and full compositions. Batches meet every week, and students can stay after class hours to practise.", image: "/academy/gallery/gallery-23.webp", imageLabel: "Academy students on stage" },
   admissions: { intro: "Joining starts with a phone call or an enquiry, followed by a trial class.", faqs: [
     { id: "trial", question: "Are trial classes available?", answer: "Trial classes are available. Please confirm a suitable time with the academy before visiting." },
     { id: "programs", question: "Which programs does the academy teach?", answer: "Bharatanatyam, Kuchipudi and Sangeetham (Carnatic vocal music)." },
@@ -258,7 +301,7 @@ export const defaultSiteContent: SiteContent = {
   ] },
   contact: { introTitle: "Send an enquiry", introCopy: "Ask about classes, trial sessions or timings. The form opens a draft in your email app, which you then send." },
   cta: { eyebrow: "", title: "Book a trial class", copy: "Tell the academy what you would like to learn, and it will suggest a batch for your level and schedule.", label: "Send an enquiry", href: "/contact" },
-  programs, faculty, classTimings, events, galleryImages, videos: [],
+  programs, faculty, founder, classTimings, events, galleryImages, videos: [],
   /* The academy's own channel (youtube.com/@nallaramadevissrivaripadal418). */
   youtubeChannelId: "UCBgI1D0nn4HRUgV7CIjFOqQ",
   /* A silk shop's commercial on the channel ("Kanchipuram Mangala gowri silks commercial ad"), hidden at the owner's request. */

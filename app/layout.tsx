@@ -7,6 +7,8 @@ import "@fontsource/spectral/300.css";
 import "@fontsource/spectral/300-italic.css";
 import "@fontsource/spectral/400.css";
 import "@fontsource/spectral/500.css";
+// Telugu glyphs only (the founder's quote); downloaded just on pages that show Telugu text.
+import "@fontsource/noto-serif-telugu/telugu-400.css";
 import "@fontsource/hind/400.css";
 import "@fontsource/hind/500.css";
 import "@fontsource/hind/600.css";

@@ -28,6 +28,7 @@ export async function PUT(request: Request) {
     if (videoError) return Response.json({ error: videoError }, { status: 400 });
     const current = await getSiteContent();
     payload.content.videos ??= current.videos;
+    payload.content.founder ??= current.founder;
     payload.content.hiddenChannelVideos = payload.content.hiddenChannelVideos === undefined ? current.hiddenChannelVideos : hiddenVideoIds(payload.content.hiddenChannelVideos);
     payload.content.youtubeChannelId = payload.content.youtubeChannelId === undefined ? current.youtubeChannelId : youtubeChannelId(payload.content.youtubeChannelId) ?? "";
     await saveSiteContent(payload.content, owner.email);

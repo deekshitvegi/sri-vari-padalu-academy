@@ -8,18 +8,18 @@ import { ChangeEvent, ReactNode, useCallback, useEffect, useState } from "react"
 import { ArrowLeft, Check, ChevronDown, ExternalLink, ImagePlus, LoaderCircle, LogOut, Plus, Save, Trash2, UploadCloud } from "lucide-react";
 import { defaultSiteContent, type SiteContent } from "../data";
 
-type Section = "overview" | "home" | "pages" | "supporting" | "programs" | "faculty" | "schedule" | "events" | "stories" | "gallery" | "videos" | "media";
+type Section = "overview" | "home" | "pages" | "supporting" | "programs" | "faculty" | "founder" | "schedule" | "events" | "stories" | "gallery" | "videos" | "media";
 type AdminGroup = "site" | "learning" | "calendar" | "stories" | "media";
 type MediaAsset = { id: string; name: string; contentType: string; size: number; createdAt?: string; src?: string };
 const sections: { id: Section; label: string; group: AdminGroup }[] = [
   { id: "overview", label: "Academy details", group: "site" }, { id: "home", label: "Home page", group: "site" }, { id: "pages", label: "Page heroes", group: "site" }, { id: "supporting", label: "More page copy", group: "site" },
-  { id: "programs", label: "Programs", group: "learning" }, { id: "faculty", label: "Faculty", group: "learning" },
+  { id: "programs", label: "Programs", group: "learning" }, { id: "faculty", label: "Faculty", group: "learning" }, { id: "founder", label: "Founder", group: "learning" },
   { id: "schedule", label: "Class schedule", group: "calendar" }, { id: "events", label: "Events", group: "calendar" },
   { id: "stories", label: "Student stories", group: "stories" }, { id: "gallery", label: "Gallery", group: "stories" }, { id: "videos", label: "YouTube videos", group: "media" }, { id: "media", label: "Media library", group: "media" },
 ];
 const groups: { id: AdminGroup; label: string; description: string }[] = [
   { id: "site", label: "Site", description: "Identity and page copy" },
-  { id: "learning", label: "Learning", description: "Programs and faculty" },
+  { id: "learning", label: "Learning", description: "Programs, faculty and founder" },
   { id: "calendar", label: "Calendar", description: "Classes and events" },
   { id: "stories", label: "Stories", description: "Stories and gallery" },
   { id: "media", label: "Media", description: "Videos and uploaded images" },
@@ -182,6 +182,24 @@ export function AdminEditor({ adminName, local }: { adminName: string; local: bo
             <Field wide multiline label="Description" value={item.description} onChange={(v) => update((d) => { d.faculty[index].description = v; })} /><ImageField label="Portrait" value={item.image} onChange={(v) => update((d) => { d.faculty[index].image = v; })} upload={upload} />
           </FieldGrid></RecordCard>)}
         </Collection>}
+
+        {section === "founder" && <>
+          <AdminSection title="Founder" copy="Shown on the home page before the Gurus and on her own page (/founder). Her Faculty entry stays on the Faculty page and is left out of the home page Gurus."><FieldGrid>
+            <Field label="Name" value={content.founder.name} onChange={(v) => update((d) => { d.founder.name = v; })} /><Field label="Role" value={content.founder.role} onChange={(v) => update((d) => { d.founder.role = v; })} />
+            <Field label="Art forms" value={content.founder.arts} onChange={(v) => update((d) => { d.founder.arts = v; })} /><SelectField label="Her Faculty entry" value={content.founder.facultyId} options={["", ...content.faculty.map((member) => member.id)]} onChange={(v) => update((d) => { d.founder.facultyId = v; })} />
+            <ImageField label="Portrait" value={content.founder.image} onChange={(v) => update((d) => { d.founder.image = v; })} upload={upload} />
+            <Field wide multiline label="Quote (English)" value={content.founder.quote} onChange={(v) => update((d) => { d.founder.quote = v; })} /><Field wide multiline label="Quote (Telugu)" value={content.founder.quoteTelugu} onChange={(v) => update((d) => { d.founder.quoteTelugu = v; })} />
+            <Field wide multiline label="Short story (home page)" value={content.founder.summary} onChange={(v) => update((d) => { d.founder.summary = v; })} />
+            <Field wide multiline label="Figures (one per line: number|label)" value={content.founder.figures.join("\n")} onChange={(v) => update((d) => { d.founder.figures = v.split("\n"); })} />
+          </FieldGrid></AdminSection>
+          <Collection title="Her story (chapters on /founder)" addLabel="Add chapter" onAdd={() => update((d) => d.founder.sections.push({ id: uid("founder"), title: "New chapter", body: "", items: [] }))}>
+            {content.founder.sections.map((item, index) => <RecordCard key={item.id} title={item.title || "Untitled chapter"} onDelete={() => confirmDelete("chapter", () => update((d) => d.founder.sections.splice(index, 1)))}><FieldGrid>
+              <Field wide label="Title" value={item.title} onChange={(v) => update((d) => { d.founder.sections[index].title = v; })} />
+              <Field wide multiline label="Paragraphs (a blank line starts a new paragraph)" value={item.body} onChange={(v) => update((d) => { d.founder.sections[index].body = v; })} />
+              <Field wide multiline label="List (one per line; text before a colon is shown in bold)" value={item.items.join("\n")} onChange={(v) => update((d) => { d.founder.sections[index].items = v.split("\n"); })} />
+            </FieldGrid></RecordCard>)}
+          </Collection>
+        </>}
 
         {section === "schedule" && <Collection title="Class schedule" addLabel="Add schedule" onAdd={() => update((d) => d.classTimings.push({ id: uid("schedule"), days: "New day", sessions: [["Batch", "Time", "Program"]] }))}>
           {content.classTimings.map((item, index) => <RecordCard key={item.id} title={item.days} onDelete={() => confirmDelete("schedule", () => update((d) => d.classTimings.splice(index, 1)))}><FieldGrid>
