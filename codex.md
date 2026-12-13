@@ -763,6 +763,15 @@ and for the academy's group photographs. Done:
   the English, story and link under the Telugu). Both languages light up word
   by word, and the lines draw in on wide screens. Her page uses the same pair,
   without the signature under her name.
+- The owner still did not like the side-by-side quote, so three layouts were
+  mocked up on the real page (her photo beside her words; her name as a
+  heading with photo, story and quote; a centred quote under a small round
+  photo) and the owner chose the second. The home section now has "Our
+  founder" and her name as a heading in the same style as "International
+  performances" below it, her photograph (cropped from the bottom so the
+  banner text above her does not show) beside her role, story, quote and link.
+  The photo wipes open and the quote lights up word by word. Her own page is
+  unchanged (checked pixel for pixel); its quote keeps the side-by-side pair.
 - The owner asked for her international performances to be easy to find, with
   the photographs (on the academy's Facebook) in the gallery. `international`
   content (`app/data.ts`, sanitised in `app/content-store.ts`) lists the eight

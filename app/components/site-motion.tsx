@@ -39,7 +39,7 @@ const CARDS = [
   ".program-detail-copy", ".faculty-profile > div:last-child", ".story-chapter-copy", ".steps-list > li", ".steps-action",
   ".option-grid article", ".faq-list > *", ".event-card", ".forms-list article", ".about-note > p", ".contact-card", ".social-card",
   ".watch-eyebrow", ".watch-copy", ".watch-now", ".watch-list > li", ".builder-block", ".gallery-filters", ".gallery-status",
-  ".founder-words-story", ".founder-chapter-body > p", ".founder-ledger > li", ".founder-family", ".abroad-row",
+  ".founder-words-copy", ".founder-chapter-body > p", ".founder-ledger > li", ".founder-family", ".abroad-row",
 ].join(", ");
 const IMAGE_BOXES = ".schedule-visual, .program-detail-image, .faculty-profile-image, .story-chapter-image";
 
@@ -271,15 +271,8 @@ function build({ gsap, ScrollTrigger, Lenis }: Engine, main: HTMLElement, landOn
       cleanups.push(() => { delete globe.dataset.live; delete globe.dataset.flat; scenes.globe = 0; globeTiles.forEach((tile) => { tile.style.removeProperty("transform"); tile.style.removeProperty("width"); tile.style.removeProperty("height"); }); });
     }
 
-    // The founder's words on the home page: on wide screens the hairline between English and Telugu
-    // draws down as the section arrives, then the rule above her signature draws across.
-    const founderPair = one(".founder-words .founder-quote[data-pair]");
-    if (founderPair && wide) {
-      gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: founderPair, start: "top 85%", end: "bottom 75%", scrub: .6 } })
-        .fromTo(founderPair, { "--rule-y": "0%" }, { "--rule-y": "100%", duration: 1 }, 0)
-        .fromTo(q("figcaption", founderPair), { "--rule-x": "0%" }, { "--rule-x": "100%", duration: .6 }, .35);
-      cleanups.push(() => { founderPair.style.removeProperty("--rule-y"); q("figcaption", founderPair).forEach((caption) => caption.style.removeProperty("--rule-x")); });
-    }
+    // Her photograph on the home page wipes open like the other photographs (it is too small to drift inside its frame).
+    q(".founder-words-photo").forEach((box) => gsap.fromTo(box, { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.5, ease: "expo.inOut", clearProps: "clip-path", scrollTrigger: { trigger: box, start: "top 85%", once: true } }));
 
     // Her own page opens like the other pages: her name rises word by word, then the rest follows.
     const founderTop = one(".founder-top");
