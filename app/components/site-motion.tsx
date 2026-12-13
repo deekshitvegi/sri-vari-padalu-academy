@@ -271,6 +271,16 @@ function build({ gsap, ScrollTrigger, Lenis }: Engine, main: HTMLElement, landOn
       cleanups.push(() => { delete globe.dataset.live; delete globe.dataset.flat; scenes.globe = 0; globeTiles.forEach((tile) => { tile.style.removeProperty("transform"); tile.style.removeProperty("width"); tile.style.removeProperty("height"); }); });
     }
 
+    // The founder's words on the home page: on wide screens the hairline between English and Telugu
+    // draws down as the section arrives, then the rule above her signature draws across.
+    const founderPair = one(".founder-words .founder-quote[data-pair]");
+    if (founderPair && wide) {
+      gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: founderPair, start: "top 85%", end: "bottom 75%", scrub: .6 } })
+        .fromTo(founderPair, { "--rule-y": "0%" }, { "--rule-y": "100%", duration: 1 }, 0)
+        .fromTo(q("figcaption", founderPair), { "--rule-x": "0%" }, { "--rule-x": "100%", duration: .6 }, .35);
+      cleanups.push(() => { founderPair.style.removeProperty("--rule-y"); q("figcaption", founderPair).forEach((caption) => caption.style.removeProperty("--rule-x")); });
+    }
+
     // Her own page opens like the other pages: her name rises word by word, then the rest follows.
     const founderTop = one(".founder-top");
     if (founderTop) {

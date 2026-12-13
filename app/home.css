@@ -133,24 +133,29 @@
 .globe[data-live][data-gl="on"] .globe-tile:is(:hover, :focus-visible) { outline: 2px solid var(--gold); outline-offset: calc(var(--wall-cell, 96px) * -.04); }
 
 /* The founder's words (founder-feature.tsx) open the jasmine paper, just before the Gurus deck that
-   her portrait leads: the English line large with its opening quote mark hung in the margin, the
-   Telugu beneath it, then a signature row with her name and role beside her story and a link. */
+   her portrait leads. On wide screens her words stand side by side in English and Telugu at the same
+   weight, each with its opening quote mark hung in the margin. A hairline divides the two languages
+   and runs on through the signature row, crossing the rule above it: her name and role sit under the
+   English, her story and a link under the Telugu. Phones, and a quote in one language, stack. */
 .founder-words { padding-block: clamp(96px, 14vh, 160px) clamp(8px, 2vh, 24px); }
-.founder-quote { margin: 0; }
-.founder-quote blockquote { margin: 0; }
-.founder-quote p[lang="en"] { max-width: 24ch; margin: 0; color: var(--ink); font: 300 clamp(2.1rem, 4.6vw, 4.8rem)/1.06 var(--display); letter-spacing: -.03em; text-indent: -.4em; }
-.founder-quote p[lang="en"] .word { text-indent: 0; }
-.founder-quote-te { max-width: 46ch; margin: clamp(20px, 2.4vw, 30px) 0 0; color: var(--accent); font: 400 clamp(1.1rem, 1.8vw, 1.5rem)/1.85 "Noto Serif Telugu", var(--display); }
-.founder-quote figcaption { display: grid; gap: 6px; margin-top: clamp(32px, 4.4vw, 56px); padding-top: 22px; border-top: 1px solid rgb(42 26 28 / .16); }
-.founder-quote-name { margin: 0; color: var(--ink); font: 500 1.2rem/1.35 var(--display); }
-.founder-role { max-width: 36ch; margin: 0; color: var(--accent); font-size: .92rem; font-weight: 600; line-height: 1.5; }
-.founder-words-story { margin-top: 14px; }
-.founder-words-story p { max-width: 52ch; margin: 0; color: var(--muted); line-height: 1.75; }
+.founder-quote { --rule: rgb(42 26 28 / .16); --split: clamp(32px, 4vw, 72px); margin: 0; }
+.founder-quote blockquote { display: grid; gap: clamp(22px, 5vw, 36px); margin: 0; }
+.founder-quote blockquote p { margin: 0; color: var(--ink); text-indent: -.42em; }
+.founder-quote blockquote .word { text-indent: 0; }
+.founder-quote p[lang="en"] { font: 300 clamp(2rem, 3.6vw, 4.1rem)/1.1 var(--display); letter-spacing: -.025em; }
+.founder-quote p[lang="te"] { color: var(--ink-2); font: 400 clamp(1.5rem, 2.9vw, 3.1rem)/1.55 "Noto Serif Telugu", var(--display); }
+/* The rules are backgrounds so site-motion.tsx can draw them in (--rule-x, --rule-y). */
+.founder-quote figcaption { display: grid; gap: 18px; margin-top: clamp(36px, 4.4vw, 64px); padding-top: 26px; background: linear-gradient(var(--rule), var(--rule)) 0 0 / var(--rule-x, 100%) 1px no-repeat; }
+.founder-quote-name { margin: 0; color: var(--ink); font: 300 clamp(1.6rem, 2.4vw, 2.5rem)/1.15 var(--display); letter-spacing: -.02em; }
+.founder-role { max-width: 34ch; margin: 10px 0 0; color: var(--muted); font-size: .95rem; line-height: 1.55; }
+.founder-words-story p { max-width: 54ch; margin: 0; color: var(--muted); line-height: 1.75; }
 .founder-words-story .text-link { margin-top: 18px; }
 @media (min-width: 900px) {
-  .founder-words figcaption { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; align-content: start; }
-  .founder-words :is(.founder-quote-name, .founder-role) { grid-column: 1 / span 5; }
-  .founder-words-story { grid-column: 7 / -1; grid-row: 1 / span 3; margin-top: 0; }
+  .founder-quote[data-pair] { background: linear-gradient(var(--rule), var(--rule)) 50% 0 / 1px var(--rule-y, 100%) no-repeat; }
+  .founder-quote[data-pair] :is(blockquote, figcaption) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; }
+  .founder-quote[data-pair] :is(blockquote, figcaption) > :first-child { padding-right: var(--split); }
+  .founder-quote[data-pair] :is(blockquote, figcaption) > :nth-child(2) { padding-left: var(--split); }
+  .founder-quote[data-pair] figcaption { padding-top: 30px; }
 }
 
 /* Teachers and class times on jasmine paper. */

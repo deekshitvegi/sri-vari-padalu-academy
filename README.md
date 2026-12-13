@@ -81,8 +81,9 @@ academy photographs:
 5. **Watch.** A video screen for the academy's YouTube channel
    (`app/components/watch-stage.tsx`), described under YouTube below.
 6. **Founder.** On the jasmine paper after Watch: Dr. Nalla Rama Devi's words
-   set large in English with the Telugu beneath, signed with her name and role,
-   a short story and a link to her own page, `/founder`. That page opens with
+   side by side in English and Telugu at the same weight, a hairline between
+   them that draws in as the section arrives, then her name and role beside a
+   short story and a link to her own page, `/founder`. That page opens with
    her name, story and portrait, then her words, then her whole story in
    numbered chapters from her biography (`app/components/founder-feature.tsx`,
    `app/founder/page.tsx`). Edit both in **Learning → Founder**; the quote there

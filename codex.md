@@ -756,6 +756,13 @@ and for the academy's group photographs. Done:
   name, role and story beneath, and her portrait is left to the Gurus deck
   right after it. Her page opens the same quiet way. The figures were removed
   from the content model and the admin.
+- The owner then said the quote section "can be a lot better": on wide screens
+  it left half the width empty and the Telugu read as a subtitle. Her words now
+  stand side by side in English and Telugu at the same weight, with a hairline
+  between them that continues through the signature row (name and role under
+  the English, story and link under the Telugu). Both languages light up word
+  by word, and the lines draw in on wide screens. Her page uses the same pair,
+  without the signature under her name.
 - The owner asked for her international performances to be easy to find, with
   the photographs (on the academy's Facebook) in the gallery. `international`
   content (`app/data.ts`, sanitised in `app/content-store.ts`) lists the eight
